@@ -4,16 +4,14 @@
 
 ## Один раз
 
-1. **Проект на Vercel.** Создайте пустой проект в [вашей команде](https://vercel.com/bekhzod1990s-projects). К GitHub его подключать не нужно.
-2. **Три секрета в GitHub**: Settings → Secrets and variables → Actions → New repository secret.
+**Два секрета в GitHub**: Settings → Secrets and variables → Actions → New repository secret.
 
 | Имя | Где взять |
 |---|---|
 | `VERCEL_TOKEN` | Vercel → Account Settings → Tokens |
 | `VERCEL_ORG_ID` | Vercel → Settings команды → Team ID |
-| `VERCEL_PROJECT_ID` | Vercel → проект → Settings → Project ID |
 
-Значения нельзя присылать в чат и записывать в файлы.
+Значения нельзя присылать в чат и записывать в файлы. Проект `ai-atlas` на Vercel создаст первый выпуск, подключать его к GitHub не нужно.
 
 ## Каждый выпуск
 
@@ -34,6 +32,6 @@ GitHub → Actions → Site → Run workflow, затем выбрать:
 - `tools/smoke.mjs` открывает пакет в Chrome с теми же заголовками безопасности. Если место, балл или досье неверны, публикации не будет.
 - Версии Rust, cargo-leptos, Vercel CLI и всех шагов GitHub закреплены.
 
-## Чего проверить заранее нельзя
+## Первая сборка
 
-Сборку на Linux я не запускал: на этом компьютере Linux нет. Первый запуск на GitHub покажет, всё ли в порядке. Он ничего не публикует.
+26 декабря 2026 код отправлен в приватный репозиторий. Сборка на Linux прошла с первого раза: 85 тестов, пакет 1168 КБ, проверка в Chrome. Заняло 11 минут без кэша. 3D на GitHub не проверяется: там нет видеокарты, рельеф проверен на компьютере.

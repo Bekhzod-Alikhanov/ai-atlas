@@ -26,6 +26,7 @@ env:
   CARGO_LEPTOS: 0.3.14
   CARGO_LEPTOS_SHA256: 469f02126c31c48d281d65bd095d518e8e99ac424685a170f1b9b551e36e764c
   VERCEL_CLI: 69.10.0
+  VERCEL_PROJECT: ai-atlas
   CARGO_TERM_COLOR: always
 
 jobs:
@@ -104,14 +105,13 @@ jobs:
       - name: Send to Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          TEAM: ${{ secrets.VERCEL_ORG_ID }}
           TARGET: ${{ inputs.publish }}
         run: |
-          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
-            [ -n "${!name}" ] || { echo "::error::The secret $name is missing in GitHub"; exit 1; }
-          done
-          flags=(--prebuilt --yes)
+          [ -n "$VERCEL_TOKEN" ] || { echo "::error::The secret VERCEL_TOKEN is missing in GitHub"; exit 1; }
+          [ -n "$TEAM" ] || { echo "::error::The secret VERCEL_ORG_ID is missing in GitHub"; exit 1; }
+          # The first release creates the project, the next ones find it by name.
+          flags=(--prebuilt --yes --scope "$TEAM" --project "$VERCEL_PROJECT" --create-if-missing)
           [ "$TARGET" = production ] && flags+=(--prod)
           url=$(npx --yes "vercel@$VERCEL_CLI" deploy "${flags[@]}")
           echo "$TARGET: $url" >> "$GITHUB_STEP_SUMMARY"
