@@ -1,0 +1,117 @@
+# Checks and builds the site on every push. Nothing is published by a push:
+# publishing is a separate button (Actions, "Site", Run workflow) with a choice of where to.
+name: Site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to Vercel
+        type: choice
+        options: [nowhere, preview, production]
+        default: nowhere
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+env:
+  RUST: 1.101.0
+  CARGO_LEPTOS: 0.3.14
+  CARGO_LEPTOS_SHA256: 469f02126c31c48d281d65bd095d518e8e99ac424685a170f1b9b551e36e764c
+  VERCEL_CLI: 69.10.0
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --component clippy,rustfmt
+          rustup default "$RUST"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: check-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --features ssr --all-targets -- -D warnings
+      - run: cargo test --locked --workspace --features ssr
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust and cargo-leptos
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --target wasm32-unknown-unknown
+          rustup default "$RUST"
+          name=cargo-leptos-x86_64-unknown-linux-gnu.tar.gz
+          mkdir -p "$RUNNER_TEMP/leptos" "$HOME/.cargo/bin" && cd "$RUNNER_TEMP/leptos"
+          curl -sSfL -o "$name" "https://github.com/leptos-rs/cargo-leptos/releases/download/v$CARGO_LEPTOS/$name"
+          echo "$CARGO_LEPTOS_SHA256  $name" | sha256sum --check
+          tar -xzf "$name"
+          install -m 755 "$(find . -type f -name cargo-leptos)" "$HOME/.cargo/bin/cargo-leptos"
+          cargo leptos --version
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cache/cargo-leptos
+            target/front
+            target/release
+          key: build-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+      - run: bash tools/build.sh
+      - run: node tools/package.mjs
+      - name: Open the packed site in Chrome
+        run: BROWSER_EXE="$(command -v google-chrome)" node tools/smoke.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vercel-output
+          path: target/vercel-output
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: [check, build]
+    # Only by hand, and the main address only from main.
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.publish != 'nowhere' &&
+      (inputs.publish == 'preview' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ${{ inputs.publish }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vercel-output
+          path: .vercel/output
+      - name: Send to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          TARGET: ${{ inputs.publish }}
+        run: |
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            [ -n "${!name}" ] || { echo "::error::The secret $name is missing in GitHub"; exit 1; }
+          done
+          flags=(--prebuilt --yes)
+          [ "$TARGET" = production ] && flags+=(--prod)
+          url=$(npx --yes "vercel@$VERCEL_CLI" deploy "${flags[@]}")
+          echo "$TARGET: $url" >> "$GITHUB_STEP_SUMMARY"

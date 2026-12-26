@@ -1,0 +1,65 @@
+# Central Asia. One line is one record, fields are split by tabs.
+# fact: edition, PDF page, text, words that must stand on that page (split by |).
+# row: kind, label, cells, sources as edition:page,page. Kinds with an empty list of cells are counted from the table.
+countries	Kazakhstan|Uzbekistan|Kyrgyzstan|Tajikistan|Turkmenistan
+step	neighbours	official
+title	Five neighbours, two heights
+lead	Kazakhstan and Uzbekistan stand near the top quarter of the world. Kyrgyzstan, Tajikistan and Turkmenistan stand far lower.
+fact	2026	8	The 2026 edition measures 196 countries.	196 countries
+fact	2026	78	The report puts the five into South and Central Asia, 17 countries that average 42.62. The world averages 42.17.	17 countries have an average score of 42.62|global average of 42.17
+row	rank	Rank in 2026		2026:123,124,129,130
+row	overall	Overall score, calculated		
+step	ruler	official
+title	Ten places up, against the ruler
+lead	Kazakhstan and Uzbekistan both rose ten places in a year. The new weights did not help: put on the scores of 2025, they cost Kazakhstan one place and Uzbekistan two.
+fact	2026m	19	AI infrastructure now weighs 30% instead of 25%. Governance and public sector adoption weigh 10% instead of 15%.	AI infrastructure 30 (from 25)|Governance 10 (from 15)|Public sector adoption 10 (from 15)
+fact	2026	98	Criteria and indicators changed as well, so the rest is not pure progress. The report asks to compare years with caution.	year-on-year comparisons with caution|the addition of a new indicator
+row	text	Rank in 2025	58|62|119|130|159	2025:63,67,68
+row	text	2025 scores, 2026 weights, calculated	59|64|117|130|159	
+row	rank	Rank in 2026		2026:123,124,129,130
+step	policy	state
+title	Policy comes first
+lead	If only state counted, Uzbekistan would be 15th and Kazakhstan 23rd. Turkmenistan would fall to 181st.
+fact	2026	79	Kazakhstan and Uzbekistan are among the top 20 in the world on policy capacity.	Four countries (India, Kazakhstan, Uzbekistan, and Türkiye) rank in the top 20 globally on this pillar
+fact	2026	79	Kazakhstan is 13th in the world in e-government delivery.	Kazakhstan at 13th
+row	pillar:0	Policy capacity, world 41.6		2026:73,123,124,129,130
+row	at:state	Rank if only state counted, calculated		
+step	machines	engine
+title	Machines are the weak side
+lead	If only engine counted, four of the five would stand lower than they do. Only Turkmenistan would rise, to 145th.
+fact	2026	78	Computing power is the weakest dimension of South and Central Asia: 12.19 points on average.	weakest dimension is Compute Capacity|12.19
+fact	2026	79	A country with fewer than 100 processors of the H100 class gets zero for its stock.	fewer than 100 H100e, scored 0
+row	pillar:1	AI infrastructure, world 35.2		2026:90,123,124,129,130
+row	at:engine	Rank if only engine counted, calculated		
+step	building	engine
+title	What is promised
+lead	These are commitments, not capacity yet. The report expects new data centres in Kazakhstan to begin to come online.
+fact	2026	80	Kazakhstan works with FirebirdAI on US export licences for 45,000 Nvidia GPUs and a planned 500 MW of data centres.	45,000|500MW|FirebirdAI
+fact	2026	80	Uzbekistan has announced more than $6 billion of commitments for new data centres.	more than $6 billion|Uzbekistan
+fact	2026	79	Tajikistan and Turkmenistan are among the world's top ten in electricity independence.	three of the top ten performers globally within the Electricity Independence indicator (Tajikistan, Turkmenistan, and Armenia)
+fact	2026	81	New data centres in Kazakhstan will begin to come online.	new data centres in Kazakhstan and Armenia will begin to come online
+row	text	In the report	45,000 GPUs|$6 billion|not named|own electricity|own electricity	2026:79,80
+row	pillar:1	AI infrastructure, world 35.2		2026:90,123,124,129,130
+step	rules	state
+title	Law and strategy
+lead	Tajikistan and Uzbekistan have national AI strategies. Kazakhstan has adopted a law.
+fact	2026	80	Kazakhstan adopted the first comprehensive AI law in Central Asia. It regulates deepfakes and requires labels on AI-generated material.	first comprehensive AI legislation|deepfakes|labeling
+fact	2023	30	Tajikistan has published its national AI strategy.	Tajikistan has published its national AI strategy
+fact	2024	27	Uzbekistan has released a full AI strategy.	In Uzbekistan, the release of a fully-fledged AI strategy
+fact	2026	81	Turkmenistan is writing a strategy with support from UNDP. Kyrgyzstan has announced that it will develop or update one.	Turkmenistan also announced|UNDP support|Kyrgyzstan|develop or update national AI strategies
+row	text	In the reports	law|strategy|announced|strategy|in the works	2023:30;2024:27;2026:80,81
+row	pillar:2	Governance, world 57.8 by our count		2026:123,124,129,130
+step	people	resilience
+title	Big plans, low start
+lead	Kazakhstan plans to teach AI skills to one million citizens, Uzbekistan to train 500,000 programmers this year. In digital skills none of the five is in the world's top 100.
+fact	2026	80	The programme Five Million AI Leaders in Uzbekistan aims to train 500,000 programmers this year.	Five Million AI Leaders|500,000 programmers this year
+fact	2025	45	Kazakhstan set a target of one million citizens with basic and advanced AI skills.	train one million|citizens in basic and advanced AI skills
+fact	2026	79	Only Sri Lanka and Georgia represent the whole region in the top 100 for digital skills.	Only two countries in the entire region scored|Digital Skills|Sri Lanka and Georgia
+row	pillar:5	Resilience, world 49.3		2026:74,123,124,129,130
+row	at:resilience	Rank if only resilience counted, calculated		
+step	ten-points	official	raise
+title	The same ten points
+lead	Give each country ten more points of AI infrastructure. Kazakhstan gains 6 places and Turkmenistan 16: further down, countries stand closer together.
+note	A scenario, not a forecast. Only the published formula is used, and all other countries stand still.
+row	rank	Rank in 2026		2026:123,124,129,130
+row	raised	Rank with ten points more, calculated		

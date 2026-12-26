@@ -1,0 +1,12 @@
+target/
+node_modules/
+__pycache__/
+.vercel/
+.env*
+# The reports of Oxford Insights stay on the computer: 70 MB, and one of them names no licence. See data/SOURCES.md.
+data/raw/
+*.xlsx
+# Settings of local tools
+.claude/
+.claude-flow/
+.swarm/
