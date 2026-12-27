@@ -57,18 +57,23 @@ fn ring(out: &mut String, points: &[Weights]) {
     out.push('Z');
 }
 
-/// Terraces of one country as SVG markup.
+/// Terraces of one country as SVG markup, and what they say about its ranks. Working them out is the heaviest step of
+/// the page, so everything that needs them takes them from here.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Drawing {
     pub fills: String,
     pub lines: String,
+    /// Best and worst rank under any mix.
+    pub range: (u16, u16),
+    /// Rank level of the ground of the relief.
+    pub floor: u16,
 }
 
 impl Drawing {
     pub fn new(all: &[Country], who: usize) -> Self {
         let t = Terrain::single(all, who);
         let own = Subject::from(who);
-        let mut out = Self::default();
+        let mut out = Self { range: t.limits(all), floor: t.floor(0), ..Self::default() };
         let mut fills: BTreeMap<u16, String> = BTreeMap::new();
         let (mut thin, mut tenth) = (String::new(), String::new());
         for f in &t.faces {
@@ -143,5 +148,17 @@ mod tests {
         assert_eq!((lo, hi), (15, 80));
         assert!(d.fills.contains(&ramp(15.0)) && d.fills.contains(&ramp(80.0)) && !d.fills.contains(&ramp(1.0)));
         assert!(!d.lines.is_empty());
+        assert_eq!((d.range, d.floor), ((15, 80), 80));
+    }
+
+    /// The page takes the ranks from the drawing and does not work them out again.
+    #[test]
+    fn a_drawing_knows_the_limits_of_every_country() {
+        let all = atlas_core::countries();
+        for i in 0..all.len() {
+            let d = Drawing::new(all, i);
+            assert_eq!(d.range, atlas_core::rank_range(i), "{}", all[i].name);
+            assert_eq!(d.floor, Terrain::single(all, i).floor(0), "{}", all[i].name);
+        }
     }
 }

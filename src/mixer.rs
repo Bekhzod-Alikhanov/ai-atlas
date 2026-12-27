@@ -3,10 +3,7 @@
 use crate::address::same;
 use crate::pages::{ordinal, the};
 use crate::plan;
-use atlas_core::{
-    OFFICIAL, OFFICIAL_2025, Subject, Terrain, Weights, countries, normalise, rank_at, rank_range, score, search,
-    set_weight, slug,
-};
+use atlas_core::{OFFICIAL, OFFICIAL_2025, Weights, countries, normalise, rank_at, score, search, set_weight, slug};
 use leptos::prelude::*;
 
 /// Our three groups of the six pillars, in the order of the weights.
@@ -54,8 +51,8 @@ fn standing(w: Weights) -> Vec<(usize, u16)> {
 }
 
 /// What the whole map says about a country.
-fn anywhere(who: usize) -> String {
-    let (c, (lo, hi)) = (&countries()[who], rank_range(who));
+fn anywhere(who: usize, (lo, hi): (u16, u16)) -> String {
+    let c = &countries()[who];
     let name = the(c.name);
     let name = name[..1].to_uppercase() + &name[1..];
     format!(
@@ -129,11 +126,12 @@ pub fn Mixer() -> impl IntoView {
     let m = Mix { who: RwSignal::new(0), w: RwSignal::new(OFFICIAL), model: RwSignal::new(Model::Flat) };
     let canvas = NodeRef::<leptos::html::Canvas>::new();
     let tags = NodeRef::<leptos::html::Div>::new();
+    let drawing = Memo::new(move |_| plan::Drawing::new(countries(), m.who.get()));
     // Once: the start must not follow the signals that it reads.
     Effect::new(move |_| untrack(move || start(m, canvas, tags)));
     view! {
         <div class="versus">
-            {entry(m)}
+            {entry(m, drawing)}
             <section id="mix">
                 <h2 aria-live="polite">{move || result(m.who.get(), m.w.get())}</h2>
                 <div class="desk">
@@ -144,12 +142,12 @@ pub fn Mixer() -> impl IntoView {
                     <small>"Our calculation from the published pillar scores. The three groups are ours; inside a group the published proportions stay. With the published weights it repeats 192 of 196 printed ranks, the other four differ by one place. Weights: Framework and Methodology Report 2026, PDF page 19. The arrows count places against the printed rank."</small>
                 </div>
             </section>
-            {map(m, canvas, tags)}
+            {map(m, drawing, canvas, tags)}
         </div>
     }
 }
 
-fn entry(m: Mix) -> impl IntoView {
+fn entry(m: Mix, drawing: Memo<plan::Drawing>) -> impl IntoView {
     let note = RwSignal::new(String::new());
     let field = NodeRef::<leptos::html::Input>::new();
     let pick = move |text: String| match search(&text) {
@@ -167,7 +165,7 @@ fn entry(m: Mix) -> impl IntoView {
         <header class="entry">
             <div>
                 <h1 class="long" style="--word:10">"What if the weights were different?"</h1>
-                <p class="big">{move || anywhere(m.who.get())}</p>
+                <p class="big">{move || anywhere(m.who.get(), drawing.read().range)}</p>
             </div>
             <form
                 class="find"
@@ -294,9 +292,13 @@ fn ladder(m: Mix) -> impl IntoView {
     view! { <ol class="ladder standing" style=format!("--rows:{ROWS}")>{rows}</ol> }
 }
 
-fn map(m: Mix, canvas: NodeRef<leptos::html::Canvas>, tags: NodeRef<leptos::html::Div>) -> impl IntoView {
+fn map(
+    m: Mix,
+    drawing: Memo<plan::Drawing>,
+    canvas: NodeRef<leptos::html::Canvas>,
+    tags: NodeRef<leptos::html::Div>,
+) -> impl IntoView {
     let all = countries();
-    let drawing = Memo::new(move |_| plan::Drawing::new(all, m.who.get()));
     let (from, split) = (plan::xy(OFFICIAL), plan::xy(OFFICIAL_2025));
     let you = Memo::new(move |_| plan::xy(m.w.get()));
     let drag = move |e: leptos::ev::PointerEvent| {
@@ -306,8 +308,6 @@ fn map(m: Mix, canvas: NodeRef<leptos::html::Canvas>, tags: NodeRef<leptos::html
             m.w.set(normalise(w));
         }
     };
-    let range = move || rank_range(m.who.get());
-    let floor = Memo::new(move |_| Terrain::single(all, Subject::from(m.who.get())).floor(0));
     view! {
         <section id="map">
             <h2>"Every mix at once"</h2>
@@ -317,7 +317,10 @@ fn map(m: Mix, canvas: NodeRef<leptos::html::Canvas>, tags: NodeRef<leptos::html
                     class="plan"
                     viewBox=plan::VIEW_BOX
                     role="img"
-                    aria-label=move || format!("Map of all mixes for {}: ranks from {} to {}.", all[m.who.get()].name, ordinal(range().0), ordinal(range().1))
+                    aria-label=move || {
+                        let (lo, hi) = drawing.read().range;
+                        format!("Map of all mixes for {}: ranks from {} to {}.", all[m.who.get()].name, ordinal(lo), ordinal(hi))
+                    }
                     on:pointerdown=drag
                     on:pointermove=drag
                 >
@@ -363,7 +366,7 @@ fn map(m: Mix, canvas: NodeRef<leptos::html::Canvas>, tags: NodeRef<leptos::html
                 <p>
                     {move || {
                         if m.model.get() == Model::Relief {
-                            relief_words(floor.get())
+                            relief_words(drawing.read().floor)
                         } else {
                             "Every line is a place where another government passes. The lines are computed exactly, not sampled.".to_string()
                         }
@@ -517,12 +520,12 @@ mod tests {
     fn sentences_of_uzbekistan() {
         let uz = find("Uzbekistan").unwrap();
         assert_eq!(
-            anywhere(uz),
+            anywhere(uz, atlas_core::rank_range(uz)),
             "Uzbekistan is 52nd with the published weights. With other weights it could stand anywhere from 15th to 80th."
         );
         assert_eq!(result(uz, OFFICIAL), "Uzbekistan: 52nd with the published weights");
         assert_eq!(result(uz, [1.0, 0.0, 0.0]), "Uzbekistan: 15th instead of 52nd");
-        assert!(anywhere(0).starts_with("The United States is 1st"));
+        assert!(anywhere(0, (1, 60)).starts_with("The United States is 1st"));
         let got: Vec<u16> = MIXES.iter().map(|(_, w)| rank(uz, *w)).collect();
         assert_eq!((got[0], got[3], got[4], got[5]), (52, 15, 62, 80));
     }

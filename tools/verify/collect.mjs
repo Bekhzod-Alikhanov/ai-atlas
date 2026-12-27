@@ -12,7 +12,7 @@ const jobs = {
   mixer: `
     const out = [], names = every("#names option").map((o) => o.value); let seed = 23; const rnd = (n) => (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
     const pick = async (n) => { const f = one("#find"); f.value = n; f.dispatchEvent(new Event("change", { bubbles: true })); await sl(60); };
-    const take = async (step) => { await sl(420); const c = (q) => { const e = one(".plan " + q); return [+e.getAttribute("cx"), +e.getAttribute("cy")]; };
+    const take = async (step) => { await sl(420); await rest(); const c = (q) => { const e = one(".plan " + q); return [+e.getAttribute("cx"), +e.getAttribute("cy")]; };
       const top = one(".standing").getBoundingClientRect().top, high = one(".standing .self").getBoundingClientRect().height;
       out.push({ step, name: one("#find").value, big: txt(one(".entry .big")), h2: txt(one("#mix h2")), share: every(".scale strong").map(txt), slide: every(".scale input").map((e) => +e.value), ready: every(".ready button").map((b) => [txt(b.querySelector("span")), txt(b.querySelector("b")), b.getAttribute("aria-pressed")]),
         rows: every(".standing li").filter((e) => !e.classList.contains("off")).map((e) => [Math.round((e.getBoundingClientRect().top - top) / high), ...[...e.children].map(txt), e.classList.contains("self")]).sort((a, b) => a[0] - b[0]), you: c(".you"), flag: c(".flag"), split: c(".split"), search: location.search, paint: one(".room").dataset.region }); };

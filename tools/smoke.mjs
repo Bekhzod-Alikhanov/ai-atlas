@@ -31,18 +31,25 @@ const pages = [
   ["weights, a ready mix", "/weights?c=uzbekistan&w=100-0-0", "Uzbekistan: 80th instead of 52nd|?c=uzbekistan&w=0-0-100", `(()=>{if(document.documentElement.hasAttribute('data-ready')&&!location.search.endsWith('0-0-100'))document.querySelectorAll('.ready button')[5].click();return [${text("#mix h2")}, location.search].join('|')})()`],
   ["old link to a reform", "/?c=uzbekistan&m=reforms&r=2:60", "/country/uzbekistan|AI infrastructure from 39.8 to 60.0: 38th instead of 52nd.", `[location.pathname, ${text(".result")}].join('|')`],
   ["old link to the story", "/?m=story&s=8", "/story/central-asia#step-8", `location.pathname+location.hash`],
+  // Files with a fingerprint in the name are kept for a year. The page itself and a wrong address never are.
+  ["files are kept", "/country/uzbekistan", "kept 5 kinds|page asks again|missing 404 asks again", `(async()=>{const head=async u=>{const r=await fetch(u,{method:'HEAD'});return [r.status,r.headers.get('cache-control')??'']};if(!performance.getEntriesByType('resource').some(r=>r.name.includes('__wasm')))return;const all=[...new Set(performance.getEntriesByType('resource').map(r=>r.name.split('?')[0]).filter(n=>n.includes('/pkg')||n.includes('/fonts')))];const kinds=new Set();for(const u of all){const [s,c]=await head(u);if(s!==200||!/-[0-9a-f]{16}\\//.test(u)||!/max-age=31536000, immutable/.test(c))return 'not kept: '+u.split('/').slice(3).join('/')+' '+c;kinds.add(u.includes('__wasm')?'parts':u.split('.').at(-1))}const again=([,c])=>/max-age=0, must-revalidate/.test(c)?'asks again':'KEPT '+c;const page=await head('/country/uzbekistan'),lost=await head('/pkg-0000000000000000/atlas.js');return ['kept '+kinds.size+' kinds','page '+again(page),'missing '+lost[0]+' '+again(lost)].join('|')})()`],
+  // The page names the parts of the program that it needs, so they do not wait for the main one.
+  ["parts come with the page", "/weights", "5 parts asked for by the page", `(()=>{if(!document.documentElement.hasAttribute('data-ready'))return;const all=performance.getEntriesByType('resource').filter(r=>/(chunk|split)_[^/]*[.]wasm|__wasm_split[^/]*[.]js/.test(r.name));return all.length+' parts asked for by '+(all.every(r=>r.startTime<performance.getEntriesByType('resource').find(m=>/[/]atlas[.]js$/.test(m.name)).responseEnd)?'the page':'the program')})()`],
+  ["parts of a country", "/country/uzbekistan", "7 parts asked for by the page", `(()=>{const all=performance.getEntriesByType('resource').filter(r=>/(chunk|split)_[^/]*[.]wasm|__wasm_split[^/]*[.]js/.test(r.name));if(!all.some(r=>r.name.includes('cite_loader')))return;return all.length+' parts asked for by '+(all.every(r=>r.startTime<performance.getEntriesByType('resource').find(m=>/[/]atlas[.]js$/.test(m.name)).responseEnd)?'the page':'the program')})()`],
+  // Chrome fetches a page while the mouse rests on its link. The last item is the link that a mouse follows.
+  ["next page comes early", "/", "/regions fetched before the click", `document.readyState==='complete'&&location.pathname!=='/'?location.pathname+(performance.getEntriesByType('navigation')[0].deliveryType==='navigational-prefetch'?' fetched before the click':' fetched after the click'):undefined`, '.top nav a[href="/regions"]'],
 ];
 if (three) pages.push(["3D", "/weights?relief", "true", `String(document.querySelector('.model').classList.contains('live'))`]);
 
 const server = live ? null : spawn(process.execPath, [`${here}serve.mjs`, String(port), "--vercel"], { stdio: ["ignore", "pipe", "inherit"] });
 if (server) await new Promise((r) => server.stdout.once("data", r));
-const open = ([name, path, want, code]) => new Promise((done) => {
-  const args = [`${here}bench.mjs`, `${base}${path}`, "--size=1280x800", "--dpr=1", `--until=${want}@@${code}`];
+const open = ([name, path, want, code, go]) => new Promise((done) => {
+  const args = [`${here}bench.mjs`, `${base}${path}`, "--size=1280x800", "--dpr=1", `--until=${want}@@${code}`, ...(go ? [`--go=${go}`] : [])];
   execFile(process.execPath, args, { maxBuffer: 1e8 }, (error, out) => {
     const got = out.split("\n").findLast((l) => l.startsWith("run "))?.slice(4).trim();
     // A script stopped by the security policy or a file that failed leaves a line in the console.
-    // Chrome itself notes the answer 404, and that answer is what the page of unknown addresses must give.
-    const log = name === "unknown address" ? out.replace(/.*status of 404.*/g, "") : out;
+    // Chrome itself notes the answer 404, and two tests ask for an address that is not there.
+    const log = ["unknown address", "files are kept"].includes(name) ? out.replace(/.*status of 404.*/g, "") : out;
     const trouble = log.match(/.*(Content Security Policy|Refused to|Failed to load|exception ).*/)?.[0].trim();
     const ok = got === want && !trouble && !error;
     console.log(`${ok ? "ok " : "BAD"} ${name}: ${got}${ok ? "" : `, expected ${want}`}${trouble ? `, console: ${trouble}` : ""}${error ? `, ${String(error.stderr || error.message).trim().split("\n").at(-1).slice(0, 200)}` : ""}`);

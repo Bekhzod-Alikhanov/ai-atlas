@@ -1,7 +1,7 @@
 // Opens a page in a real browser: pictures, a print, keys, slow network, any script. Used by the smoke test and tools/verify.
-// node tools/bench.mjs [url] [--uncapped] [--nojs] [--downloads=C:\\folder] [--cpu=4] [--net=slow] [--block=part-of-address] [--saver] [--vision=deuteranopia] [--chrome=--some-flag] [--keys=Tab,ArrowRight@ms] [--size=1440x900] [--dpr=2] [--shot=file.png@ms] [--pdf=file.pdf@ms] [--run=script@@ms] [--until=answer@@script] [--reduced] [--forced]
+// node tools/bench.mjs [url] [--uncapped] [--nojs] [--downloads=C:\\folder] [--cpu=4] [--net=slow] [--block=part-of-address] [--saver] [--vision=deuteranopia] [--chrome=--some-flag] [--keys=Tab,ArrowRight@ms] [--size=1440x900] [--dpr=2] [--shot=file.png@ms] [--pdf=file.pdf@ms] [--run=script@@ms] [--go=selector] [--until=answer@@script] [--reduced] [--forced]
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, existsSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -16,22 +16,29 @@ const exe = [
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
 ].find((p) => p && existsSync(p));
 const profile = mkdtempSync(join(tmpdir(), "atlas-bench-"));
-const port = 9300 + Math.floor(Math.random() * 500);
 const child = spawn(exe, [
-  "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run",
+  "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
   "--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-webgpu", `--window-size=${w},${h}`,
   ...(args.includes("--uncapped") ? ["--disable-frame-rate-limit", "--disable-gpu-vsync"] : []),
   ...args.filter((a) => a.startsWith("--chrome=")).map((a) => a.slice(9)),
   "about:blank",
 ], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// A browser that closes by itself would leave every question without an answer.
+let done = false;
+const lost = (why) => { if (!done) { console.error(`bench: ${why}`); child.kill(); process.exit(1); } };
+child.on("exit", (code, signal) => lost(`the browser closed by itself, ${signal ?? `code ${code}`}`));
 try {
   let page;
   for (let i = 0; i < 60 && !page; i++) {
     await sleep(200);
-    page = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((t) => t.type === "page")).catch(() => null);
+    // Chrome takes a free port and writes it down. Ports picked by us can meet when several windows are open.
+    const port = existsSync(join(profile, "DevToolsActivePort")) && readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0];
+    if (port) page = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((t) => t.type === "page")).catch(() => null);
   }
+  if (!page) lost("the browser did not start in 12 seconds");
   const ws = new WebSocket(page.webSocketDebuggerUrl);
+  ws.onclose = () => lost("the page was closed");
   await new Promise((r) => (ws.onopen = r));
   let id = 0;
   const wait = new Map();
@@ -80,6 +87,19 @@ try {
   const paper = async (file) => writeFileSync(file, Buffer.from((await send("Page.printToPDF", { paperWidth: 8.27, paperHeight: 11.69, printBackground: false })).data, "base64"));
   const prints = args.filter((a) => a.startsWith("--pdf=")).map((a) => a.slice(6).split("@")).map(([f, t]) => [Number(t), () => paper(f)]);
   const all = [...prints, ...keys, ...steps.map(([f, t]) => [t, () => shot(f)]), ...clicks.map(([e, t]) => [t, async () => console.log("run", await run(e))])].sort((a, b) => a[0] - b[0]);
+  // Follows a link the way a person does: the mouse comes, rests for a third of a second, then clicks.
+  const go = flag("go", "");
+  if (go) {
+    let at;
+    for (const end = Date.now() + 20000; Date.now() < end && !at; await sleep(250)) {
+      at = await run(`(()=>{const e=document.querySelector(${JSON.stringify(go)});if(!e||document.readyState!=='complete')return;e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+    }
+    if (!at) lost(`no link ${go}`);
+    const mouse = (type, more = {}) => send("Input.dispatchMouseEvent", { type, x: at[0], y: at[1], ...more });
+    await sleep(Number(flag("rest", "1000")));
+    await mouse("mouseMoved"); await sleep(350);
+    await mouse("mousePressed", { button: "left", clickCount: 1 }); await mouse("mouseReleased", { button: "left", clickCount: 1 });
+  }
   // Asks the page again and again until it gives this answer, half a minute at most. The page may change on the way.
   const until = args.find((a) => a.startsWith("--until="))?.slice(8);
   if (until) {
@@ -96,10 +116,12 @@ try {
   const paint = await run("(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0).toFixed(0)");
   const cls = await run("new Promise(r=>{let s=0; new PerformanceObserver(l=>{for(const e of l.getEntries()) if(!e.hadRecentInput) s+=e.value}).observe({type:'layout-shift',buffered:true}); setTimeout(()=>r(s.toFixed(3)),100)})");
   console.log(JSON.stringify({ browser: exe.split("/").pop(), viewport: `${w}x${h}@${dpr}`, first_paint_ms: +paint, layout_shift: +cls, logs }, null, 1));
+  done = true;
   await send("Browser.close");
 } finally {
+  done = true;
   await sleep(400);
   child.kill();
   await sleep(300);
-  try { rmSync(profile, { recursive: true, force: true }); } catch {}
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 }); } catch {}
 }

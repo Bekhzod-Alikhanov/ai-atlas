@@ -21,6 +21,10 @@ const WATCH: &str = "(()=>{const d=document.documentElement;if(/[?&](c|w|r)\\b/.
 /// Links to the first version of the site had everything on one page. They lead to the pages that answer the same now.
 const MOVED: &str = "(()=>{const l=location,q=new URLSearchParams(l.search);if(l.pathname!=='/'&&l.pathname!=='/weights')return;const word=n=>(q.get(n)||'').replace(/[^a-z-]/g,''),c=word('c'),who=c||'united-states',m=q.get('m');let to='';if(q.has('story')||m==='story'){const s=+q.get('s');to='/story/central-asia'+(s>=1&&s<=8?'#step-'+s:'')}else if(m==='reforms'){to='/country/'+who+(/^[\\d:.,]+$/.test(q.get('r')||'')?'?r='+q.get('r'):'')+'#what-if'}else if(m==='goal'){to=word('g')?'/compare?c='+who+','+word('g'):'/country/'+who+'#similar'}else if(q.get('v')==='leaders'||(l.pathname==='/'&&(q.has('w')||q.has('v')||q.has('flat')))){const k=[c&&'c='+c,/^[\\d.-]+$/.test(q.get('w')||'')&&'w='+q.get('w')].filter(Boolean).join('&');to='/weights'+(k?'?'+k:'')+(q.get('v')==='leaders'?'#first':'')}if(to)l.replace(to)})()";
 
+/// The browser may fetch a page of ours while the mouse rests on its link or a finger touches it, so it opens at once.
+/// Browsers that do not know the rule pass it by. The table for download is not a page.
+const AHEAD: &str = r#"{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.csv"}}]},"eagerness":"moderate"}]}"#;
+
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
         <!DOCTYPE html>
@@ -32,6 +36,7 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
                 <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
                 <script inner_html=MOVED></script>
                 <script inner_html=WATCH></script>
+                <script type="speculationrules" inner_html=AHEAD></script>
                 <HydrationScripts options islands=true/>
                 <MetaTags/>
             </head>

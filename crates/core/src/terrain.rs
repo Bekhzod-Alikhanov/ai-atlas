@@ -214,6 +214,13 @@ impl Terrain {
         self.faces.iter().fold((u16::MAX, 0), |(lo, hi), f| (lo.min(f.rank[layer]), hi.max(f.rank[layer])))
     }
 
+    /// The same with the corners. Countries with equal scores share a rank, so a corner can be better than every
+    /// terrace around it.
+    pub fn limits(&self, all: &[Country]) -> (u16, u16) {
+        let (best, worst) = self.range(0);
+        (CORNERS.into_iter().map(|w| rank_of(all, &self.subjects[0], w)).fold(best, u16::min), worst)
+    }
+
     /// Rank level of the ground: 80 for everyone who stays above it, lower for the rest.
     pub fn floor(&self, layer: usize) -> u16 {
         self.range(layer).1.div_ceil(20).max(4) * 20
@@ -396,7 +403,5 @@ fn clip(cell: &[Weights], d: [f64; 3]) -> Vec<Weights> {
 /// Best and worst rank a country can get under any weights of the three groups.
 pub fn rank_range(who: usize) -> (u16, u16) {
     let all = crate::countries();
-    let (best, worst) = Terrain::single(all, who).range(0);
-    // Countries with equal scores share a rank, so a corner can be better than every terrace around it.
-    (CORNERS.into_iter().map(|w| rank_at(all, who, w)).fold(best, u16::min), worst)
+    Terrain::single(all, who).limits(all)
 }
