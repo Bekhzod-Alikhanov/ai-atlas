@@ -103,7 +103,7 @@ pub fn Data() -> impl IntoView {
                     <h2>"How the score is made"</h2>
                     <p class="lead">"Six pillars from 0 to 100 are added up by these weights. The authors changed them in 2026."</p>
                     <ol class="shares">{weights}</ol>
-                    <p class="under"><small>"Framework and Methodology Report 2026, PDF page 19."</small></p>
+                    <p class="fineprint"><small>"Framework and Methodology Report 2026, PDF page 19."</small></p>
                 </section>
 
                 <section class="two">

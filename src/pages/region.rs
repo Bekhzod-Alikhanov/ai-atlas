@@ -155,7 +155,7 @@ pub fn Regions() -> impl IntoView {
                     {format!("Every tick is a government on a scale from 0 to 100. The diamond is the average of the region, the tall line the average of the world, {:.1}.", world_mean())}
                 </p>
                 <ol class="bands">{bands}</ol>
-                <p class="under">
+                <p class="fineprint">
                     <small>
                         <a href=REPORT>"Oxford Insights, 2026"</a>
                         ", PDF pages 47–97. The regions are those of the Framework and Methodology Report 2026, PDF page 70. The averages are our count and repeat the printed ones."

@@ -137,10 +137,13 @@ mod page {
             e.dyn_ref::<HtmlElement>()?.style().get_property_value(name).ok()?.parse().ok()
         };
         let (old, new) = (number(&dot, "--q"), number(&dot, "--k"));
+        // On a phone a long name takes three lines.
+        let phone = window().inner_width().ok().and_then(|w| w.as_f64()).is_some_and(|w| w < 768.0);
+        let reach = if phone { 0.16 } else { 0.07 };
         for m in every("[data-mark]") {
             let near = m.closest(".square").ok().flatten().is_some()
                 && match (old, new, number(&m, "--x"), number(&m, "--y")) {
-                    (Some(q), Some(k), Some(x), Some(y)) => (y - k).abs() < 0.04 && (x - q).abs() < 0.4,
+                    (Some(q), Some(k), Some(x), Some(y)) => (y - k).abs() < reach && (x - q).abs() < 0.4,
                     _ => false,
                 };
             if near || m.get_attribute("data-mark").as_deref() == Some(&i.to_string()) {

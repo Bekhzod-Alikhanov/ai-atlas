@@ -3,7 +3,7 @@
 const bad=[];let seen=0;const hit=(a,b)=>a.width&&b.width&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
 // The box of large letters is taller than the letters.
 const slim=r=>({left:r.left,right:r.right,width:r.width,top:r.top+r.height*.2,bottom:r.bottom-r.height*.2});
-const one=async(f,u)=>{await new Promise(r=>{f.onload=r;f.src=u});const d=f.contentDocument;await d.fonts.ready;if(/^.(compare|weights)[?]/.test(u))for(let i=0;i<60&&!d.documentElement.hasAttribute('data-ready');i++)await new Promise(r=>setTimeout(r,50));const w=d.documentElement;const say=(t)=>bad.push(f.width+' '+u.slice(9)+' '+t);
+const one=async(f,u)=>{await new Promise(r=>{f.onload=r;f.src=u});const d=f.contentDocument;if(f.width<700){const e=d.createElement('style');e.textContent='::-webkit-scrollbar{display:none}';d.head.append(e)}/* a phone has no scrollbar */await d.fonts.ready;if(/^.(compare|weights)[?]/.test(u))for(let i=0;i<60&&!d.documentElement.hasAttribute('data-ready');i++)await new Promise(r=>setTimeout(r,50));const w=d.documentElement;const say=(t)=>bad.push(f.width+' '+u.slice(9)+' '+t);
 const range=e=>{const r=d.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
 if(w.scrollWidth>w.clientWidth)say('wide '+(w.scrollWidth-w.clientWidth));
 const st=d.querySelector('.steps');if(st){const lab=[...st.querySelectorAll('b,span')].map(e=>[e.textContent,range(e)]);const box=[...st.closest('section').children].filter(e=>e!==st).map(e=>e.getBoundingClientRect());
