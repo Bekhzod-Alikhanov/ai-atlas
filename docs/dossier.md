@@ -1,53 +1,53 @@
-# Досье страны, PDF
+# Country dossier, PDF
 
-> 26 декабря 2026 досье переделано вместе с сайтом: три страницы в цвете региона, образец [ai-readiness-2026-uzbekistan.pdf](samples/ai-readiness-2026-uzbekistan.pdf), описание в [redesign.md](redesign.md). Ниже первая версия.
+> On 26 December 2026 the dossier was redone together with the site: three pages in the colour of the region, example [ai-readiness-2026-uzbekistan.pdf](samples/ai-readiness-2026-uzbekistan.pdf), description in [redesign.md](redesign.md). Below is the first version.
 
-25 декабря 2026. Этап 3, четвёртая функция. Ничего не опубликовано.
+25 December 2026. Stage 3, fourth function. Nothing published at that time.
 
-## Что делает
+## What it does
 
-Кнопка «Dossier, PDF» справа вверху скачивает файл о выбранной стране. Файл собирается в браузере, сервер и окно печати не нужны. Образец: [terraces-uzbekistan-2026.pdf](samples/terraces-uzbekistan-2026.pdf).
+The button "Dossier, PDF" at the top right downloads a file about the chosen country. The file is put together in the browser; no server and no print window are needed. Example: [terraces-uzbekistan-2026.pdf](samples/terraces-uzbekistan-2026.pdf).
 
-| Раздел | Что внутри |
+| Section | What is inside |
 |---|---|
-| Обложка | место, общий балл, рельеф с меткой опубликованных весов |
-| How much of the rank is the weights | место при шести наборах весов, лучшее и худшее на карте |
-| Six pillars | балл, мировое среднее, место по столпу, потерянные пункты, место при +10 пунктах |
-| Way to a goal | разрывы до ориентира, короткий и ровный план, рельеф после короткого плана, кого обойдёт страна |
-| Your scenario | появляется, если в режиме «Reforms» что-то поднято |
-| What the reports say | факты со страницами для пяти стран Центральной Азии; для всех стран указатель страниц отчёта 2026 года |
-| Sources, What this is not | страницы PDF, лицензия, что посчитано нами, ограничения |
+| Cover | rank, overall score, the relief with a mark at the published weights |
+| How much of the rank is the weights | the rank under six sets of weights, the best and the worst on the map |
+| Six pillars | score, world average, rank by the pillar, points lost, rank with +10 points |
+| Way to a goal | gaps to the goal, a short and an even plan, the relief after the short plan, whom the country will pass |
+| Your scenario | appears if something is raised in the mode "Reforms" |
+| What the reports say | facts with pages for the five countries of Central Asia; for all countries an index of pages of the 2026 report |
+| Sources, What this is not | PDF pages, the licence, what we calculated, the limits |
 
-Ориентир берётся тот, что выбран в режиме «Goal». Все числа даны при опубликованных весах, даже если на экране веса сдвинуты.
+The goal is the one chosen in the mode "Goal". All numbers hold for the published weights, even if the weights on the screen were moved.
 
-## Как устроено
+## How it is built
 
-- **Рельеф векторный.** Он не снимок экрана, а рисунок из многоугольников. Порядок от дальних к ближним точный: у карты, разрезанной прямыми, первая разделяющая прямая говорит, что впереди. Видеокарта не нужна.
-- **Шрифт Helvetica** есть в каждой программе для PDF, поэтому файл лёгкий: от 11 до 167 КБ. Кириллицы и узбекских букв в нём нет, для них понадобится свой шрифт.
-- **Сборщик PDF** лежит отдельным файлом на 61 КБ и загружается по первому нажатию. Первый файл готов примерно за полсекунды, следующие за 0,2 с.
-- **Указатель страниц** собирает `tools/mentions.py`: 129 стран из 196 названы в тексте отчёта 2026 года. Оглавление, список литературы и таблицы не считаются.
+- **The relief is a vector drawing.** It is not a picture of the screen but a drawing made of polygons. The order from far to near is exact: on a map cut by straight lines, the first line between two cells tells which one is in front. No graphics card is needed.
+- **The font Helvetica** exists in every PDF program, so the file is light: from 11 to 167 KB. It has no Cyrillic and no Uzbek letters; those would need a font of our own.
+- **The PDF maker** is a separate file of 61 KB that loads at the first click. The first file is ready after about half a second, the next ones after 0.2 s.
+- **The index of pages** is collected by `tools/mentions.py`: the text of the 2026 report names 129 of 196 countries. The contents, the references and the tables do not count.
 
-## Проверка
+## Checks
 
-- 74 теста прошли, замечаний линтера нет.
-- Рельеф сверен с независимой трассировкой лучей на трёх странах: расхождений нет.
-- Досье всех 196 стран: ровно две страницы, ни один текст не выходит за поля и не налезает на другой.
-- Все 196 файлов открыты другой программой: 16 227 чисел сошлись с отдельным расчётом на Python.
-- Файл, скачанный в Chrome, побайтно совпал с проверенным.
-- Указатель страниц получен двумя разными способами извлечения текста, расхождений нет.
-- Скачивание работает без видеокарты, в плоском виде и в окне размером с телефон. Если сборщик не загрузился, страница говорит об этом, и можно нажать снова.
+- 74 tests passed, no remarks from the linter.
+- The relief was compared with an independent ray tracing for three countries: no differences.
+- Dossiers of all 196 countries: exactly two pages, no text leaves the margins or runs into other text.
+- All 196 files were opened with another program: 16,227 numbers match a separate calculation in Python.
+- The file downloaded in Chrome equals the checked one byte by byte.
+- The index of pages was made with two different ways of extracting text, no differences.
+- The download works without a graphics card, in the flat view and in a window of the size of a phone. If the maker did not load, the page says so and the button can be pressed again.
 
-## Найденная ошибка
+## An error found
 
-При весе только на «двигатель» у Папуа — Новой Гвинеи и Тонги баллы ровно равны, а страница давала 163-е и 162-е место. Теперь равные баллы дают одно место, 162-е. Прежние режимы после правки проверены заново.
+With all weight on the technology pillars, Papua New Guinea and Tonga have exactly equal scores, but the page gave places 163 and 162. Now equal scores share one place, 162. The former modes were checked again after the correction.
 
-## Оговорки
+## Caveats
 
-- **Лицензия.** Отчёты вышли под CC BY-SA 4.0, она требует ту же лицензию для переработок. Поэтому в досье написано, что оно распространяется на тех же условиях.
-- PDF не размечен для программ экранного чтения.
-- Скачивание в Safari, Firefox и на настоящем телефоне не проверено.
+- **Licence.** The reports are published under CC BY-SA 4.0, which demands the same licence for adapted works. So the dossier says that it is shared under the same terms.
+- The PDF has no tags for screen readers.
+- The download was not tested in Safari, in Firefox or on a real phone.
 
-## Снимки
+## Screenshots
 
 | | |
 |---|---|

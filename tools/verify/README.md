@@ -1,20 +1,20 @@
-# Отдельная сверка чисел
+# A separate check of the numbers
 
-`bash tools/verify/run.sh` читает числа с живой страницы и из всех 196 досье и сравнивает их с расчётом на Python. Этот расчёт не использует код проекта: он берёт только таблицы из `data/processed`.
+`bash tools/verify/run.sh` reads the numbers from the live page and from all 196 dossiers and compares them with a calculation in Python. That calculation uses no code of the project: it takes only the tables from `data/processed`.
 
-Нужны: собранный сайт на `http://127.0.0.1:4173` (`node tools/serve.mjs`), Chrome, Python 3.15 с пакетами из `tools/requirements.txt` в папке `.venv` (там написано, как её создать), `pdftotext`.
+You need: the built site at `http://127.0.0.1:4173` (`node tools/serve.mjs`), Chrome, Python 3.15 with the packages from `tools/requirements.txt` in the folder `.venv` (the file says how to make it), and `pdftotext`.
 
-| Файл | Что проверяет |
+| File | What it checks |
 |---|---|
-| `check_world.py` | главная: где на самом деле стоит каждая из 196 точек в пяти залах и все числа в текстах |
-| `check_countries.py` | все 196 страниц стран: каждое число, вывод в заголовке, положение точек, CSV, ссылки на соседей; ползунок на четырёх странах |
-| `check_regions.py` | девять страниц регионов и общая, история Центральной Азии по шагам, большая таблица и её CSV |
-| `check_weights.py` | страница весов после движения ползунков и кнопок, цвет карты по точкам, кто мог бы быть первым, старые ссылки из `old-links.json` |
-| `check_dossiers.py` | 196 досье: числа, слова, место каждой чёрточки, ссылки, цвет стены |
-| `check_compare.py` | сравнение после ввода имён, удаления и по ссылке; сортировка всех 14 столбцов в обе стороны, выбор региона |
-| `check_structure.py` | все 212 страниц так, как их видит программа чтения с экрана: заголовки, имена полей и ссылок, куда ведёт каждая ссылка |
-| `atlas.py` | общие расчёты для этих проверок |
-| `halls.js` | главная: подписи пяти залов на десяти размерах окна, с семью разными странами: нет ли наездов друг на друга, на линейку и на табличку |
-| `overlaps.js` | все 196 страниц на девяти ширинах, от 320 до 1920: нет ли текста поверх текста и за краем страницы |
+| `check_world.py` | home: where each of the 196 dots really stands in the five halls, and all numbers in the texts |
+| `check_countries.py` | all 196 country pages: every number, the conclusion in the heading, the places of the dots, the CSV, the links to the neighbours; the slider on four countries |
+| `check_regions.py` | the nine region pages and the common one, the story of Central Asia step by step, the large table and its CSV |
+| `check_weights.py` | the page of weights after moving sliders and pressing buttons, the colour of the map point by point, who could ever be first, the old links from `old-links.json` |
+| `check_dossiers.py` | 196 dossiers: numbers, words, the place of every tick, links, the colour of the wall |
+| `check_compare.py` | the comparison after typing names, removing them and opening a link; sorting of all 14 columns both ways, the choice of a region |
+| `check_structure.py` | all 212 pages the way a screen reader sees them: headings, names of fields and links, where every link leads |
+| `atlas.py` | common calculations for these checks |
+| `halls.js` | home: the labels of the five halls in ten window sizes with seven different countries: do they run into each other, the ruler or the caption |
+| `overlaps.js` | all country pages and the others at nine widths, from 320 to 1920: is there text on top of text or past the edge of the page |
 
-Таблицы с исходными PDF сверяет `tools/reconcile.py`, факты истории `tools/check_story.py`.
+`tools/reconcile.py` compares the tables with the original PDFs, `tools/check_story.py` the facts of the stories.

@@ -1,42 +1,42 @@
-# История Центральной Азии
+# The story of Central Asia
 
-25 декабря 2026. Этап 3, третья функция. Ничего не опубликовано.
+25 December 2026. Stage 3, third function. Nothing published at that time.
 
-С декабря 2026 история живёт на своей странице `/story/central-asia`, без рельефа: слова, график и страницы рядом. Ниже описан прежний вид, его больше нет.
+Since December 2026 the story lives on its own page `/story/central-asia`, without the relief: words, a chart and pages side by side. Below is the former look, which no longer exists.
 
-## Что делает
+## What it does
 
-Четвёртый режим справа, «Story». Рельеф одной страны опускается в лист, лист расходится на пять, и поднимаются пять рельефов в одном масштабе: Казахстан, Узбекистан, Кыргызстан, Таджикистан, Туркменистан. Метка на каждом идёт к тому углу карты, о котором говорит шаг.
+The fourth mode on the right, "Story". The relief of one country sinks into a sheet, the sheet parts into five, and five reliefs rise on the same scale: Kazakhstan, Uzbekistan, Kyrgyzstan, Tajikistan, Turkmenistan. On each of them the mark walks to the corner of the map that the step speaks about.
 
-| Шаг | О чём | Главное число |
+| Step | About | Main number |
 |---|---|---|
-| 1. Two neighbours near the top quarter, three far below | Две высоты в одном регионе | 48, 52, 107, 122, 171 |
-| 2. Four of the five rose in a year, Turkmenistan fell | Рост вопреки новым весам | Казахстан 58 → 59 → 48, Узбекистан 62 → 64 → 52 |
-| 3. The government pillars lift the leaders | Если считать только государство | Узбекистан 15, Казахстан 23 |
-| 4. The technology pillars pull them down | Если считать только двигатель | ниже стоят четыре страны из пяти |
-| 5. Large data centres are promised | Обещания, ещё не мощности | 45 000 GPU, 6 млрд долларов |
-| 6. One law, two strategies, two announcements | Закон в Казахстане, стратегии у соседей | первый закон об ИИ в регионе |
-| 7. Big training plans, few digital skills | Планы обучения и цифровые навыки | никого из пяти в первой сотне |
-| 8. The same ten points lift the lowest most | +10 пунктов инфраструктуры каждому | Казахстан +6 мест, Туркменистан +16 |
+| 1. Two neighbours near the top quarter, three far below | Two heights in one region | 48, 52, 107, 122, 171 |
+| 2. Four of the five rose in a year, Turkmenistan fell | A rise in spite of the new weights | Kazakhstan 58 → 59 → 48, Uzbekistan 62 → 64 → 52 |
+| 3. The government pillars lift the leaders | If only the government pillars counted | Uzbekistan 15, Kazakhstan 23 |
+| 4. The technology pillars pull them down | If only the technology pillars counted | four of the five stand lower |
+| 5. Large data centres are promised | Promises, not capacity yet | 45,000 GPUs, 6 billion dollars |
+| 6. One law, two strategies, two announcements | A law in Kazakhstan, strategies of the neighbours | the first AI law of the region |
+| 7. Big training plans, few digital skills | Training plans and digital skills | none of the five among the first hundred |
+| 8. The same ten points lift the lowest most | +10 points of infrastructure for each | Kazakhstan +6 places, Turkmenistan +16 |
 
-Имя страны в таблице открывает её в режиме «Goal». Прямая ссылка на историю: `/?story`.
+The name of a country in the table opens it in the mode "Goal". Direct link to the story: `/?story`.
 
-## Откуда факты
+## Where the facts come from
 
-- История хранится в [data/story/central-asia.tsv](../data/story/central-asia.tsv). У каждого факта указаны отчёт, страница PDF и слова, которые должны на ней стоять.
-- `tools/check_story.py` открывает PDF и ищет эти слова и все числа факта на указанной странице. Сейчас: 19 фактов, 0 ошибок.
-- Источники: отчёты 2023, 2024, 2025, 2026 и методология 2026.
-- Строки с пометкой «our count» посчитаны нами по опубликованным таблицам.
-- Ссылка ведёт на официальную страницу выпуска, страница PDF названа рядом. Сами файлы Oxford Insights отдаёт через форму, поэтому прямых ссылок на PDF нет.
+- The story is stored in [data/story/central-asia.tsv](../data/story/central-asia.tsv). Every fact names the report, the PDF page and the words that must stand on it.
+- `tools/check_story.py` opens the PDF and looks for these words and all numbers of the fact on the named page. Now: 19 facts, 0 errors.
+- Sources: the reports of 2023, 2024, 2025 and 2026 and the 2026 methodology.
+- Lines marked "our count" were calculated by us from the published tables.
+- The link leads to the official page of the edition, the PDF page is named beside it. Oxford Insights hands out the files through a form, so there are no direct links to the PDFs.
 
-## Оговорки
+## Caveats
 
-- 2025 и 2026 годы не соединены в тренд. Шаг 2 отделяет эффект весов и говорит, что остальное не чистый прогресс.
-- Шаг 5 называет обещания обещаниями. «Not named» означает только, что страна не упомянута на страницах 79 и 80.
-- Шаг 8 сценарий, не прогноз.
-- Расстановка на сцене не карта. Это написано под сценой.
+- 2025 and 2026 are not joined into a trend. Step 2 separates the effect of the weights and says that the rest is not pure progress.
+- Step 5 calls promises promises. "Not named" only means that the country is not mentioned on pages 79 and 80.
+- Step 8 is a scenario, not a forecast.
+- The arrangement on the stage is not a map. This is written below the stage.
 
-## Снимки
+## Screenshots
 
 | | |
 |---|---|
@@ -45,27 +45,27 @@
 | ![5](screens/18-story-5.png) | ![6](screens/19-story-6.png) |
 | ![7](screens/20-story-7.png) | ![8](screens/21-story-8.png) |
 
-Телефон: [снимок](screens/22-story-phone.png).
+Phone: [screenshot](screens/22-story-phone.png).
 
-## Проверка
+## Checks
 
-- 59 тестов прошли, замечаний линтера нет. Числа в предложениях сверяются с таблицей тестом.
-- 115 чисел на экране совпали с отдельным расчётом на Python.
-- Три прежних режима проверены заново, расхождений нет.
-- Работают клавиатура, режим без анимации, WebGL2 и плоский вид: пять маленьких карт вместо рельефов.
+- 59 tests passed, no remarks from the linter. A test compares the numbers in the sentences with the table.
+- 115 numbers on the screen match a separate calculation in Python.
+- The three former modes were checked again, no differences.
+- The keyboard, the mode without animation, WebGL2 and the flat view work: five small maps instead of the reliefs.
 
-## Скорость
+## Speed
 
-| Что измерено | Результат |
+| What was measured | Result |
 |---|---|
-| Шесть переходов между шагами, WebGPU | медиана кадра 11,1 мс (90 в секунду), самый долгий 14 мс |
-| То же, WebGL2 | медиана 11,1 мс, самый долгий 12 мс |
-| Вход в историю | один кадр 22 мс |
-| Скрипт и WASM страницы, gzip | 264 КБ (было 243) |
-| 3D, gzip | 746 КБ |
+| Six moves between steps, WebGPU | middle frame 11.1 ms (90 per second), the longest 14 ms |
+| The same, WebGL2 | middle 11.1 ms, the longest 12 ms |
+| Entering the story | one frame of 22 ms |
+| Script and WASM of the page, gzip | 264 KB (was 243) |
+| 3D, gzip | 746 KB |
 
-## Открытые пункты
+## Open points
 
-- **Черта в один пиксель.** В WebGPU при отдельных размерах окна (например, 1200×850 и 1202×850) слева на снимках видна тонкая прерывистая черта. Это точная копия пикселей из другого места кадра со сдвигом на целые плитки по 32 точки, в WebGL2 её нет. Похоже на сбой видеодрайвера или захвата экрана, но не доказано. Нужно посмотреть на другом компьютере.
-- Safari, Firefox, настоящий телефон, программа экранного чтения и слабый ноутбук не проверены.
-- Текст истории только на английском.
+- **A line one pixel wide.** In WebGPU, at some window sizes (for example 1200×850 and 1202×850), a thin broken line shows on the left of the screenshots. It is an exact copy of pixels from another place of the frame, shifted by whole tiles of 32 pixels; WebGL2 does not have it. It looks like a fault of the graphics driver or of the screen capture, but this is not proven. It should be looked at on another computer.
+- Safari, Firefox, a real phone, a screen reader and a weak laptop were not tested.
+- The text of the story is only in English.

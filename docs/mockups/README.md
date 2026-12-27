@@ -1,24 +1,24 @@
-# Макеты новой версии
+# Mockups of the new version
 
-Откройте [atlas-mockup.html](atlas-mockup.html) двойным щелчком. Это один файл на 87 КБ, его можно переслать. Для шрифтов нужен интернет: макет берёт их с Google Fonts.
+Open [atlas-mockup.html](atlas-mockup.html) with a double click. It is a single file of 87 KB and can be sent to others. The fonts need the internet: the mockup takes them from Google Fonts.
 
-Внизу справа переключатель двух вариантов вида. Числа настоящие, 2025 и 2026 годы. Работают прокрутка, поиск страны, нажатие на точку, ползунок, сравнение. Не работают: досье, CSV, цитата, сортировка таблицы, рельеф весов, прогулка по Центральной Азии.
+A switch between two looks is at the bottom right. The numbers are real, for 2025 and 2026. Scrolling, country search, clicking a dot, the slider and the comparison work. Not working: the dossier, the CSV, the citation, sorting of the table, the relief of weights, the walk through Central Asia.
 
-## Проверка на понятность
+## Is it understandable?
 
-Дайте файл двум-трём людям, которые сайта не видели. Ничего не объясняйте. Задавайте вопросы по одному и засекайте время.
+Give the file to two or three people who have not seen the site. Explain nothing. Ask the questions one by one and take the time.
 
-| Вопрос | Верный ответ | Где видно |
+| Question | Right answer | Where it is |
 |---|---|---|
-| Какая страна первая? | США | первый экран |
-| На каком месте Кения? | 66-е | поиск на первом экране |
-| Какой регион в среднем слабее всех? | Тихий океан, 27 | второй зал |
-| В чём Узбекистан слабее всего? | Устойчивость, 80-е место | страница страны |
-| Откуда взяты числа? | Oxford Insights, 2026 | подпись под каждым графиком |
+| Which country is first? | United States | first screen |
+| What is the rank of Kenya? | 66th | search on the first screen |
+| Which region is the weakest on average? | Pacific, 27 | second hall |
+| Where is Uzbekistan weakest? | Resilience, 80th | country page |
+| Where do the numbers come from? | Oxford Insights, 2026 | caption under every chart |
 
-Хорошо, если на каждый вопрос уходит меньше 30 секунд. Запишите, где человек остановился или спросил «а что это?». Это важнее, чем нравится или не нравится.
+It is good if each question takes less than 30 seconds. Write down where people stopped or asked "what is this?". That matters more than whether they like it.
 
-## Как сделано
+## How it is made
 
-- `build_data.py` собирает числа из таблиц проекта, `mockup.js` рисует, `bundle.py` складывает всё в один файл.
-- В сайт этот код не войдёт. Переезд точек при процессоре, замедленном в 4 раза, пока идёт с рывками, в настоящей версии это нужно решить.
+- `build_data.py` collects the numbers from the tables of the project, `mockup.js` draws, `bundle.py` puts everything into one file.
+- This code does not go into the site. With a processor slowed down four times the dots still move in jerks; the real version has to solve that.

@@ -2,344 +2,344 @@
 
 [![Site](https://github.com/Bekhzod-Alikhanov/ai-atlas/actions/workflows/site.yml/badge.svg)](https://github.com/Bekhzod-Alikhanov/ai-atlas/actions/workflows/site.yml)
 
-**Интерактивный атлас готовности 196 правительств к использованию ИИ.** Он показывает, кто впереди, в чём сильна и слаба каждая страна, что изменилось за год и насколько место зависит от выбранных весов.
+**An interactive atlas of how ready 196 governments are to use AI.** It shows who leads, where each country is strong and weak, what changed in a year, and how much a rank depends on the chosen weights.
 
-**Сайт: https://ai-atlas-one-silk.vercel.app** (на английском языке)
+**Website: https://ai-atlas-one-silk.vercel.app**
 
-![Главная страница: 196 правительств на шкале от 0 до 100](docs/screens/30-world-score.png)
+![The home page: 196 governments on a scale from 0 to 100](docs/screens/30-world-score.png)
 
 | | |
 |---|---|
-| Данные | Oxford Insights, Government AI Readiness Index 2026, с местами и баллами 2025 года для сравнения |
-| Охват | 196 правительств, 9 регионов, 6 столпов |
-| Страниц | 212 готовых страниц, из них 196 о странах |
-| Технология | Rust, Leptos, WebAssembly, WebGPU. Без сервера и без базы данных |
-| Проверка | больше 38 000 сверок с отдельным расчётом при каждом полном прогоне |
+| Data | Oxford Insights, Government AI Readiness Index 2026, with the ranks and scores of 2025 for comparison |
+| Coverage | 196 governments, 9 regions, 6 pillars |
+| Pages | 212 ready-made pages, 196 of them about countries |
+| Technology | Rust, Leptos, WebAssembly, WebGPU. No server, no database |
+| Checks | more than 38,000 comparisons with a separate calculation in every full run |
 
-**Содержание:** [о портале](#о-портале) · [возможности](#возможности) · [инструменты](#инструменты) · [ссылки с настройками](#ссылки-с-настройками) · [данные](#данные) · [как считаются числа](#как-считаются-числа) · [ограничения](#ограничения) · [техническое устройство](#техническое-устройство) · [запуск](#запуск) · [проверки](#проверки) · [выпуск](#выпуск) · [структура репозитория](#структура-репозитория) · [документы](#документы) · [права](#права-и-цитирование)
+**Contents:** [about](#about) · [features](#features) · [tools](#tools) · [links that keep your choice](#links-that-keep-your-choice) · [data](#data) · [how the numbers are made](#how-the-numbers-are-made) · [limits](#limits) · [how it is built](#how-it-is-built) · [run it](#run-it) · [checks](#checks) · [release](#release) · [repository](#repository) · [documents](#documents) · [rights](#rights-and-citation)
 
-## О портале
+## About
 
-Каждый год Oxford Insights публикует индекс готовности правительств к ИИ: отчёт в PDF с таблицей на 196 строк. По таблице трудно понять, чем страны отличаются и почему место изменилось. Атлас превращает её в наглядные страницы.
+Every year Oxford Insights publishes an index of how ready governments are for AI: a PDF report with a table of 196 rows. The table makes it hard to see how countries differ and why a rank has moved. The atlas turns it into pages that show this at a glance.
 
-**Для кого:** прежде всего для исследователей и аналитиков, а ещё для государственных команд, журналистов и преподавателей.
+**Who it is for:** researchers and analysts first, and also government teams, journalists and teachers.
 
-**Правила, по которым он сделан:**
+**The rules it follows:**
 
-- Ничего не придумано и не достроено. Чего нет в отчёте, того нет и на сайте.
-- Под каждым графиком стоят источник, год, страницы отчёта и оговорка.
-- Числа, которые посчитали мы, помечены и объяснены.
-- Годы, которые нельзя прямо сравнить, не соединены в одну линию.
+- Nothing is invented or filled in. What the report does not have, the site does not have either.
+- Every chart names its source, year, report pages and caveat.
+- Numbers that we calculated are marked and explained.
+- Years that cannot be compared directly are never joined by a line.
 
-## Возможности
+## Features
 
-### Главная: мир в пяти залах
+### Home: the world in five halls
 
-Одна точка всегда одна страна. При прокрутке точки не исчезают, а переезжают в следующий зал. Стены окрашены в цвет региона выбранной страны.
+One dot is always one government. As you scroll, the dots do not disappear, they move into the next hall. The walls take the colour of the region of the chosen country.
 
-| Зал | На какой вопрос отвечает | Что видно |
+| Hall | The question | What you see |
 |---|---|---|
-| Score | Кто впереди? | США 82,7 из 100, у половины стран 40 или меньше |
-| Regions | Чем отличаются регионы? | Среднее от 79 у Северной Америки до 27 у Тихого океана |
-| Pillars | В чём правительства сильны? | Лучше всего с правилами (57,8), хуже всего с инфраструктурой (35,2) |
-| Year | Что изменилось за год? | 86 правительств сдвинулись на десять мест или больше |
-| Weights | Насколько твёрдо место? | При других весах обычное место могло бы гулять в пределах 34 мест |
+| Score | Who is ahead? | The United States with 82.7 out of 100; half of all countries score 40 or less |
+| Regions | How do regions differ? | Averages from 79 in North America down to 27 in the Pacific |
+| Pillars | What are governments good at? | Best at rules (57.8), worst at infrastructure (35.2) |
+| Year | What changed in a year? | 86 governments moved ten places or more |
+| Weights | How firm is a rank? | With other weights, a typical rank could sit anywhere in a range of 34 places |
 
-| Регионы | Год к году |
+| Regions | Year to year |
 |---|---|
-| ![Девять регионов](docs/screens/31-world-regions.png) | ![Места 2025 и 2026 годов](docs/screens/33-world-year.png) |
+| ![The nine regions](docs/screens/31-world-regions.png) | ![Ranks of 2025 and 2026](docs/screens/33-world-year.png) |
 
-### Страница страны
+### A page for every country
 
-У каждой из 196 стран своя готовая страница, например [Узбекистан](https://ai-atlas-one-silk.vercel.app/country/uzbekistan) или [Кения](https://ai-atlas-one-silk.vercel.app/country/kenya).
+Each of the 196 countries has a page of its own, for example [Uzbekistan](https://ai-atlas-one-silk.vercel.app/country/uzbekistan) or [Kenya](https://ai-atlas-one-silk.vercel.app/country/kenya).
 
-| Раздел | Что можно узнать |
+| Section | What it tells you |
 |---|---|
-| Шесть столпов | Где страна среди всех, выше или ниже своего региона и мира |
-| Потерянные баллы | Сколько баллов не хватает до 100 и в каких столпах |
-| Год к году | Что дали новые веса, а что новые баллы |
-| Диапазон мест | Лучшее и худшее место при любых весах |
-| Что если | Какое место займёт страна, если поднять один столп |
-| Похожие страны | У кого самый близкий набор баллов |
-| Отчёт о стране | На каких страницах отчёт её называет |
-| Взять с собой | Досье в PDF, строка в CSV, готовая цитата |
+| Six pillars | Where the country stands among all others, above or below its region and the world |
+| Missing points | How many points are missing to 100, and in which pillars |
+| Year to year | What the new weights did, and what the new scores did |
+| Range of ranks | The best and the worst rank under any weights |
+| What if | The rank the country would take if one pillar rose |
+| Similar countries | Who has the closest set of scores |
+| In the report | The pages on which the report names the country |
+| Take it with you | A PDF dossier, a CSV row, a ready citation |
 
-![Страница страны](docs/screens/38-country-kenya.png)
+![A country page](docs/screens/38-country-kenya.png)
 
-### Остальные страницы
+### The other pages
 
-| Страница | Что там |
+| Page | What is there |
 |---|---|
-| [`/regions`](https://ai-atlas-one-silk.vercel.app/regions) | Девять регионов подряд на одной шкале |
-| [`/region/south-and-central-asia`](https://ai-atlas-one-silk.vercel.app/region/south-and-central-asia) и ещё 8 | Все страны региона, шесть столпов против мира, три факта из отчёта |
-| [`/compare`](https://ai-atlas-one-silk.vercel.app/compare?c=uzbekistan,kazakhstan,viet-nam) | До четырёх стран рядом: графики и таблица |
-| [`/story/central-asia`](https://ai-atlas-one-silk.vercel.app/story/central-asia) | Центральная Азия в восемь шагов, с графиками и страницами отчётов |
-| [`/weights`](https://ai-atlas-one-silk.vercel.app/weights) | Что было бы при других весах: ползунки, карта и 3D-рельеф |
-| [`/data`](https://ai-atlas-one-silk.vercel.app/data) | Вся таблица, скачивание CSV, метод и ограничения |
+| [`/regions`](https://ai-atlas-one-silk.vercel.app/regions) | The nine regions one after another on the same scale |
+| [`/region/south-and-central-asia`](https://ai-atlas-one-silk.vercel.app/region/south-and-central-asia) and 8 more | All countries of a region, its six pillars against the world, three facts from the report |
+| [`/compare`](https://ai-atlas-one-silk.vercel.app/compare?c=uzbekistan,kazakhstan,viet-nam) | Up to four countries side by side, as charts and as a table |
+| [`/story/central-asia`](https://ai-atlas-one-silk.vercel.app/story/central-asia) | Central Asia in eight steps, with charts and report pages |
+| [`/weights`](https://ai-atlas-one-silk.vercel.app/weights) | What other weights would do: sliders, a map and a 3D relief |
+| [`/data`](https://ai-atlas-one-silk.vercel.app/data) | The whole table, the CSV file, the method and its limits |
 
-| Сравнение | Рельеф весов |
+| Comparison | The relief of all weights |
 |---|---|
-| ![Сравнение трёх стран](docs/screens/42-compare.png) | ![Рельеф всех весов](docs/screens/46-weights-relief.png) |
+| ![Three countries compared](docs/screens/42-compare.png) | ![The relief of all weights](docs/screens/46-weights-relief.png) |
 
-## Инструменты
+## Tools
 
-| Инструмент | Где | Что делает |
+| Tool | Where | What it does |
 |---|---|---|
-| **Поиск страны** | почти везде | Понимает прежние и короткие названия: Turkey, UK, Ivory Coast |
-| **Что если** | страница страны | Поднимите один столп ползунком: сайт пересчитает балл и покажет, кого страна обгонит. Это сценарий, а не прогноз |
-| **Свои веса** | `/weights` | Три ползунка, всегда вместе 100%. Шесть готовых наборов, например «как в 2025» и «все поровну» |
-| **Карта всех весов** | `/weights` | Каждая точка треугольника это один набор весов, оттенок показывает место страны |
-| **3D-рельеф** | `/weights`, по кнопке | Та же карта в объёме: чем выше, тем лучше место. Можно вращать |
-| **Сравнение** | `/compare` | До четырёх стран, показатели с самым большим разрывом идут первыми |
-| **Сортировка и отбор** | `/data` | По любому из 14 столбцов, отбор по региону |
-| **Досье в PDF** | страница страны | Три страницы A4 с графиками, числами и источниками. Файл создаётся прямо в браузере. [Пример](docs/samples/ai-readiness-2026-uzbekistan.pdf) |
-| **CSV** | данные, страна, регион, сравнение | Открывается в Excel, источник и лицензия записаны в каждой строке |
-| **Готовая цитата** | данные, страна, регион, сравнение | Копируется одной кнопкой, со страницами отчёта |
+| **Country search** | almost everywhere | Understands former and short names: Turkey, UK, Ivory Coast |
+| **What if** | country page | Raise one pillar with a slider: the site works out the new score and shows whom the country would pass. A scenario, not a forecast |
+| **Your own weights** | `/weights` | Three sliders that always add up to 100%. Six ready mixes, such as "As in 2025" and "All three equal" |
+| **Map of all weights** | `/weights` | Every point of the triangle is one mix of weights, the shade shows the rank of the country |
+| **3D relief** | `/weights`, by button | The same map in three dimensions: the higher, the better the rank. You can turn it |
+| **Comparison** | `/compare` | Up to four countries, the widest gaps come first |
+| **Sorting and filter** | `/data` | By any of the 14 columns, filter by region |
+| **PDF dossier** | country page | Three A4 pages with charts, numbers and sources. The file is made in the browser. [Example](docs/samples/ai-readiness-2026-uzbekistan.pdf) |
+| **CSV** | data, country, region, comparison | Opens in Excel, every row carries its source and licence |
+| **Ready citation** | data, country, region, comparison | Copied with one button, with the report pages |
 
-![Досье страны, три страницы](docs/screens/47-dossier.png)
+![A country dossier, three pages](docs/screens/47-dossier.png)
 
-## Ссылки с настройками
+## Links that keep your choice
 
-Выбор хранится в адресе страницы, поэтому любой вид можно отправить ссылкой.
+Your choice is stored in the address of the page, so any view can be sent as a link.
 
-| Ссылка | Что откроется |
+| Link | What opens |
 |---|---|
-| `/?c=kenya` | Главная с выбранной Кенией |
-| `/compare?c=uzbekistan,kazakhstan,viet-nam` | Сравнение трёх стран |
-| `/country/uzbekistan?r=2:60#what-if` | «Что если»: второй столп поднят до 60 баллов |
-| `/weights?c=uzbekistan&w=50-30-20` | Веса трёх групп в процентах: правила и управление, технологии, устойчивость |
-| `/weights?c=uzbekistan&relief` | Сразу с 3D-рельефом |
+| `/?c=kenya` | The home page with Kenya chosen |
+| `/compare?c=uzbekistan,kazakhstan,viet-nam` | A comparison of three countries |
+| `/country/uzbekistan?r=2:60#what-if` | "What if" with the second pillar raised to 60 points |
+| `/weights?c=uzbekistan&w=50-30-20` | The weights of the three groups in percent: policy and governance, technology, resilience |
+| `/weights?c=uzbekistan&relief` | The page with the 3D relief already up |
 
-Номера столпов для `r`: 1 policy capacity, 2 AI infrastructure, 3 governance, 4 public sector adoption, 5 development & diffusion, 6 resilience.
+Pillar numbers for `r`: 1 policy capacity, 2 AI infrastructure, 3 governance, 4 public sector adoption, 5 development & diffusion, 6 resilience.
 
-## Данные
+## Data
 
-### Источник
+### Source
 
-Отчёты [Oxford Insights, Government AI Readiness Index](https://oxfordinsights.com/ai-readiness/). Баллы и места сняты прямо с таблиц PDF. Полный список отчётов, их лицензии и контрольные суммы: [data/SOURCES.md](data/SOURCES.md).
+The reports of the [Oxford Insights Government AI Readiness Index](https://oxfordinsights.com/ai-readiness/). Ranks and scores were read directly from the tables of the PDFs. The full list of reports with licences and checksums: [data/SOURCES.md](data/SOURCES.md).
 
-### Шесть столпов
+### Six pillars
 
-Каждый столп оценён от 0 до 100. Авторы изменили веса в 2026 году.
+Each pillar is scored from 0 to 100. The authors changed the weights in 2026.
 
-| Столп | Простыми словами | Вес 2025 | Вес 2026 | Среднее в мире |
+| Pillar | In plain words | Weight 2025 | Weight 2026 | World average |
 |---|---|---|---|---|
-| Policy capacity | Есть ли план, деньги и люди для него | 10% | 10% | 41,6 |
-| AI infrastructure | Есть ли компьютеры, сети и хорошие данные | 25% | 30% | 35,2 |
-| Governance | Есть ли ясные правила, которые защищают людей | 15% | 10% | 57,8 |
-| Public sector adoption | Пользуется ли само государство цифровыми средствами и ИИ | 15% | 10% | 54,5 |
-| Development & diffusion | Есть ли компании, навыки и пользователи | 25% | 25% | 35,3 |
-| Resilience | Справится ли общество с потрясениями и рисками | 10% | 15% | 49,3 |
+| Policy capacity | Is there a plan, with money and people behind it? | 10% | 10% | 41.6 |
+| AI infrastructure | Are there computers, networks and good data? | 25% | 30% | 35.2 |
+| Governance | Are there clear rules that protect people? | 15% | 10% | 57.8 |
+| Public sector adoption | Does the government use digital tools and AI itself? | 15% | 10% | 54.5 |
+| Development & diffusion | Are there AI companies, skills and users? | 25% | 25% | 35.3 |
+| Resilience | Can society handle the shocks and the risks? | 10% | 15% | 49.3 |
 
-### Девять регионов
+### Nine regions
 
-| Регион | Правительств | Средний балл | Лидер |
+| Region | Governments | Average score | Leader |
 |---|---|---|---|
-| North America | 2 | 79,16 | United States, 1-е место |
-| Western Europe | 24 | 66,01 | France, 2-е |
-| Eastern Europe | 21 | 53,71 | Poland, 24-е |
-| East Asia | 18 | 50,02 | Singapore, 6-е |
-| Middle East and North Africa | 20 | 42,63 | Israel, 21-е |
-| South and Central Asia | 17 | 42,62 | India, 23-е |
-| Latin America and the Caribbean | 33 | 36,67 | Brazil, 27-е |
-| Sub-Saharan Africa | 48 | 28,38 | Kenya, 66-е |
-| Pacific | 13 | 26,60 | Australia, 14-е |
+| North America | 2 | 79.16 | United States, 1st |
+| Western Europe | 24 | 66.01 | France, 2nd |
+| Eastern Europe | 21 | 53.71 | Poland, 24th |
+| East Asia | 18 | 50.02 | Singapore, 6th |
+| Middle East and North Africa | 20 | 42.63 | Israel, 21st |
+| South and Central Asia | 17 | 42.62 | India, 23rd |
+| Latin America and the Caribbean | 33 | 36.67 | Brazil, 27th |
+| Sub-Saharan Africa | 48 | 28.38 | Kenya, 66th |
+| Pacific | 13 | 26.60 | Australia, 14th |
 
-### Таблицы в репозитории
+### Tables in this repository
 
-| Файл | Строк | Что внутри |
+| File | Rows | What is inside |
 |---|---|---|
-| [`gairi-2026.csv`](data/processed/gairi-2026.csv) | 196 | Место, шесть баллов, страница отчёта |
-| [`gairi-2025.csv`](data/processed/gairi-2025.csv) | 195 | То же за 2025 год |
-| [`regions.csv`](data/processed/regions.csv) | 196 | Регион каждой страны |
-| [`region-chapters.csv`](data/processed/region-chapters.csv) | 9 | Напечатанные средние и страницы глав |
-| [`mentions-2026.tsv`](data/processed/mentions-2026.tsv) | 196 | На каких страницах отчёт называет страну |
-| [`central-asia.tsv`](data/story/central-asia.tsv), [`regions.tsv`](data/story/regions.tsv) | 46 фактов | Факты для историй, у каждого указана страница отчёта |
+| [`gairi-2026.csv`](data/processed/gairi-2026.csv) | 196 | Rank, six scores, report page |
+| [`gairi-2025.csv`](data/processed/gairi-2025.csv) | 195 | The same for 2025 |
+| [`regions.csv`](data/processed/regions.csv) | 196 | The region of every country |
+| [`region-chapters.csv`](data/processed/region-chapters.csv) | 9 | Printed averages and the pages of the chapters |
+| [`mentions-2026.tsv`](data/processed/mentions-2026.tsv) | 196 | The pages on which the report names a country |
+| [`central-asia.tsv`](data/story/central-asia.tsv), [`regions.tsv`](data/story/regions.tsv) | 46 facts | Facts for the stories, each with its report page |
 
-### Файл для скачивания
+### The file for download
 
-[`ai-readiness-2026.csv`](https://ai-atlas-one-silk.vercel.app/ai-readiness-2026.csv): 196 строк, 16 столбцов, кодировка UTF-8.
+[`ai-readiness-2026.csv`](https://ai-atlas-one-silk.vercel.app/ai-readiness-2026.csv): 196 rows, 16 columns, UTF-8.
 
-| Столбцы | Откуда |
+| Columns | Where they come from |
 |---|---|
-| `government`, `region`, `rank_2026`, `rank_2025`, `pdf_page` | из отчётов |
-| `policy_capacity`, `ai_infrastructure`, `governance`, `public_sector_adoption`, `development_diffusion`, `resilience` | из отчёта 2026 |
-| `score_2026_calculated`, `best_rank_any_weights_calculated`, `worst_rank_any_weights_calculated` | посчитали мы |
-| `source`, `licence` | источник и лицензия |
+| `government`, `region`, `rank_2026`, `rank_2025`, `pdf_page` | the reports |
+| `policy_capacity`, `ai_infrastructure`, `governance`, `public_sector_adoption`, `development_diffusion`, `resilience` | the 2026 report |
+| `score_2026_calculated`, `best_rank_any_weights_calculated`, `worst_rank_any_weights_calculated` | our calculation |
+| `source`, `licence` | source and licence |
 
-## Как считаются числа
+## How the numbers are made
 
-| Число | Чьё оно | Как получено |
+| Number | Whose | How |
 |---|---|---|
-| Место 2025 и 2026 | отчёт | Напечатано |
-| Баллы шести столпов | отчёт | Напечатаны с двумя знаками после запятой |
-| Общий балл | **наше** | Сумма шести баллов, умноженных на веса. В таблице отчёта его нет |
-| Место по одному столпу | **наше** | По напечатанным баллам |
-| Потерянные баллы | **наше** | Вес столпа × сколько не хватает до 100 |
-| Лучшее и худшее место | **наше** | Перебираются все возможные веса трёх групп столпов. Внутри группы пропорции как в отчёте |
-| Год к году | **наше** | Баллы 2025 года пересчитаны с весами 2026. Так видно, что дали новые веса, а что новые баллы |
-| Похожие страны | **наше** | Самая маленькая разница по шести столпам с учётом весов |
-| Что если | **наше** | Меняется один балл, остальные страны остаются на месте |
+| Rank 2025 and 2026 | report | Printed |
+| Scores of the six pillars | report | Printed with two decimals |
+| Overall score | **ours** | The six scores multiplied by their weights and added up. The table of the report has none |
+| Rank by one pillar | **ours** | From the printed scores |
+| Missing points | **ours** | Weight of the pillar × points missing to 100 |
+| Best and worst rank | **ours** | Over all possible weights of three groups of pillars. Inside a group the proportions stay as in the report |
+| Year to year | **ours** | The scores of 2025 under the weights of 2026. This separates the effect of the new weights from that of the new scores |
+| Similar countries | **ours** | The smallest difference in the six pillars, taking the weights into account |
+| What if | **ours** | One score changes, all other countries stay where they are |
 
-**Насколько это точно:** наш общий балл повторяет 192 из 196 напечатанных мест. Остальные четыре (Польша и Бельгия, Антигуа и Барбуда и Никарагуа) отличаются на одно место, потому что баллы напечатаны с округлением.
+**How exact is it:** our overall score repeats 192 of the 196 printed ranks. The other four (Poland and Belgium, Antigua and Barbuda and Nicaragua) differ by one place, because the scores are printed rounded.
 
-**Диапазон мест считается точно, а не перебором по сетке.** Каждый соперник делит треугольник весов прямой линией: с одной стороны он впереди, с другой позади. Все линии вместе дают точную карту мест.
+**The range of ranks is exact, not sampled on a grid.** Every rival divides the triangle of weights with a straight line: ahead on one side, behind on the other. All the lines together give the exact map of ranks.
 
-## Ограничения
+## Limits
 
-- **Лучшее место ещё не значит прогресс.** Между 2025 и 2026 годами изменились веса и часть показателей. Отчёт сам просит сравнивать годы осторожно (с. 98 PDF).
-- **Соседи по рейтингу почти не отличаются.** Сингапур, Китай и Южная Корея стоят в пределах 0,05 балла.
-- **Часть данных оценочная.** 6,6% показателей 2026 года оценили сами авторы индекса (с. 8 PDF).
-- **Индекс сравнивает, а не измеряет.** Он показывает страны по меркам одного выпуска, а не готовность вообще.
-- **Три группы столпов на странице весов придумали мы**, это не деление Oxford Insights.
+- **A better rank is not the same as progress.** The weights and some of the indicators changed between 2025 and 2026. The report itself asks to compare years with caution (PDF page 98).
+- **Close neighbours are not really apart.** Singapore, China and South Korea are within 0.05 points.
+- **Some of the data are estimates.** The authors of the index estimated 6.6% of the data points of 2026 (PDF page 8).
+- **The index compares, it does not measure.** It ranks countries by the criteria of one edition, not by readiness in general.
+- **The three groups of pillars on the page of weights are ours**, not a division by Oxford Insights.
 
-## Техническое устройство
+## How it is built
 
-Все страницы готовятся заранее и лежат на хостинге обычными файлами. Программа в браузере нужна только там, где посетитель что-то меняет.
+All pages are prepared in advance and stored on the hosting as ordinary files. A program runs in the browser only where the visitor changes something.
 
 ```mermaid
 flowchart TD
-  A["Отчёты Oxford Insights, PDF"] -->|"Python, PyMuPDF"| B["Таблицы CSV и TSV"]
-  B --> C["crates/core: места, регионы, расчёты"]
-  C --> D["src: страницы на Leptos"]
-  C --> E["crates/relief: 3D-рельеф на wgpu"]
-  D --> F["212 готовых страниц HTML"]
-  D --> G["Части программы, WebAssembly"]
+  A["Oxford Insights reports, PDF"] -->|"Python, PyMuPDF"| B["Tables, CSV and TSV"]
+  B --> C["crates/core: ranks, regions, calculations"]
+  C --> D["src: pages in Leptos"]
+  C --> E["crates/relief: 3D relief in wgpu"]
+  D --> F["212 ready-made HTML pages"]
+  D --> G["Parts of the program, WebAssembly"]
   E --> G
-  F --> H["GitHub Actions: тесты и проверка в Chrome"]
+  F --> H["GitHub Actions: tests and a check in Chrome"]
   G --> H
   H --> I["Vercel"]
-  B -->|"отдельный расчёт на Python"| J["Сверка всех чисел"]
+  B -->|"separate calculation in Python"| J["Comparison of all numbers"]
   F --> J
 ```
 
-### Из чего сделан
+### What it is made of
 
-| Часть | Чем |
+| Part | Made with |
 |---|---|
-| Язык | Rust 1.101, редакция 2024 |
-| Страницы и интерактивность | Leptos 0.9.0-rc2, готовые страницы с интерактивными «островами» |
-| 3D | wgpu 31: WebGPU, а где его нет, WebGL 2 |
-| PDF-досье | pdf-writer 0.16 |
-| Оформление | один файл CSS без сторонних библиотек |
-| Шрифты | Piazzolla и Commissioner, лежат на самом сайте |
-| Сборка | cargo-leptos 0.3.14, wasm-opt, Node.js 26 |
-| Сверка данных | Python 3.15, PyMuPDF 2.3, NumPy 2.5 |
-| Хостинг | Vercel, выпуск через GitHub Actions |
+| Language | Rust 1.101, edition 2024 |
+| Pages and interactivity | Leptos 0.9.0-rc2, ready-made pages with interactive "islands" |
+| 3D | wgpu 31: WebGPU, and WebGL 2 where it is missing |
+| PDF dossier | pdf-writer 0.16 |
+| Design | one CSS file, no third-party libraries |
+| Fonts | Piazzolla and Commissioner, served by the site itself |
+| Build | cargo-leptos 0.3.14, wasm-opt, Node.js 26 |
+| Data checks | Python 3.15, PyMuPDF 2.3, NumPy 2.5 |
+| Hosting | Vercel, released through GitHub Actions |
 
-Кода на Rust около 9500 строк. Все программы и все 311 библиотек с версиями: [docs/versions.md](docs/versions.md).
+About 9,500 lines of Rust. All programs and all 311 libraries with their versions: [docs/versions.md](docs/versions.md).
 
-### Как работает страница
+### How a page works
 
-- **Текст и графики видны без программы.** Они уже записаны в HTML, графики сделаны в SVG.
-- **Каждая страница берёт только свои части программы.** Их список стоит в самой странице, поэтому они загружаются сразу.
-- **3D загружается по кнопке.** Это ещё около 0,7 МБ, и без нажатия они не скачиваются.
-- **Файлы хранятся в браузере год.** В имени папки стоит отпечаток содержимого, поэтому новая версия всегда получает новый адрес.
-- **Следующая страница загружается заранее**, когда мышь задержалась на ссылке. Это работает в Chrome и Edge.
+- **Text and charts do not need the program.** They are already written into the HTML, the charts are SVG.
+- **Each page loads only its own parts of the program.** The page lists them itself, so they load at once.
+- **The 3D part loads by button.** It is about 0.7 MB more and is not downloaded without a click.
+- **Files stay in the browser for a year.** The folder name carries a fingerprint of the contents, so a new version always has a new address.
+- **The next page loads early**, while the mouse rests on its link. This works in Chrome and Edge.
 
-### Скорость
+### Speed
 
-Вес страницы при первом заходе, живой сайт, 27 декабря 2026 года:
+Weight of a page on the first visit, live site, 27 December 2026:
 
-| Главная | Страна | Регион | Сравнение | Данные | Веса |
+| Home | Country | Region | Comparison | Data | Weights |
 |---|---|---|---|---|---|
-| 277 КБ | 321 КБ | 270 КБ | 337 КБ | 278 КБ | 352 КБ |
+| 277 KB | 321 KB | 270 KB | 337 KB | 278 KB | 352 KB |
 
-На имитации медленного телефона (процессор в 4 раза медленнее, сеть 1,6 Мбит/с) переход с главной на страницу весов показывает текст примерно через 0,6 секунды, а всё загружено примерно через секунду. Замеры и условия: [docs/publishing.md](docs/publishing.md#скорость).
+On a simulated slow phone (processor four times slower, network 1.6 Mbit/s), going from the home page to the page of weights shows text after about 0.6 seconds and has everything loaded after about one second. Measurements and conditions: [docs/publishing.md](docs/publishing.md#speed).
 
-### Безопасность и приватность
+### Security and privacy
 
-- Сайт не ставит cookies, ничего не записывает в хранилище браузера и не собирает статистику.
-- Страницы не обращаются к чужим серверам: шрифты, программа и данные лежат на самом сайте.
-- Строгая политика безопасности (CSP): запрещено всё, что не разрешено явно. Встроенные скрипты разрешены по их отпечатку.
-- Поисковикам сайт пока закрыт меткой `noindex`.
+- The site sets no cookies, writes nothing into the browser's storage and collects no statistics.
+- The pages contact no other servers: fonts, program and data are on the site itself.
+- A strict content security policy forbids everything that is not explicitly allowed. Inline scripts are allowed by their hash.
+- Search engines are kept out for now by a `noindex` tag.
 
-### Доступность
+### Accessibility
 
-- Работает с клавиатуры, выделение всегда видно.
-- Цвет нигде не единственный признак: у региона всегда есть имя и своё место.
-- Текст на всех девяти цветах стен контрастный, не ниже 4,5:1.
-- Учитываются режим без анимации, высокая контрастность Windows и печать.
-- Вёрстка проверена на ширине от 320 до 1920 точек.
+- Works with the keyboard, the focus is always visible.
+- Colour is never the only sign: a region always has its name and its own place.
+- Text on all nine wall colours has a contrast of at least 4.5:1.
+- Reduced motion, Windows high contrast and printing are supported.
+- The layout is checked at widths from 320 to 1920 pixels.
 
-## Запуск
+## Run it
 
-**Нужны:** Rust 1.101.0 с целью `wasm32-unknown-unknown`, cargo-leptos 0.3.14, Node.js 22 или новее. На Windows команды запускаются в Git Bash.
+**You need:** Rust 1.101.0 with the target `wasm32-unknown-unknown`, cargo-leptos 0.3.14, Node.js 22 or newer. On Windows, use Git Bash.
 
 ```bash
 rustup target add wasm32-unknown-unknown
-bash tools/build.sh      # сборка в target/site
+bash tools/build.sh      # builds into target/site
 node tools/serve.mjs     # http://localhost:4173
 ```
 
-Переменные окружения, ключи и база данных не нужны.
+No environment variables, keys or database are needed.
 
-## Проверки
+## Checks
 
 ```bash
-cargo test --workspace --features ssr                 # 107 тестов
-node tools/package.mjs && node tools/smoke.mjs --3d   # 22 проверки в настоящем Chrome
-bash tools/verify/run.sh                              # все числа против отдельного расчёта
+cargo test --workspace --features ssr                 # 107 tests
+node tools/package.mjs && node tools/smoke.mjs --3d   # 22 checks in a real Chrome
+bash tools/verify/run.sh                              # all numbers against a separate calculation
 ```
 
-Последняя команда читает числа с готовых страниц и сравнивает их с расчётом на Python, который не использует код проекта. Для неё нужны Chrome, `pdftotext` и пакеты из [tools/requirements.txt](tools/requirements.txt).
+The last command reads the numbers from the finished pages and compares them with a calculation in Python that uses no code of the project. It needs Chrome, `pdftotext` and the packages from [tools/requirements.txt](tools/requirements.txt).
 
-| Что сверяется | Проверок |
+| What is compared | Checks |
 |---|---|
-| Главная: положение каждой точки и числа в тексте | 3 208 |
-| 196 страниц стран | 11 958 |
-| 196 досье в PDF | 13 122 |
-| Регионы, история, таблица | 1 054 |
-| Сравнение и сортировка | 381 |
-| Веса, карта, старые ссылки | 675 |
-| Устройство 212 страниц: заголовки, подписи, ссылки | 7 869 |
+| Home: the place of every dot and the numbers in the text | 3,208 |
+| 196 country pages | 11,958 |
+| 196 PDF dossiers | 13,122 |
+| Regions, story, table | 1,054 |
+| Comparison and sorting | 381 |
+| Weights, map, old links | 675 |
+| Structure of 212 pages: headings, labels, links | 7,869 |
 
-Отдельно проверяется, не наезжает ли текст на текст: 350 видов залов главной и 1 908 видов остальных страниц.
+Text on top of other text is looked for separately: in 350 views of the halls of the home page and 1,908 views of the other pages.
 
-Сами таблицы прочитаны из PDF двумя разными программами: 1365 чисел за 2025 год и 1372 за 2026, расхождений нет. Как повторить: [docs/reconciliation.md](docs/reconciliation.md).
+The tables themselves were read from the PDFs with two different programs: 1,365 numbers for 2025 and 1,372 for 2026, no differences. How to repeat it: [docs/reconciliation.md](docs/reconciliation.md).
 
-**Ещё не проверено:** Safari, Firefox, настоящий телефон, настоящая программа чтения с экрана.
+**Not tested yet:** Safari, Firefox, a real phone, a real screen reader.
 
-## Выпуск
+## Release
 
-[GitHub Actions](.github/workflows/site.yml) при каждой отправке в `main` запускает тесты, собирает сайт и открывает его в Chrome. На живой сайт версия попадает только по кнопке: Actions → Site → Run workflow → `production`. Если хоть одна проверка не прошла, выпуска не будет.
+[GitHub Actions](.github/workflows/site.yml) runs the tests, builds the site and opens it in Chrome on every push to `main`. A version reaches the live site only by button: Actions → Site → Run workflow → `production`. If a single check fails, nothing is released.
 
-Порядок выпуска и возврат к прежней версии: [docs/publishing.md](docs/publishing.md).
+The steps, and how to go back to the previous version: [docs/publishing.md](docs/publishing.md).
 
-## Структура репозитория
+## Repository
 
-| Папка | Что внутри |
+| Folder | What is inside |
 |---|---|
-| [`crates/core`](crates/core) | Данные, места, регионы, все расчёты. Без браузера и графики |
-| [`crates/relief`](crates/relief) | Рельеф весов: для экрана и для бумаги |
-| [`src/pages`](src/pages) | Страницы |
-| [`src/dossier`](src/dossier) | Досье в PDF |
-| [`src`](src) | Интерактивные части: поиск, ползунки, сравнение, сортировка |
-| [`style`](style), [`public`](public) | Оформление, шрифты, значок |
-| [`data`](data) | Таблицы, факты и список источников |
-| [`tools`](tools) | Сборка, упаковка, извлечение данных, проверки |
-| [`docs`](docs) | Решения, замеры, сверка, снимки |
+| [`crates/core`](crates/core) | Data, ranks, regions and all calculations. No browser, no graphics |
+| [`crates/relief`](crates/relief) | The relief of weights, for the screen and for paper |
+| [`src/pages`](src/pages) | The pages |
+| [`src/dossier`](src/dossier) | The PDF dossier |
+| [`src`](src) | The interactive parts: search, sliders, comparison, sorting |
+| [`style`](style), [`public`](public) | Design, fonts, icon |
+| [`data`](data) | Tables, facts and the list of sources |
+| [`tools`](tools) | Build, packaging, data extraction, checks |
+| [`docs`](docs) | Decisions, measurements, checks, screenshots |
 
-## Документы
+## Documents
 
-| Документ | О чём |
+| Document | About |
 |---|---|
-| [Новая версия сайта](docs/redesign.md) | Что сделано в переделке, со снимками и замерами |
-| [Как публиковать](docs/publishing.md) | Выпуск, возврат, скорость |
-| [Версии всего софта](docs/versions.md) | Программы и библиотеки, наши и последние версии |
-| [Сверка цифр](docs/reconciliation.md) | Как проверены числа и что найдено |
-| [Аудит данных](docs/data-audit.md) | Что есть в отчётах 2019–2026 и что из этого можно сравнивать |
-| [Источники](data/SOURCES.md) | Отчёты, лицензии, контрольные суммы |
+| [The new version of the site](docs/redesign.md) | What the redesign did, with screenshots and measurements |
+| [How to publish](docs/publishing.md) | Release, going back, speed |
+| [Versions of all software](docs/versions.md) | Programs and libraries, ours and the latest |
+| [Checking the numbers](docs/reconciliation.md) | How the numbers were checked and what was found |
+| [Data audit](docs/data-audit.md) | What the reports of 2019–2026 contain and what can be compared |
+| [Sources](data/SOURCES.md) | Reports, licences, checksums |
 
-Остальные файлы в `docs` описывают первую версию сайта и оставлены как история.
+The other files in `docs` describe the first version of the site and are kept as history.
 
-## Права и цитирование
+## Rights and citation
 
-- **Данные:** Oxford Insights, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), преобразованы нами. Таблицы в папке `data` распространяются под той же лицензией. У методологии 2026 года лицензия не указана, поэтому сам файл сюда не входит.
-- **Шрифты:** SIL Open Font License 1.1.
-- **Код:** лицензия пока не выбрана.
-- Oxford Insights этот проект не одобряла и в нём не участвовала.
+- **Data:** Oxford Insights, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), transformed by us. The tables in the folder `data` are shared under the same licence. The 2026 methodology names no licence, so the file itself is not included here.
+- **Fonts:** SIL Open Font License 1.1.
+- **Code:** no licence chosen yet.
+- Oxford Insights has not endorsed this project and took no part in it.
 
-Как ссылаться на данные:
+How to cite the data:
 
 > Grau, G., Brouwer, J., Teather, N., Slack, O., Williamson, H. and Avelar, B. (2026), *Government AI Readiness Index 2026*, Oxford Insights. Overall scores, ranges and table: AI Readiness Atlas, https://ai-atlas-one-silk.vercel.app/data.

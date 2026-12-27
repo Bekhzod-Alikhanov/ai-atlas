@@ -1,125 +1,125 @@
-# Новая версия сайта
+# The new version of the site
 
-План утверждён 26 декабря 2026, вид: «раскрашенные залы». Работа шла в ветке `redesign`.
+The plan was approved on 26 December 2026, the look is "painted rooms". The work was done in the branch `redesign`.
 
-## Готово
+## Done
 
-**Шаг 1. Макеты**: [docs/mockups](mockups/README.md).
+**Step 1. Mockups**: [docs/mockups](mockups/README.md).
 
-**Шаг 2. Главная**
+**Step 2. Home**
 
-| Зал | Вопрос | Снимок |
+| Hall | Question | Screenshot |
 |---|---|---|
-| 1 | Кто впереди | ![](screens/30-world-score.png) |
-| 2 | Чем отличаются регионы | ![](screens/31-world-regions.png) |
-| 3 | В чём правительства сильны | ![](screens/32-world-pillars.png) |
-| 4 | Что изменилось за год | ![](screens/33-world-year.png) |
-| 5 | Насколько твёрдо место | ![](screens/34-world-weights.png) |
+| 1 | Who is ahead | ![](screens/30-world-score.png) |
+| 2 | How regions differ | ![](screens/31-world-regions.png) |
+| 3 | What governments are good at | ![](screens/32-world-pillars.png) |
+| 4 | What changed in a year | ![](screens/33-world-year.png) |
+| 5 | How firm a rank is | ![](screens/34-world-weights.png) |
 
-- Одна точка, одна страна. Точки не исчезают, а переезжают между залами.
-- Стены окрашены в цвет региона выбранной страны. Поиск понимает прежние и короткие названия: Turkey, UK, Ivory Coast.
-- Выбор хранится в адресе: `/?c=kenya`.
-- Под каждым графиком табличка: что показано, источник, страницы, оговорка.
-- `/data`: все 196 стран одной таблицей. `/weights`: веса и рельеф, см. шаг 5.
+- One dot, one country. The dots do not disappear, they move between the halls.
+- The walls have the paint of the region of the chosen country. The search understands former and short names: Turkey, UK, Ivory Coast.
+- The choice is stored in the address: `/?c=kenya`.
+- Under every chart is a caption: what is shown, the source, the pages, a caveat.
+- `/data`: all 196 countries in one table. `/weights`: the weights and the relief, see step 5.
 
-**Шаг 3. Страница страны**: `/country/uzbekistan` и ещё 195 готовых адресов.
+**Step 3. The country page**: `/country/uzbekistan` and 195 more ready addresses.
 
-| Что на странице | На какой вопрос отвечает |
+| What is on the page | Which question it answers |
 |---|---|
-| Шесть строк со всеми странами | В чём страна сильна и слаба, выше ли она своего региона |
-| Шесть сосудов | Где потеряны баллы |
-| Год к году | Что дали новые веса, а что новые баллы |
-| Отрезок мест | Насколько место зависит от весов |
-| Ползунок и лестница | Кого страна обгонит, если поднять один столп |
-| Похожие страны | С кем её сравнивать и чем они отличаются |
-| Факты, досье, CSV, цитата | Что взять с собой |
+| Six rows with all countries | Where the country is strong and weak, is it above its region |
+| Six vessels | Where the points are missing |
+| Year to year | What the new weights did, and what the new scores did |
+| Range of ranks | How much the rank depends on the weights |
+| Slider and ladder | Whom the country passes if one pillar rises |
+| Similar countries | Whom to compare it with, and how they differ |
+| Facts, dossier, CSV, citation | What to take along |
 
-Внизу двери к соседям по рейтингу. С главной сюда ведут ссылка под поиском и таблица всех стран.
+At the bottom are doors to the neighbours in the ranking. The link under the search field and the table of all countries lead here from the home page.
 
-Снимки: [Узбекистан целиком](screens/36-country-uzbekistan.png), [телефон](screens/37-country-phone.png), [Кения](screens/38-country-kenya.png).
+Screenshots: [all of Uzbekistan](screens/36-country-uzbekistan.png), [phone](screens/37-country-phone.png), [Kenya](screens/38-country-kenya.png).
 
-**Шаг 4. Регионы, сравнение, данные**
+**Step 4. Regions, comparison, data**
 
-| Адрес | Что там | Снимок |
+| Address | What is there | Screenshot |
 |---|---|---|
-| `/regions` | Девять стен подряд, все страны на одной шкале | [39](screens/39-regions.png) |
-| `/region/south-and-central-asia` и ещё 8 | Все страны региона, шесть столпов против мира, три факта из отчёта, файл с числами | [40](screens/40-region-south-and-central-asia.png) |
-| `/story/central-asia` | Центральная Азия в восемь шагов: рядом слова, график и страницы | [41](screens/41-story-central-asia.png) |
-| `/compare?c=uzbekistan,kazakhstan` | До четырёх стран рядом, выбор хранится в адресе | [42](screens/42-compare.png), [телефон](screens/44-compare-phone.png) |
-| `/data` | Таблица с сортировкой и выбором региона, `ai-readiness-2026.csv`, метод, что напечатано и что посчитали мы, цитата | [43](screens/43-data.png) |
+| `/regions` | Nine walls one after another, all countries on one scale | [39](screens/39-regions.png) |
+| `/region/south-and-central-asia` and 8 more | All countries of the region, six pillars against the world, three facts from the report, a file with the numbers | [40](screens/40-region-south-and-central-asia.png) |
+| `/story/central-asia` | Central Asia in eight steps: words, a chart and pages side by side | [41](screens/41-story-central-asia.png) |
+| `/compare?c=uzbekistan,kazakhstan` | Up to four countries side by side, the choice is stored in the address | [42](screens/42-compare.png), [phone](screens/44-compare-phone.png) |
+| `/data` | A table with sorting and a choice of region, `ai-readiness-2026.csv`, the method, what is printed and what we counted, a citation | [43](screens/43-data.png) |
 
-- 27 фактов о регионах лежат в `data/story/regions.tsv`. `tools/check_story.py` нашёл каждый на указанной странице отчёта.
-- Средние девяти регионов совпали с напечатанными с точностью до 0,01. Раньше на главной было написано, что среднего Африки к югу от Сахары в отчёте нет. Оно есть на странице 88 PDF, подпись исправлена.
-- Слова State и Engine в истории заменены названиями столпов.
+- 27 facts about the regions are in `data/story/regions.tsv`. `tools/check_story.py` found each of them on the named page of the report.
+- The averages of the nine regions match the printed ones to 0.01. The home page used to say that the report has no average for Sub-Saharan Africa. It has one on PDF page 88, the caption was corrected.
+- The words State and Engine in the story were replaced by the names of the pillars.
 
-**Шаг 5. Веса, рельеф, досье, старые ссылки**
+**Step 5. Weights, relief, dossier, old links**
 
-| Что | Как стало | Снимок |
+| What | How it is now | Screenshot |
 |---|---|---|
-| `/weights` | Три ползунка, шесть готовых наборов с местом страны под каждым, лестница мест вокруг неё | [45](screens/45-weights.png) |
-| Карта всех весов | Плоская карта видна сразу, рельеф поднимается из неё по кнопке. Белый гипс на стене цвета региона | [46](screens/46-weights-relief.png) |
-| Кто мог бы быть первым | Франция на 58% треугольника, США на 26%, Германия на 15% | |
-| Досье | Три страницы в цвете региона: те же графики, что на странице страны, потом числа, цель и источники | [47](screens/47-dossier.png), [файл](samples/ai-readiness-2026-uzbekistan.pdf) |
-| Старые ссылки | Режимы прежнего сайта ведут на страницы, которые отвечают на тот же вопрос | |
+| `/weights` | Three sliders, six ready mixes with the rank of the country under each, a ladder of ranks around it | [45](screens/45-weights.png) |
+| Map of all weights | The flat map is visible at once, the relief rises from it by button. White plaster on a wall in the colour of the region | [46](screens/46-weights-relief.png) |
+| Who could be first | France on 58% of the triangle, the United States on 26%, Germany on 15% | |
+| Dossier | Three pages in the colour of the region: the same charts as on the country page, then numbers, a goal and sources | [47](screens/47-dossier.png), [file](samples/ai-readiness-2026-uzbekistan.pdf) |
+| Old links | The modes of the former site lead to the pages that answer the same question | |
 
-- Слова State, Engine и название Terraces убраны отовсюду, в том числе из имён файлов и программы. Группы называются Policy and governance, Technology, Resilience.
-- Режимов Reforms и Goal больше нет. Первый заменяет ползунок на странице страны, второй остался разделом досье «What it takes to pass…».
-- Из досье ушла вторая картинка рельефа, с планом. Вместо неё появились год к году, регион и похожие страны.
-- Удалены прежняя лаборатория (1409 строк), расчёт в отдельном потоке и старые стили. Они остались в истории git.
-- Старые ссылки разбирает маленький скрипт в начале страницы. Список с ожидаемыми ответами: `tools/verify/old-links.json`.
+- The words State and Engine and the name Terraces are gone everywhere, also from the names of files and programs. The groups are called Policy and governance, Technology, Resilience.
+- The modes Reforms and Goal no longer exist. The slider on the country page replaces the first, the second lives on as the section "What it takes to pass…" of the dossier.
+- The second picture of the relief, with the plan, left the dossier. Year to year, the region and similar countries came instead.
+- The former laboratory (1409 lines), the calculation in a separate thread and the old styles were removed. They remain in the history of git.
+- A small script at the start of the page reads the old links. The list with the expected answers: `tools/verify/old-links.json`.
 
-## Замеры
+## Measurements
 
-| Что | Значение |
+| What | Value |
 |---|---|
-| Вес в сжатом виде | главная 273 КБ, страна 317, регион 263, сравнение 315, данные 270, история 251, веса 347, из них шрифты 69 КБ. Рельеф по кнопке ещё 743 КБ. Раньше 1168 КБ сразу |
-| Первый показ, 1,6 Мбит/с и процессор ×4 | главная 1,3 с, страница страны 1,5 с, сравнение 1,7 с, данные 1,9 с, веса 2,1 с, сдвига вёрстки нет |
-| Поиск начинает работать там же | через 3,1 с, ползунок на странице страны через 3,7 с, сравнение через 4,2 с, сортировка через 3,4 с, веса через 4,8 с |
-| Ползунок весов | 12 мс на кадр, с рельефом тоже 12, при процессоре ×4 22 |
-| Переезд точек | 89 кадров в секунду, при процессоре ×4 79, при ×6 62 |
+| Compressed weight | home 273 KB, country 317, region 263, comparison 315, data 270, story 251, weights 347, of which fonts 69 KB. The relief by button is 743 KB more. Before, 1,168 KB at once |
+| First text, 1.6 Mbit/s and processor ×4 | home 1.3 s, country page 1.5 s, comparison 1.7 s, data 1.9 s, weights 2.1 s, no layout shift |
+| There, the search starts to work | after 3.1 s, the slider on the country page after 3.7 s, the comparison after 4.2 s, sorting after 3.4 s, weights after 4.8 s |
+| Slider of weights | 12 ms per frame, with the relief 12 too, with the processor ×4 22 |
+| Dots moving | 89 frames per second, with the processor ×4 79, ×6 62 |
 
-Замеры сделаны на одном ноутбуке в Chrome, медленный процессор и сеть имитированы. В начале каждого переезда один кадр длиннее: до 0,11 с при ×4.
+The measurements come from one laptop in Chrome; the slow processor and network were simulated, and our own server sent the files uncompressed, so the real times are shorter. Newer measurements are in [publishing.md](publishing.md#speed). At the start of each move one frame is longer: up to 0.11 s at ×4.
 
-## Проверка
+## Checks
 
-- 105 тестов (часть ушла вместе со старым кодом), замечаний линтера нет.
-- `tools/verify/check_world.py` читает с экрана место каждой точки в каждом зале и все числа в текстах: 3208 чисел сошлись с отдельным расчётом. Четыре нарочно внесённые ошибки найдены.
-- `tools/verify/check_countries.py` читает все 196 страниц стран и ползунок на четырёх из них: 11 958 проверок, расхождений нет. Четыре подложенные ошибки найдены.
-- `tools/verify/check_regions.py`: регионы, история, таблица и CSV, 1054 проверки, расхождений нет. Шесть подложенных ошибок найдены.
-- `tools/verify/check_compare.py`: сравнение после ввода имён, удаления и по ссылке, сортировка всех 14 столбцов в обе стороны, 381 проверка, расхождений нет.
-- `tools/verify/check_weights.py`: страница весов после 17 перестановок, цвет карты в 240 точках, старые ссылки, 675 проверок. `check_dossiers.py`: все 196 досье открыты другой программой, 13 122 проверки, в том числе место каждой чёрточки. Расхождений нет, подложенные ошибки найдены.
-- `tools/verify/overlaps.js` ищет текст поверх текста и за краем страницы: 212 страниц на девяти ширинах, от 320 до 1920. Нашёл наезды у длинных названий, на планшете и у стран без сдвига, всё исправлено.
-- Линия на схеме «год к году» соединяет только сравнимое: те же баллы 2025 под старыми и новыми весами. К месту 2026 года линии нет.
-- Текст на всех девяти стенах не бледнее нормы 4,5:1. Дальтонизм: у региона всегда есть имя и своё место.
+- 105 tests (some left together with the old code), no remarks from the linter.
+- `tools/verify/check_world.py` reads the place of every dot in every hall and all numbers in the texts from the screen: 3208 numbers match a separate calculation. Four errors planted on purpose were found.
+- `tools/verify/check_countries.py` reads all 196 country pages and the slider on four of them: 11,958 checks, no differences. Four planted errors were found.
+- `tools/verify/check_regions.py`: regions, story, table and CSV, 1054 checks, no differences. Six planted errors were found.
+- `tools/verify/check_compare.py`: the comparison after typing names, removing them and by link, sorting of all 14 columns both ways, 381 checks, no differences.
+- `tools/verify/check_weights.py`: the page of weights after 17 changes, the colour of the map in 240 points, the old links, 675 checks. `check_dossiers.py`: all 196 dossiers opened with another program, 13,122 checks, including the place of every tick. No differences, planted errors were found.
+- `tools/verify/overlaps.js` looks for text on top of text and past the edge of the page: 212 pages at nine widths, from 320 to 1920. It found collisions with long names, on a tablet and for countries without a move; all were corrected.
+- The line in the picture "year to year" joins only what can be compared: the same scores of 2025 under the old and the new weights. No line leads to the rank of 2026.
+- Text on all nine walls is not paler than the norm of 4.5:1. Colour blindness: a region always has its name and its place.
 
-## Перед выпуском
+## Before the release
 
-**Шаг 6. Полная проверка, 26 декабря 2026**
+**Step 6. Full check, 26 December 2026**
 
-| Что | Результат |
+| What | Result |
 |---|---|
-| Таблицы 2025 и 2026 против PDF, вторая программа чтения | 1365 и 1372 числа, расхождений нет |
-| Регионы, напечатанные средние, страницы глав | прочитаны заново, совпали |
-| Факты | 46 из 46 стоят на указанных страницах |
-| Структура 212 страниц для программы чтения с экрана | 7869 проверок: один главный заголовок, имена у всех полей, каждая ссылка куда-то ведёт |
-| Клавиатура, шесть страниц | фокус всегда виден и ничем не закрыт |
-| Высокая контрастность Windows, дальтонизм, полное отсутствие цвета | имитация в Chrome, все отметки видны |
-| Печать | стены не печатаются, графики читаются |
-| Сборка из чистой копии, только 182 файла для GitHub | прошла, 105 тестов, стили и CSV совпали с основной сборкой байт в байт |
-| Личные данные, ключи и исходные отчёты среди этих файлов | нет |
-| Полный прогон на последней сборке | ни одного расхождения, проверка пакета в Chrome прошла |
+| Tables 2025 and 2026 against the PDFs, a second reading program | 1365 and 1372 numbers, no differences |
+| Regions, printed averages, pages of the chapters | read again, match |
+| Facts | 46 of 46 stand on the named pages |
+| Structure of 212 pages for a screen reader | 7869 checks: one main heading, names on all fields, every link leads somewhere |
+| Keyboard, six pages | the focus is always visible and never covered |
+| Windows high contrast, colour blindness, no colour at all | simulated in Chrome, all marks are visible |
+| Printing | the walls are not printed, the charts can be read |
+| Build from a clean copy, only the 182 files for GitHub | passed, 105 tests, styles and CSV equal the main build byte by byte |
+| Personal data, keys and original reports among these files | none |
+| Full run on the last build | not a single difference, the check of the package in Chrome passed |
 
-Найдено и исправлено на этом шаге:
+Found and corrected in this step:
 
-- Нижняя половина ссылки на регион над названием страны не нажималась: её закрывал заголовок.
-- При высокой контрастности пропадали выбранная точка, отметки сравнения и заполнение сосудов.
-- В досье вернулась неточная фраза о лицензии: у методологии 2026 лицензия не указана.
-- Для неизвестного адреса появилась своя страница с поиском.
+- The lower half of the link to the region above the country name could not be clicked: the heading covered it.
+- In high contrast the chosen dot, the marks of the comparison and the filling of the vessels disappeared.
+- An inexact phrase about the licence came back in the dossier: the 2026 methodology names no licence.
+- An unknown address got a page of its own with a search field.
 
-**Не проверено:** Safari, Firefox, настоящий телефон, настоящая программа чтения с экрана, живые посетители. Досье в PDF по-прежнему без разметки для чтения вслух. Код 404 на Vercel увидим только после выпуска.
+**Not tested:** Safari, Firefox, a real phone, a real screen reader, live visitors. The PDF dossier still has no tags for reading aloud.
 
-**Ждёт ответа не от нас:** лицензия методологии 2026 (спросить Oxford Insights).
+**Waiting for others:** the licence of the 2026 methodology (ask Oxford Insights).
 
-## Выпуск
+## Release
 
-Согласие владельца получено 26 декабря 2026. Порядок и возврат к прежней версии в [publishing.md](publishing.md).
+The owner agreed on 26 December 2026. The steps and the way back to the previous version are in [publishing.md](publishing.md).

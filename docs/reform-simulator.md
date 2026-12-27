@@ -1,64 +1,64 @@
-# Симулятор реформ
+# The reform simulator
 
-25 декабря 2026. Этап 3, первая функция. Ничего не опубликовано.
+25 December 2026. Stage 3, first function. Nothing published at that time. The mode no longer exists; the slider "What if" on the country page replaced it.
 
-## Что делает
+## What it does
 
-Переключатель «Weights / Reforms» справа. Пользователь поднимает любой из шести столпов выбранной страны, и на рельеф ложатся новые листы другого цвета.
+The switch "Weights / Reforms" on the right. The user raises any of the six pillars of the chosen country, and new sheets of another colour settle on the relief.
 
-| Элемент | Что показывает |
+| Element | What it shows |
 |---|---|
-| Новые листы | сколько мест добавлено и при каких весах |
-| Засечки под шкалой | каждая засечка означает ещё одну обойдённую страну |
-| Большое число | место в сценарии; рядом прежнее место |
-| «Higher on 89% of the map» | на какой доле карты весов страна выигрывает хотя бы одно место |
-| График внизу | как меняется место, пока растёт выбранный столп, и кто следующий |
-| Таблица | все обойдённые страны, нужный балл и сколько пунктов добавить |
+| New sheets | how many places were gained and under which weights |
+| Notches below the scale | every notch is one more country passed |
+| Large number | the rank in the scenario, with the former rank beside it |
+| "Higher on 89% of the map" | the share of the map of weights where the country gains at least one place |
+| Chart below | how the rank changes while the chosen pillar rises, and who is next |
+| Table | all countries passed, the score needed and how many points to add |
 
-Пример. Узбекистан, инфраструктура ИИ 39,8 → 49,8: балл 57,03 → 60,03, место 52 → 45. Последним обойдён Уругвай, следующий Вьетнам при 50,3.
+Example. Uzbekistan, AI infrastructure 39.8 → 49.8: score 57.03 → 60.03, rank 52 → 45. The last country passed is Uruguay, the next is Viet Nam at 50.3.
 
-## Правила расчёта
+## Rules of the calculation
 
-- Новый балл столпа умножается на его вес. Других допущений нет.
-- Остальные страны стоят на месте. На деле они тоже меняются.
-- Столп нельзя опустить ниже опубликованного балла и поднять выше 100.
-- Это сценарий, не прогноз. Индекс не говорит, какая политика даст прирост, за какой срок и какой ценой. На странице это написано.
-- Режим «Кто первый» показывает только опубликованные баллы, поэтому в сценарии он скрыт.
+- The new score of a pillar is multiplied by its weight. There are no other assumptions.
+- The other countries stand still. In reality they change too.
+- A pillar cannot be lowered below the published score or raised above 100.
+- It is a scenario, not a forecast. The index does not say which policy brings the gain, how soon and at what price. The page says so.
+- The mode "Who is first" shows only the published scores, so it is hidden in a scenario.
 
-## Снимки
+## Screenshots
 
 | | |
 |---|---|
-| ![Начало](screens/5-reform-start.png) | ![Инфраструктура](screens/6-reform-infrastructure.png) |
-| ![Устойчивость](screens/7-reform-resilience.png) | ![Телефон](screens/8-reform-phone.png) |
+| ![Start](screens/5-reform-start.png) | ![Infrastructure](screens/6-reform-infrastructure.png) |
+| ![Resilience](screens/7-reform-resilience.png) | ![Phone](screens/8-reform-phone.png) |
 
-## Проверка
+## Checks
 
-- 40 тестов прошли, 20 из них новые. Замечаний линтера нет.
-- 16 сценариев для 16 стран сверены на экране с отдельным расчётом на Python: место, балл, прежнее место и таблица обгонов. Расхождений нет. Среди них Эритрея со 100 баллами по всем столпам (1-е место).
-- Режим весов проверен заново: 48 мест, 15 таблиц, 15 живых значений, расхождений нет.
-- Клавиатура, режим без анимации, WebGL2 и плоская карта работают.
+- 40 tests passed, 20 of them new. No remarks from the linter.
+- 16 scenarios for 16 countries were compared on the screen with a separate calculation in Python: rank, score, former rank and the table of overtakings. No differences. Eritrea with 100 points in all pillars (1st place) is one of them.
+- The mode of weights was checked again: 48 ranks, 15 tables, 15 live values, no differences.
+- The keyboard, the mode without animation, WebGL2 and the flat map work.
 
-## Скорость
+## Speed
 
-Компьютер тот же: Snapdragon X Elite, экран 90 Гц, картинка 2850×1352.
+The same computer: Snapdragon X Elite, 90 Hz screen, picture 2850×1352.
 
-| Что измерено | Результат |
+| What was measured | Result |
 |---|---|
-| Перетаскивание ползунка 4 секунды, первая версия | 172 кадра, около 43 в секунду |
-| То же, итоговая версия | 336–344 кадра, около 85 в секунду; не больше 5% кадров вдвое длиннее |
-| Процессор на кадр при перестройке рельефа | было 8–10 мс, стало 5–6 мс |
+| Dragging the slider for 4 seconds, first version | 172 frames, about 43 per second |
+| The same, final version | 336–344 frames, about 85 per second; at most 5% of the frames are twice as long |
+| Processor time per frame while the relief is rebuilt | was 8–10 ms, now 5–6 ms |
 
-Причины замедления: лишние выделения памяти при разрезании карты и перерисовка невидимой плоской карты. Обе устранены.
+The reasons for the slowness: needless memory allocation while cutting the map, and redrawing the invisible flat map. Both were removed.
 
-| Что загружается | Сжато (gzip) |
+| What is loaded | Compressed (gzip) |
 |---|---:|
-| HTML | 24 КБ |
-| Скрипт и WASM страницы | 212 КБ |
-| 3D, отдельным файлом | 741 КБ (было 816) |
+| HTML | 24 KB |
+| Script and WASM of the page | 212 KB |
+| 3D, a separate file | 741 KB (was 816) |
 
-## Не проверено
+## Not tested
 
-Safari, Firefox, настоящий телефон, программа экранного чтения. На слабом ноутбуке перетаскивание не измерялось.
+Safari, Firefox, a real phone, a screen reader. Dragging was not measured on a weak laptop.
 
-Повторить замер: `node tools/bench.mjs --drag "http://127.0.0.1:4173/?a"`.
+To repeat the measurement: `node tools/bench.mjs --drag "http://127.0.0.1:4173/?a"`.

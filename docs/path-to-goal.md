@@ -1,72 +1,72 @@
-# Путь к цели
+# The way to a goal
 
-25 декабря 2026. Этап 3, вторая функция. Ничего не опубликовано.
+25 December 2026. Stage 3, second function. Nothing published at that time. The mode no longer exists; its idea lives on in the dossier.
 
-## Что делает
+## What it does
 
-Третий режим справа, «Goal». Пользователь выбирает страну-ориентир. Её рельеф встаёт прозрачным стеклом поверх рельефа своей страны, и новые листы заполняют пустоту под стеклом.
+The third mode on the right, "Goal". The user chooses a country to aim at. Its relief stands as clear glass above the relief of the user's own country, and new sheets fill the space under the glass.
 
-| Элемент | Что показывает |
+| Element | What it shows |
 |---|---|
-| Три предложения: near, middle, far | самые похожие страны впереди; можно выбрать любую из стоящих выше |
-| Ромб на шкале | балл ориентира по этому столпу |
-| Контур на шкале | сколько поднять по плану; заливка показывает, сколько уже пройдено |
-| «2.67 points behind» | сколько пунктов общего балла теряется на этом столпе |
-| Shortest / Even | два плана: короткий и ровный |
-| «the goal still leads on 64% of the map» | где ориентир останется впереди при других весах |
-| Таблица | все числа и оба плана рядом |
+| Three suggestions: near, middle, far | the most similar countries ahead; any country that stands higher can be chosen |
+| Diamond on the scale | the score of the goal in this pillar |
+| Outline on the scale | how much to raise by the plan; the filling shows how much is done |
+| "2.67 points behind" | how many points of the overall score are lost in this pillar |
+| Shortest / Even | two plans: a short one and an even one |
+| "the goal still leads on 64% of the map" | where the goal stays ahead under other weights |
+| Table | all numbers and both plans side by side |
 
-План можно продолжить вручную: при переходе в «Reforms» он сохраняется.
+The plan can be continued by hand: it is kept when moving to "Reforms".
 
-## Пример: Узбекистан и Вьетнам
+## Example: Uzbekistan and Viet Nam
 
-Вьетнам на 44-м месте, впереди на 3,16 пункта. Из них 2,67 даёт инфраструктура ИИ. В регулировании Узбекистан впереди на 1,20.
+Viet Nam is 44th and leads by 3.16 points. AI infrastructure accounts for 2.67 of them. In governance Uzbekistan is ahead by 1.20.
 
-| | Короткий | Ровный |
+| | Short | Even |
 |---|---|---|
-| Что поднять | инфраструктура 39,8 → 48,7; развитие 47,4 → 49,4 | инфраструктура → 46,0; госуслуги → 85,2; развитие → 49,8; устойчивость → 51,8 |
-| Сумма пунктов | 10,9 | 13,7 |
-| Место | 44 | 44 |
-| Вьетнам ещё впереди на | 64% карты весов | 50% карты весов |
+| What to raise | infrastructure 39.8 → 48.7; development 47.4 → 49.4 | infrastructure → 46.0; public sector → 85.2; development → 49.8; resilience → 51.8 |
+| Sum of points | 10.9 | 13.7 |
+| Rank | 44 | 44 |
+| Viet Nam still leads on | 64% of the map of weights | 50% of the map of weights |
 
-Короткий план дешевле в пунктах, но сильнее держится на опубликованных весах.
+The short plan costs fewer points but depends more on the published weights.
 
-## Правила
+## Rules
 
-- **Разрыв** по столпу равен разнице баллов, умноженной на вес. Сумма шести разрывов точно равна разнице общих баллов.
-- **План** поднимает только отстающие столпы и не выше уровня ориентира: этот уровень уже кем-то достигнут. Исключение: доля пункта, чтобы обойти, а не сравняться. План заканчивается на 0,01 выше ориентира.
-- **Короткий** план начинает с самых весомых столпов. **Ровный** закрывает одинаковую долю каждого разрыва.
-- **Предложения** ищутся среди стран до 3, 8 и 15 пунктов впереди. Берётся та, чьи шесть столпов отличаются меньше всего (взвешенное среднеквадратичное). Мера и границы наши, не Oxford Insights.
-- Ориентир стоит на месте. Пункты ничего не говорят о цене, сроке и трудности. На странице это написано.
-- У США цели нет: при опубликованных весах впереди никого.
+- **The gap** in a pillar is the difference of the scores times the weight. The sum of the six gaps is exactly the difference of the overall scores.
+- **A plan** raises only pillars that lag behind, and not above the level of the goal: somebody has already reached that level. Exception: a fraction of a point, to pass and not only to draw level. A plan ends 0.01 above the goal.
+- **The short** plan begins with the pillars that weigh most. **The even** one closes the same share of every gap.
+- **Suggestions** are looked for among countries up to 3, 8 and 15 points ahead. The one whose six pillars differ least is taken (weighted root mean square). The measure and the limits are ours, not those of Oxford Insights.
+- The goal stands still. Points say nothing about cost, time and difficulty. The page says so.
+- The United States has no goal: with the published weights nobody is ahead.
 
-## Снимки
+## Screenshots
 
 | | |
 |---|---|
-| ![Вьетнам](screens/9-goal-viet-nam.png) | ![Чехия](screens/10-goal-czechia.png) |
-| ![В пути](screens/11-goal-on-the-way.png) | ![Плоская карта](screens/12-goal-flat.png) |
+| ![Viet Nam](screens/9-goal-viet-nam.png) | ![Czechia](screens/10-goal-czechia.png) |
+| ![On the way](screens/11-goal-on-the-way.png) | ![Flat map](screens/12-goal-flat.png) |
 
-Телефон: [снимок](screens/13-goal-phone.png).
+Phone: [screenshot](screens/13-goal-phone.png).
 
-## Проверка
+## Checks
 
-- 50 тестов прошли, замечаний линтера нет.
-- Для каждой из 196 стран и каждого предложенного ориентира оба плана обходят цель ровно на 0,01.
-- Короткий план сверен со случайным перебором: набора с меньшей суммой пунктов не нашлось.
-- 18 пар стран, по два плана, сверены на экране с отдельным расчётом на Python: разрывы, баллы плана, сумма пунктов, место, доли карты. Расхождений нет.
-- Режимы «Weights» и «Reforms» проверены заново, расхождений нет.
-- Клавиатура, режим без анимации, WebGL2 и плоская карта работают.
+- 50 tests passed, no remarks from the linter.
+- For each of the 196 countries and every suggested goal both plans pass the goal by exactly 0.01.
+- The short plan was compared with a random search: no set with a smaller sum of points was found.
+- 18 pairs of countries with two plans each were compared on the screen with a separate calculation in Python: gaps, scores of the plan, sum of points, rank, shares of the map. No differences.
+- The modes "Weights" and "Reforms" were checked again, no differences.
+- The keyboard, the mode without animation, WebGL2 and the flat map work.
 
-## Скорость
+## Speed
 
-| Что измерено | Результат |
+| What was measured | Result |
 |---|---|
-| Движение по пути 4 секунды, WebGPU | 362 кадра, 90 в секунду |
-| То же, WebGL2 | 356 кадров, 89 в секунду |
-| Скрипт и WASM страницы, gzip | 243 КБ (было 212) |
-| 3D, gzip | 742 КБ |
+| Moving along the way for 4 seconds, WebGPU | 362 frames, 90 per second |
+| The same, WebGL2 | 356 frames, 89 per second |
+| Script and WASM of the page, gzip | 243 KB (was 212) |
+| 3D, gzip | 742 KB |
 
-## Не проверено
+## Not tested
 
-Safari, Firefox, настоящий телефон, программа экранного чтения, слабый ноутбук.
+Safari, Firefox, a real phone, a screen reader, a weak laptop.

@@ -1,80 +1,80 @@
-# Прототип «Террас»: обрыв США и плато Франции
+# The prototype "Terraces": the cliff of the United States and the plateau of France
 
-24 декабря 2026. Этап 2. Данные: 2026 год, 196 стран. Опубликовано ничего не было.
+24 December 2026. Stage 2. Data: 2026, 196 countries. Nothing was published. The first version of the site grew out of this prototype; the redesign replaced it.
 
-## Что показывает
+## What it shows
 
-Точка на земле означает набор весов, высота показывает место страны при таких весах. Один лист модели равен одному месту.
+A point on the ground is a set of weights, the height shows the rank of the country under these weights. One sheet of the model equals one place.
 
-| Шаг | Что видно | Число |
+| Step | What you see | Number |
 |---|---|---|
-| 1. Вершина | США при опубликованных весах 30 / 55 / 15 | 1-е место |
-| 2. Обрыв | Прогулка к углу «только государство» | 60-е место, по дороге США обгоняют 59 стран, назад не отыгрывают ни одного места |
-| 3. Плато | Рельеф переплавляется во Францию | от 1-го до 8-го места на всей карте |
-| 4. Первые места | Кто первый в каждой точке карты | Франция 58%, США 26%, Германия 15% |
+| 1. Summit | The United States with the published weights 30 / 55 / 15 | 1st |
+| 2. Cliff | A walk to the corner "only the government" | 60th; on the way 59 countries pass the United States, not one place is won back |
+| 3. Plateau | The relief melts into that of France | from 1st to 8th on the whole map |
+| 4. First places | Who is first at every point of the map | France 58%, United States 26%, Germany 15% |
 
-Кроме этих двух стран работает любая из 196.
+Besides these two, any of the 196 countries works.
 
-## Как устроено
+## How it is built
 
-**Рельеф точный, а не приблизительный.** Каждый соперник проводит через карту одну прямую: по одну сторону он впереди, по другую позади. Все прямые вместе режут карту на плоские участки, и у каждого участка одно место. Поэтому каждый край террасы принадлежит конкретной стране, и интерфейс называет её по имени.
+**The relief is exact, not approximate.** Every rival draws one straight line across the map: on one side it is ahead, on the other behind. All the lines together cut the map into flat pieces, and every piece has one rank. So every edge of a terrace belongs to a certain country, and the interface names it.
 
-**Переплавка.** Для пары стран строится общее разбиение карты. У каждой точки есть обе высоты, движение идёт от одной к другой без разрывов. Волна бежит от метки пользователя.
+**Melting.** For a pair of countries a common division of the map is built. Every point has both heights, and the movement goes from one to the other without tears. The wave runs from the mark of the user.
 
-**Три группы наши**, не Oxford Insights: государство (Policy capacity, Governance, Public sector adoption), двигатель (AI infrastructure, Development & diffusion), устойчивость (Resilience). Внутри группы сохранены опубликованные пропорции.
+**The three groups are ours**, not those of Oxford Insights: the state (policy capacity, governance, public sector adoption), the engine (AI infrastructure, development & diffusion), resilience. Inside a group the published proportions are kept.
 
-**Доступность.** До запуска скриптов в странице уже есть плоская карта. Она же служит полной заменой 3D. Есть профиль прогулки, ползунки, управление с клавиатуры и таблица всех обгонов. При отключённой анимации метка сразу оказывается на месте.
+**Accessibility.** Before any script runs, the page already has a flat map. It also serves as a full replacement for the 3D. There are a profile of the walk, sliders, keyboard control and a table of all overtakings. With animation switched off the mark is at its place at once.
 
-## Снимки
+## Screenshots
 
 | | |
 |---|---|
-| ![Вершина](screens/1-summit.png) | ![Обрыв](screens/2-drop.png) |
-| ![Плато](screens/3-plateau.png) | ![Первые места](screens/4-first-places.png) |
+| ![Summit](screens/1-summit.png) | ![Cliff](screens/2-drop.png) |
+| ![Plateau](screens/3-plateau.png) | ![First places](screens/4-first-places.png) |
 
-## Замеры
+## Measurements
 
-Компьютер: Snapdragon X Elite, Adreno X1-85, экран 90 Гц. Chrome в фоновом режиме, весь сценарий за 13 секунд. Размер картинки 2850×1352 точек.
+Computer: Snapdragon X Elite, Adreno X1-85, 90 Hz screen. Chrome in the background, the whole scenario in 13 seconds. Size of the picture 2850×1352 pixels.
 
-| Режим | Медиана кадра | 99% кадров не дольше | Самый долгий кадр |
+| Mode | Middle frame | 99% of frames not longer than | Longest frame |
 |---|---:|---:|---:|
-| WebGPU | 11,1 мс (90 к/с, предел экрана) | 11,4 мс | 14 мс |
-| WebGL2 | 11,1 мс (90 к/с, предел экрана) | 11,3 мс | 300 мс, один раз |
-| WebGPU без ограничения частоты | 2,5 мс | 7,1 мс | 252 мс, один раз |
-| Окно размером с телефон, на том же компьютере | 11,1 мс | 11,5 мс | 22 мс |
+| WebGPU | 11.1 ms (90 per second, the limit of the screen) | 11.4 ms | 14 ms |
+| WebGL2 | 11.1 ms (90 per second, the limit of the screen) | 11.3 ms | 300 ms, once |
+| WebGPU without a frame limit | 2.5 ms | 7.1 ms | 252 ms, once |
+| Window of the size of a phone, same computer | 11.1 ms | 11.5 ms | 22 ms |
 
-Построение рельефа одной страны занимает 1–3 мс, переход между двумя странами до 12 мс в худшей из проверенных пар. Отдельный Web Worker при таких числах не нужен. (На этапе 4 он всё же появился: на процессоре, замедленном в 4 раза, ползунок реформ давал 21 кадр в секунду.)
+Building the relief of one country takes 1–3 ms, the move between two countries up to 12 ms in the worst pair that was checked. With such numbers a separate Web Worker is not needed. (In stage 4 it came after all: on a processor slowed down four times the reform slider gave 21 frames per second.)
 
-| Что загружается | Сжато (gzip) |
+| What is loaded | Compressed (gzip) |
 |---|---:|
-| HTML с готовой картой и таблицами | 23 КБ |
-| Стили | 3 КБ |
-| Скрипт и WASM страницы | 198 КБ |
-| 3D, отдельным файлом после первого показа | 816 КБ |
+| HTML with the ready map and tables | 23 KB |
+| Styles | 3 KB |
+| Script and WASM of the page | 198 KB |
+| 3D, a separate file after the first picture | 816 KB |
 
-Первая отрисовка через 0,35–0,39 с. Сервер был локальный, поэтому сеть в это число не входит.
+First picture after 0.35–0.39 s. The server was local, so the network is not part of this number.
 
-## Проверка
+## Checks
 
-- 20 тестов прошли, замечаний линтера нет.
-- Высота каждой площадки сверена с местом, посчитанным перебором всех 196 стран.
-- Числа на экране сверены с отдельным расчётом на Python: 48 мест в таблице, 15 таблиц обгонов, 15 значений после движения ползунков. Расхождений нет.
-- При опубликованных весах совпадают 192 места из 196. Остальные четыре отличаются на единицу, у метки всегда показано опубликованное место.
-- Работает без скриптов, без видеокарты (плоская карта), с клавиатуры и с отключённой анимацией.
+- 20 tests passed, no remarks from the linter.
+- The height of every piece was compared with the rank counted over all 196 countries.
+- The numbers on the screen were compared with a separate calculation in Python: 48 ranks in the table, 15 tables of overtakings, 15 values after moving sliders. No differences.
+- With the published weights 192 of 196 ranks match. The other four differ by one; the mark always shows the published rank.
+- Works without scripts, without a graphics card (flat map), with the keyboard and with animation switched off.
 
-## Чего прототип не доказывает
+## What the prototype does not prove
 
-- **Safari и Firefox не проверены.** Проверен только Chrome.
-- **Настоящий телефон не проверен**, только окно такого размера.
-- **60 кадров на слабом ноутбуке не доказаны.** Видеокарта этого компьютера сильнее средней.
-- **Программа экранного чтения не проверена.** Подписи и таблицы есть, вживую их не слушали.
-- **Шрифт Bahnschrift есть только в Windows.** На других системах будет похожий. Для продукта нужен свой шрифт с кириллицей и латиницей узбекского.
-- **Русского и узбекского текста нет.** Место под них готово, но часть подписей ещё записана прямо в разметке.
-- **Лицензия методологии 2026 в файле не указана.** Веса взяты как факты; до публикации это нужно уточнить.
-- **Leptos 0.9 ещё rc2.** Версии закреплены.
+- **Safari and Firefox were not tested.** Only Chrome was.
+- **A real phone was not tested**, only a window of that size.
+- **60 frames on a weak laptop are not proven.** The graphics card of this computer is stronger than average.
+- **A screen reader was not tested.** Labels and tables exist, nobody has listened to them.
+- **The font Bahnschrift exists only in Windows.** Other systems show a similar one. The product needs a font of its own with Cyrillic and Uzbek Latin letters.
+- **There is no Russian or Uzbek text.** The place for it is ready, but some labels are still written directly into the markup.
+- **The file of the 2026 methodology names no licence.** The weights are used as facts; this has to be cleared up before publishing.
+- **Leptos 0.9 is still rc2.** The versions are pinned.
 
-## Запуск
+## Running it
 
-Сборка (Git Bash): `bash tools/build.sh`. Результат, папка `target/site`, это обычные файлы без сервера.
+Build (Git Bash): `bash tools/build.sh`. The result, the folder `target/site`, is ordinary files without a server.
 
-Адреса для проверки: `/?webgl` включает запасной режим, `/?flat` показывает плоскую карту, `/?bench` проигрывает сценарий и записывает замеры. Повторить замеры: `node tools/bench.mjs`.
+Addresses for checking: `/?webgl` switches on the fallback, `/?flat` shows the flat map, `/?bench` plays the scenario and records measurements. To repeat the measurements: `node tools/bench.mjs`.

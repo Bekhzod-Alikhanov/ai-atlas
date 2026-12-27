@@ -1,78 +1,78 @@
-# Критический обзор
+# A critical review
 
-25 декабря 2026. Этап 4. Роль: придирчивое жюри дизайн-премии, которое видит продукт впервые.
+25 December 2026. Stage 4, about the first version of the site. The role: a strict jury of a design award that sees the product for the first time.
 
-## Как смотрели
+## How it was looked at
 
-Четыре режима на экранах 1440×900, 1920×1080, 820×1180 и 390×844. Замеры с процессором, замедленным в 4 и 6 раз, и со слабой мобильной сетью (1,6 Мбит/с, задержка 150 мс). Автоматическая проверка контраста, размеров кнопок и заголовков. Поведение нетерпеливого пользователя: быстрые нажатия подряд.
+Four modes on screens of 1440×900, 1920×1080, 820×1180 and 390×844. Measurements with a processor slowed down 4 and 6 times and with a weak mobile network (1.6 Mbit/s, delay 150 ms). An automatic check of contrast, sizes of buttons and headings. The behaviour of an impatient user: quick clicks one after another.
 
-## Слабые места
+## Weak points
 
-### Критические
+### Critical
 
-| № | Что не так | Доказательство |
+| No. | What is wrong | Evidence |
 |---|---|---|
-| 1 | Рельеф теряет реформу, если быстро сменить страну и поднять столп | Место на экране 38-е, а новых листов на рельефе нет |
-| 2 | Если файл не загрузился, страница молча ломается | Кнопки видны, но не работают, сообщения нет |
+| 1 | The relief loses the reform if the country is changed quickly and a pillar is raised | The rank on the screen is 38th, but the relief has no new sheets |
+| 2 | If a file did not load, the page breaks silently | The buttons are visible but do not work, there is no message |
 
-### Серьёзные
+### Serious
 
-| № | Что не так | Доказательство |
+| No. | What is wrong | Evidence |
 |---|---|---|
-| 3 | С первого экрана непонятно, что это и зачем | Нет ни вопроса продукта, ни источника данных; «State», «Engine» без пояснения |
-| 4 | Главный герой мал | Рельеф занимает около трети ширины экрана 1440, вокруг пустота |
-| 5 | На слабом процессоре рывки | Ползунок реформ: 21 кадр в секунду при замедлении ×4, 11 при ×6 |
-| 6 | На медленной сети кнопки мертвы 5 секунд | Страница видна через 0,9 с, кнопки работают с 4,5–5 с, признака загрузки нет |
-| 7 | Вёрстка прыгает при загрузке на телефоне | Сдвиг 0,192, хорошим считается до 0,1 |
-| 8 | Результатом нельзя поделиться | Адрес не меняется, «Назад» уводит с сайта |
+| 3 | The first screen does not say what this is and what for | Neither the question of the product nor the source of the data; "State" and "Engine" without an explanation |
+| 4 | The hero is small | The relief takes about a third of the width of a 1440 screen, with emptiness around it |
+| 5 | Jerks on a weak processor | Reform slider: 21 frames per second when slowed down ×4, 11 at ×6 |
+| 6 | On a slow network the buttons are dead for 5 seconds | The page is visible after 0.9 s, the buttons work after 4.5–5 s, nothing shows that it is loading |
+| 7 | The layout jumps while loading on a phone | A shift of 0.192, up to 0.1 is considered good |
+| 8 | The result cannot be shared | The address does not change, "Back" leaves the site |
 
-### Мелкие
+### Minor
 
-| № | Что не так |
+| No. | What is wrong |
 |---|---|
-| 9 | Кнопка досье стоит среди переключателей вида |
-| 10 | Кнопка сброса «Published weights» читается как подпись |
-| 11 | После `?flat` кнопка «Flat map» не возвращает рельеф |
-| 12 | 3D загружается даже при включённой экономии трафика |
-| 13 | Подпись «Published weights» задевает метку в виде сверху |
-| 14 | Имена стран в таблице истории ниже 24 точек, трудно попасть пальцем |
+| 9 | The dossier button stands among the switches of the view |
+| 10 | The reset button "Published weights" reads like a label |
+| 11 | After `?flat` the button "Flat map" does not bring the relief back |
+| 12 | The 3D loads even when data saving is on |
+| 13 | The label "Published weights" touches the mark in the view from above |
+| 14 | Country names in the table of the story are lower than 24 pixels, hard to hit with a finger |
 
-## Что исправлено
+## What was corrected
 
-| № | Было | Стало |
+| No. | Before | After |
 |---|---|---|
-| 1 | Реформа терялась | Логика движения вынесена в [motion.rs](../src/motion.rs) и покрыта тестами. Рельеф после быстрых нажатий совпадает с рельефом страницы, открытой по адресу: 0 отличающихся точек из 1 296 000 |
-| 2 | Молчаливая поломка | Красная строка «Part of the page did not load…», кнопки погашены ([снимок](screens/28-failed-load.png)) |
-| 3 | Непонятно, что это | Вопрос продукта в шапке, вопрос каждого режима под кнопками, пояснения у углов рельефа, строка с источником и оговоркой ([снимок](screens/25-first-screen-after-review.png)) |
-| 4 | Рельеф мал | На 16 % шире при окне 1440 (495 → 573 точек). Камера считает место по настоящим границам панелей |
-| 5 | Рывки | Геометрию режет Web Worker. Ползунок реформ: 56 кадров в секунду при ×4 (было 21), 33 при ×6 (было 11). Плоская карта при ×4: 84 (было 12) |
-| 6 | Мёртвые кнопки на медленной сети | Кнопки погашены, рядом строка «Loading the controls». Само время не сократилось: 4,9 с |
-| 7 | Прыжки вёрстки | Сдвиг 0,023 (было 0,192) |
-| 8 | Нельзя поделиться | Адрес хранит страну, режим, веса, реформы, цель, шаг истории и вид. «Назад» возвращает к прошлому шагу, есть кнопка «Copy link» |
-| 9 | Досье среди переключателей | Досье и ссылка стоят отдельно, справа вверху |
-| 10 | Сброс похож на подпись | «Back to published weights», скрыт, пока сбрасывать нечего |
-| 11 | `?flat` не возвращал рельеф | 3D загружается при первом выключении плоской карты |
-| 12 | Экономия трафика | 3D ждёт нажатия, рядом объяснение |
-| 13 | Подписи задевали метки | Разведены. Кружок «2025 split» стоит точно в своей точке на трёх размерах экрана |
-| 14 | Мелкие цели | Кнопки в таблице истории не ниже 24 точек. Ниже остались только ссылки внутри текста |
+| 1 | The reform got lost | The logic of movement moved to [motion.rs](../src/motion.rs) and is covered by tests. The relief after quick clicks equals that of the page opened by its address: 0 different pixels out of 1,296,000 |
+| 2 | Silent breakage | A red line "Part of the page did not load…", the buttons are dimmed ([screenshot](screens/28-failed-load.png)) |
+| 3 | Unclear what this is | The question of the product at the top, the question of every mode under the buttons, explanations at the corners of the relief, a line with the source and a caveat ([screenshot](screens/25-first-screen-after-review.png)) |
+| 4 | The relief is small | 16% wider in a 1440 window (495 → 573 pixels). The camera works out the space from the real edges of the panels |
+| 5 | Jerks | A Web Worker cuts the geometry. Reform slider: 56 frames per second at ×4 (was 21), 33 at ×6 (was 11). Flat map at ×4: 84 (was 12) |
+| 6 | Dead buttons on a slow network | The buttons are dimmed, with the line "Loading the controls" beside them. The time itself did not get shorter: 4.9 s |
+| 7 | Jumping layout | A shift of 0.023 (was 0.192) |
+| 8 | Cannot be shared | The address keeps the country, mode, weights, reforms, goal, step of the story and view. "Back" returns to the previous step, there is a button "Copy link" |
+| 9 | The dossier among the switches | The dossier and the link stand apart, at the top right |
+| 10 | The reset looks like a label | "Back to published weights", hidden while there is nothing to reset |
+| 11 | `?flat` did not bring the relief back | The 3D loads when the flat map is switched off for the first time |
+| 12 | Data saving | The 3D waits for a click, with an explanation beside it |
+| 13 | Labels touched marks | Moved apart. The circle "2025 split" stands exactly at its point on three screen sizes |
+| 14 | Small targets | Buttons in the table of the story are at least 24 pixels high. Only links inside text are lower |
 
-## Проверка после правок
+## Check after the corrections
 
-- 84 теста проходят, замечаний clippy нет.
-- Числа на экране сверены отдельным расчётом на Python: 60 случайных стран с весами, 6 прогулок, 16 реформ, 18 целей по двум планам, 8 шагов истории. Расхождений нет.
-- 196 досье: 16 227 чисел, расхождений нет.
-- Контраст ниже 4,5:1 не найден, кнопок без имени нет, текста мельче 12 точек нет.
-- История на полном экране: 11,1 мс на кадр (90 Гц), при ×4 самый долгий кадр 22 мс.
+- 84 tests pass, no remarks from clippy.
+- The numbers on the screen were compared with a separate calculation in Python: 60 random countries with weights, 6 walks, 16 reforms, 18 goals with two plans, 8 steps of the story. No differences.
+- 196 dossiers: 16,227 numbers, no differences.
+- No contrast below 4.5:1, no buttons without a name, no text smaller than 12 pixels.
+- The story on the full screen: 11.1 ms per frame (90 Hz), at ×4 the longest frame is 22 ms.
 
-Все замеры сделаны на одном ноутбуке в Chrome. Замедление процессора эмулирует браузер, это не настоящий слабый компьютер.
+All measurements come from one laptop in Chrome. The browser emulates the slow processor; this is not a real weak computer.
 
-## Что осталось
+## What was left
 
-1. **Шрифт.** Bahnschrift есть только в Windows. На Mac и телефонах страница выглядит иначе. Нужен свой файл шрифта с кириллицей.
-2. **Русский и узбекский.** Место под переводы есть, текстов нет. Раздел «How to read it» пока вписан прямо в [app.rs](../src/app.rs).
-3. **Другие индексы.** Ядро знает только таблицу 2026 года Oxford Insights. Для UN EGDI и CAIDP нужны адаптеры.
-4. **Медленная сеть.** Рельеф появляется через 15,7 с (1,6 Мбит/с, процессор ×4). До этого работает плоская карта.
-5. **Не проверено:** Safari, Firefox, настоящий телефон, программа чтения с экрана.
-6. **PDF без разметки** для программ чтения с экрана.
-7. **Лицензия методики 2026** в источнике не названа.
-8. **Линия в одну точку** в WebGPU при некоторых ширинах окна, например 1202×850. Причина не найдена.
+1. **Font.** Bahnschrift exists only in Windows. On a Mac and on phones the page looks different. A font file of our own with Cyrillic is needed.
+2. **Russian and Uzbek.** The place for translations exists, the texts do not. The section "How to read it" is still written directly into [app.rs](../src/app.rs).
+3. **Other indexes.** The core knows only the 2026 table of Oxford Insights. UN EGDI and CAIDP need adapters.
+4. **Slow network.** The relief appears after 15.7 s (1.6 Mbit/s, processor ×4). Until then the flat map works.
+5. **Not tested:** Safari, Firefox, a real phone, a screen reader.
+6. **The PDF has no tags** for screen readers.
+7. **The licence of the 2026 methodology** is not named in the source.
+8. **A line one pixel wide** in WebGPU at some window widths, for example 1202×850. The cause was not found.

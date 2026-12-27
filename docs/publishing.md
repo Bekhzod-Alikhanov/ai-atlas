@@ -1,73 +1,75 @@
-# Как публиковать
+# How to publish
 
-Обычная отправка кода на GitHub ничего не публикует. Она только проверяет и собирает сайт. Публикация запускается отдельной кнопкой.
+An ordinary push to GitHub publishes nothing. It only checks and builds the site. Publishing is started by a separate button.
 
-## Один раз
+## Once
 
-**Два секрета в GitHub**: Settings → Secrets and variables → Actions → New repository secret.
+**Two secrets in GitHub**: Settings → Secrets and variables → Actions → New repository secret.
 
-| Имя | Где взять |
+| Name | Where to get it |
 |---|---|
 | `VERCEL_TOKEN` | Vercel → Account Settings → Tokens |
-| `VERCEL_ORG_ID` | Vercel → Settings команды → Team ID |
+| `VERCEL_ORG_ID` | Vercel → Settings of the team → Team ID |
 
-Значения нельзя присылать в чат и записывать в файлы. Проект `ai-atlas` на Vercel создаст первый выпуск, подключать его к GitHub не нужно.
+Never send the values in a chat or write them into files. The first release creates the project `ai-atlas` on Vercel; it does not have to be connected to GitHub.
 
-## Каждый выпуск
+## Every release
 
-GitHub → Actions → Site → Run workflow, затем выбрать:
+GitHub → Actions → Site → Run workflow, then choose:
 
-- `nowhere`: только проверить и собрать;
-- `preview`: временный адрес для просмотра;
-- `production`: основной адрес, только из ветки `main`.
+- `nowhere`: only check and build;
+- `preview`: a temporary address for a look;
+- `production`: the main address, only from the branch `main`.
 
-**Самый первый выпуск нового проекта Vercel всегда делает основным**, даже если выбран `preview`. Основной адрес открыт всем, у кого есть ссылка. Кто видит адреса `preview`, задаёт настройка проекта Settings → Deployment Protection.
+**Vercel always makes the very first release of a new project the main one**, even if `preview` is chosen. The main address is open to everyone who has the link. Who can see `preview` addresses is set in the project under Settings → Deployment Protection.
 
-Поисковикам сайт пока закрыт: в странице стоит `noindex`. Когда захотите его открыть, нужно убрать одну строку в `src/app.rs`.
+The site is closed to search engines for now: the page carries `noindex`. To open it, remove one line in `src/app.rs`.
 
-## Что защищает от случайностей
+## What protects against accidents
 
-- `vercel.json` запрещает Vercel публиковать при каждой отправке кода, даже если проект подключат к GitHub.
-- `tools/package.mjs` останавливает сборку, если в пакет попал лишний файл, например PDF. Из таблиц разрешена одна, `ai-readiness-2026.csv`. Ещё он считает страницы: 196 стран и 9 регионов.
-- Там же шрифты и части программы получают в имени папки отпечаток содержимого, например `pkg-66f5555cf6ec5626`. Браузер хранит их год и не переспрашивает. Новое содержимое получает новое имя, поэтому старое не покажется. Сами страницы браузер проверяет каждый раз.
-- `tools/smoke.mjs` открывает пакет в Chrome с теми же заголовками безопасности. Если место, балл или досье неверны, публикации не будет.
-- Версии Rust, cargo-leptos, Vercel CLI и всех шагов GitHub закреплены.
+- `vercel.json` forbids Vercel to publish on every push, even if someone connects the project to GitHub.
+- `tools/package.mjs` stops the build if an extra file, such as a PDF, got into the package. Only one table is allowed, `ai-readiness-2026.csv`. It also counts the pages: 196 countries and 9 regions.
+- The same script puts fonts and program files into folders that carry a fingerprint of their contents, for example `pkg-66f5555cf6ec5626`. The browser keeps them for a year without asking again. New contents get a new name, so old files never show up. The pages themselves are checked every time.
+- `tools/smoke.mjs` opens the package in Chrome with the same security headers. If a rank, a score or the dossier is wrong, nothing is published.
+- The versions of Rust, cargo-leptos, the Vercel CLI and all GitHub steps are pinned.
 
-## Как выпустить новую версию
+## How to release a new version
 
-Так выпущена переделка сайта. Каждый шаг после согласия владельца.
+The redesign was released this way. Every step needs the owner's consent.
 
-1. Коммит в ветку и отправка на GitHub. Затем Actions → Site → Run workflow, выбрать эту ветку и `nowhere`: только проверка.
-2. Когда проверка зелёная, слить ветку в `main`.
+1. Commit to a branch and push it to GitHub. Then Actions → Site → Run workflow, choose this branch and `nowhere`: a check only.
+2. When the check is green, merge the branch into `main`.
 3. Actions → Site → Run workflow → `production`.
-4. Проверить живой адрес: `node tools/smoke.mjs --3d --url=https://ai-atlas-one-silk.vercel.app`.
+4. Check the live address: `node tools/smoke.mjs --3d --url=https://ai-atlas-one-silk.vercel.app`.
 
-**Если что-то не так:** в Vercel открыть проект → Deployments → прежний выпуск → Promote to Production. Прежняя версия вернётся за минуту, код трогать не нужно.
+**If something is wrong:** in Vercel open the project → Deployments → the previous release → Promote to Production. The previous version is back within a minute, the code does not have to be touched.
 
-Неизвестный адрес получает страницу `404.html` с кодом 404, на живом сайте это проверено. Правило, по которому Vercel разрешает хранить файлы год, проверено только на своём сервере: после выпуска его проверяет `tools/smoke.mjs --url=…`, строка `files are kept`.
+An unknown address gets the page `404.html` with the code 404. Files are kept for a year, pages are not. Both were confirmed on the live site on 27 December 2026; `tools/smoke.mjs --url=…` checks them after every release.
 
-## Скорость
+## Speed
 
-Замер 27 декабря 2026 года: Chrome, процессор замедлен в 4 раза, сеть 1,6 Мбит/с с задержкой 150 мс, свой сервер со сжатием как у Vercel.
+Measured on 27 December 2026: Chrome, processor slowed down four times, network 1.6 Mbit/s with a delay of 150 ms, our own server with compression as on Vercel.
 
-| Что | Было | Стало |
+| What | Before | After |
 |---|---|---|
-| Страница весов, если прийти с главной: загружена последняя часть | 2,2 с | 0,6 с |
-| То же, появился текст | 0,87 с | 0,25 с |
-| Страница весов, если открыть её первой: работают шкалы | 2,4 с | 2,3 с |
-| Страница страны, если открыть её первой: загружена последняя часть | 2,6 с | 2,0 с |
+| Page of weights, coming from the home page: last part loaded | 2.2 s | 0.6 s |
+| The same: text appears | 0.87 s | 0.25 s |
+| Page of weights, opened first: the sliders work | 2.4 s | 2.3 s |
+| Country page, opened first: last part loaded | 2.6 s | 2.0 s |
 
-Три причины: файлы хранятся в браузере, страница называет нужные ей части программы сразу, а Chrome и Edge заранее берут следующую страницу, когда мышь задержалась на ссылке (правило `AHEAD` в `src/app.rs`).
+On the live site the way from the home page to the weights took 0.56–0.81 s to the first text and 0.95–1.19 s to the last part.
 
-## Первая сборка
+Three reasons: files stay in the browser, a page names the parts of the program it needs at once, and Chrome and Edge fetch the next page while the mouse rests on its link (the rule `AHEAD` in `src/app.rs`).
 
-26 декабря 2026 код отправлен в приватный репозиторий. Сборка на Linux прошла с первого раза: 85 тестов, пакет 1168 КБ, проверка в Chrome. Заняло 11 минут без кэша. 3D на GitHub не проверяется: там нет видеокарты, рельеф проверен на компьютере.
+## The first build
 
-## Первый выпуск
+On 26 December 2026 the code went to the private repository. The build on Linux passed at the first attempt: 85 tests, a package of 1,168 KB, a check in Chrome. It took 11 minutes without a cache. 3D is not checked on GitHub, there is no graphics card; the relief is checked on a computer.
 
-26 декабря 2026: https://ai-atlas-one-silk.vercel.app, проект `ai-atlas` на Vercel создан самим выпуском. С кэшем проверка, сборка и отправка заняли 3,5 минуты.
+## The first release
 
-Живой сайт проверен в Chrome: рельеф, ссылки, история, досье и Web Worker работают, заголовки безопасности на месте, числа всех режимов совпали с отдельным расчётом. Повторить:
+26 December 2026: https://ai-atlas-one-silk.vercel.app, the release itself created the project `ai-atlas` on Vercel. With the cache, checking, building and sending took 3.5 minutes.
+
+The live site was checked in Chrome: the relief, links, story, dossier and Web Worker worked, the security headers were in place, the numbers of all modes matched the separate calculation. To repeat it:
 
 ```bash
 node tools/smoke.mjs --3d --url=https://ai-atlas-one-silk.vercel.app

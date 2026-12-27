@@ -1,210 +1,210 @@
-# Три концепции лаборатории готовности к ИИ
+# Three concepts for an AI readiness laboratory
 
-24 декабря 2026. Основа: [аудит данных](data-audit.md).
+24 December 2026. Based on the [data audit](data-audit.md).
 
-**Решение: выбраны «Террасы».** Дальше: [прототип](prototype-terraces.md). Текст ниже сохранён как обоснование; рекомендация в нём была другой.
+**Decision: "Terraces" was chosen.** Next: the [prototype](prototype-terraces.md). The text below is kept as the reasoning; its own recommendation was a different one. In December 2026 the redesign replaced this idea too, see [redesign.md](redesign.md).
 
-## Что данные говорят о замысле
+## What the data say about the idea
 
-Четыре факта, из которых выросли концепции. Все посчитаны по таблицам 2025 и 2026 годов.
+Four facts from which the concepts grew. All were calculated from the tables of 2025 and 2026.
 
-1. **Общий балл складывается из шести столпов без остатка.** Поэтому его можно честно разобрать на части и собрать обратно.
-2. **Место зависит от выбранных весов.** США первые при официальных весах, но при других сочетаниях опускаются до 60-го места.
-3. **Линейка менялась.** Одна только замена весов 2025 года на веса 2026 сдвигает 50 из 195 стран на 5 и более мест, хотя их баллы те же.
-4. **Страны различаются в основном общим уровнем.** Первая главная компонента шести столпов 2026 года объясняет 83% различий, на форму профиля остаётся 17%.
+1. **The overall score is made of six pillars without a remainder.** So it can honestly be taken apart and put together again.
+2. **The rank depends on the chosen weights.** The United States is first with the official weights, but under other combinations it falls to 60th.
+3. **The ruler changed.** Replacing the weights of 2025 by those of 2026 alone moves 50 of 195 countries by 5 places or more, although their scores are the same.
+4. **Countries differ mainly in their general level.** The first principal component of the six pillars of 2026 explains 83% of the differences, the shape of the profile is left with 17%.
 
-Каждая концепция отвечает на свой главный вопрос:
+Each concept answers a main question of its own:
 
-| | Вопрос | Метафора | Пространство |
+| | Question | Metaphor | Space |
 |---|---|---|---|
-| **1. Спектр** | Из чего сделан балл и что изменилось: страна или линейка? | Свет и спектроскоп | Лучи и полосы |
-| **2. Террасы** | Место заслужила страна или его дали веса? | Горный рельеф | 3D-ландшафт весов |
-| **3. Созвездия** | Кто на нас по-настоящему похож и за кем идти? | Звёздное небо | Вселенная профилей |
+| **1. Spectrum** | What is the score made of, and what changed: the country or the ruler? | Light and a spectroscope | Beams and bands |
+| **2. Terraces** | Did the country earn its rank, or did the weights give it? | A mountain relief | A 3D landscape of weights |
+| **3. Constellations** | Who is really like us, and whom should we follow? | A starry sky | A universe of profiles |
 
 ---
 
-## Концепция 1. «Спектр»
+## Concept 1. "Spectrum"
 
-### Метафора
+### Metaphor
 
-Страна излучает свет, индекс служит спектроскопом. Общий балл виден как белый луч. За призмой луч раскладывается на шесть полос, по одной на столп.
+A country gives off light, the index is a spectroscope. The overall score is seen as a white beam. Behind the prism the beam splits into six bands, one for each pillar.
 
-Каждый элемент что-то значит:
+Every element means something:
 
-- **ширина полосы**: сколько баллов столп даёт в общий итог;
-- **тёмный промежуток**: сколько баллов на нём потеряно;
-- **рисунок полос**: узнаваемый знак страны, построенный из её данных;
-- **решётка прибора**: методология года. У 2021–2024 она даёт три полосы, у 2025–2026 шесть. Несопоставимость лет видна сразу, без сноски.
+- **width of a band**: how many points the pillar adds to the total;
+- **dark gap**: how many points are lost in it;
+- **pattern of the bands**: a recognisable sign of the country, built from its data;
+- **grating of the device**: the methodology of the year. For 2021–2024 it gives three bands, for 2025–2026 six. That the years cannot be compared is visible at once, without a footnote.
 
-### Главный wow-момент: «Смена решётки»
+### The main moment: "Changing the grating"
 
-На экране 195 белых лучей, выстроенных по местам 2025 года. Одно движение, и все раскрываются в шесть полос.
+195 white beams stand on the screen in the order of the ranks of 2025. One movement, and all of them open into six bands.
 
-Затем пользователь меняет решётку 2025 года на решётку 2026. Баллы стран остаются прежними, но полосы меняют ширину, и лучи перестраиваются. Мали теряет 14 мест, Ливия поднимается на 11, и ни одна из них ничего не сделала.
+Then the user replaces the grating of 2025 by that of 2026. The scores of the countries stay the same, but the bands change their width and the beams rearrange. Mali loses 14 places, Libya rises by 11, and neither of them has done anything.
 
-Последний шаг: подставляются баллы 2026 года, и появляется 196-й луч, Косово. Узбекистан проходит путь 62 → 64 → 52, Казахстан 58 → 59 → 48. Видно, что дала линейка, а что всё остальное.
+The last step: the scores of 2026 are put in, and the 196th beam appears, Kosovo. Uzbekistan goes 62 → 64 → 52, Kazakhstan 58 → 59 → 48. It is visible what the ruler did and what everything else did.
 
-**На какой вопрос отвечает:** какую часть сдвига в рейтинге создала методология.
+**The question it answers:** which part of a move in the ranking was made by the methodology.
 
-### Сценарии
+### Scenarios
 
-**Чиновник в Ташкенте.** Открывает спектр Узбекистана. Самый широкий тёмный промежуток у инфраструктуры ИИ: 18,07 потерянного балла. У регулирования всего 1,52. Поднимает инфраструктуру на 10 пунктов: общий балл 60,03, 45-е место вместо 52-го, рядом пометка «сценарий, не прогноз». Ближайший похожий ориентир выше по рейтингу: Вьетнам, 44-е место. Из разрыва в 3,16 балла 2,67 приходится на инфраструктуру. Одной кнопкой сохраняет досье в PDF.
+**An official in Tashkent.** Opens the spectrum of Uzbekistan. The widest dark gap is in AI infrastructure: 18.07 points lost. In governance only 1.52. Raises infrastructure by 10 points: overall score 60.03, 45th instead of 52nd, with the note "scenario, not a forecast". The nearest similar country higher up: Viet Nam, 44th. Of the gap of 3.16 points, 2.67 are in infrastructure. One button saves the dossier as a PDF.
 
-**Исследователь.** Разбирает изменение 2025→2026 на эффект весов и остальное. Меняет веса сам и смотрит, какие места устойчивы. Выгружает таблицу с формулами, страницами источника и оговорками.
+**A researcher.** Takes the change 2025→2026 apart into the effect of the weights and the rest. Changes the weights and looks which ranks are stable. Exports a table with formulas, source pages and caveats.
 
-**Инвестор.** Накладывает спектры Казахстана, Узбекистана и Вьетнама. Цифровые услуги государства почти равны (84,51, 84,13 и 85,68), а инфраструктура различается: 43,43, 39,77 и 48,68. Получает список вопросов для собственной проверки. Инвестиционных советов продукт не даёт.
+**An investor.** Lays the spectra of Kazakhstan, Uzbekistan and Viet Nam over each other. The digital services of the state are almost equal (84.51, 84.13 and 85.68), but infrastructure differs: 43.43, 39.77 and 48.68. Gets a list of questions for their own research. The product gives no investment advice.
 
-### Как сюда ложатся остальные функции
+### How the other functions fit in
 
-| Функция | В «Спектре» |
+| Function | In "Spectrum" |
 |---|---|
-| Симулятор реформ | регулятор яркости одной полосы |
-| Путь к цели | совмещение своего спектра со спектром ориентира |
-| Сравнение | наложение двух спектров, видна разница |
-| ДНК страны | сам спектр; уже есть в основе |
-| История Центральной Азии | пять лучей, по шагам, с фактами из отчётов |
-| Другие индексы | новая решётка со своим числом полос |
-| Вопросы обычным языком | разбор на устройстве по словарю стран, столпов и действий |
+| Reform simulator | a dimmer for one band |
+| Way to a goal | laying one's own spectrum over that of the goal |
+| Comparison | two spectra on top of each other, the difference is visible |
+| DNA of a country | the spectrum itself; it is there from the start |
+| Story of Central Asia | five beams, step by step, with facts from the reports |
+| Other indexes | a new grating with its own number of bands |
+| Questions in ordinary language | read on the device with a dictionary of countries, pillars and actions |
 
-### Технические риски
+### Technical risks
 
-| Риск | Как снижаем |
+| Risk | How to lower it |
 |---|---|
-| 195 лучей на телефоне: по 3–4 пикселя на луч | Лупа вокруг выбранной страны, остальные фоном; тот же вид таблицей |
-| Свечение мешает точно читать ширину | Ширина задаётся геометрией, свечение не выходит за край полосы; числа всегда рядом |
-| Шесть цветов трудно различить при дальтонизме | Постоянный порядок полос, подпись и штриховка; цвет только дублирует |
-| Эффект «красиво, но непонятно» | Первый экран: одна страна и одна фраза, общий вид после |
-| Пользователь примет «остальное изменение» за прогресс | Постоянная подпись, что сюда входят новые показатели и метод |
+| 195 beams on a phone: 3–4 pixels for each | A magnifier around the chosen country, the others as a background; the same view as a table |
+| Glow makes it hard to read the width | The width is set by geometry, the glow does not leave the edge of the band; numbers are always beside it |
+| Six colours are hard to tell apart with colour blindness | A constant order of the bands, a label and hatching; colour only repeats |
+| "Beautiful but unclear" | First screen: one country and one sentence, the general view afterwards |
+| Users take "the rest of the change" for progress | A constant note that it contains new indicators and a new method |
 
-**Сложность:** средняя. Геометрия простая: 196 × 6 полос. Главная работа в движении и читаемости.
+**Difficulty:** medium. The geometry is simple: 196 × 6 bands. The main work is in movement and legibility.
 
 ---
 
-## Концепция 2. «Террасы»
+## Concept 2. "Terraces"
 
-### Метафора
+### Metaphor
 
-Место страны показано как рельеф. Каждая точка земли означает набор весов: что считать важнее. Углы карты: **государство** (политика, регулирование, госуслуги), **двигатель** (инфраструктура, развитие и распространение), **устойчивость**. Высота показывает место страны при таких весах, каждая ступень соответствует одному месту.
+The rank of a country is shown as a relief. Every point of the ground is a set of weights: what counts more. The corners of the map: **the state** (policy, governance, public services), **the engine** (infrastructure, development and diffusion), **resilience**. The height shows the rank under these weights, every step equals one place.
 
-Флаг стоит там, где официальные веса 2026 года: 30 / 55 / 15. Второй флаг отмечает 2025 год: 40 / 50 / 10.
+A flag stands where the official weights of 2026 are: 30 / 55 / 15. A second flag marks 2025: 40 / 50 / 10.
 
-### Главный wow-момент: «Обрыв лидера»
+### The main moment: "The cliff of the leader"
 
-Камера стоит на вершине США у флага. Пользователь идёт в сторону угла «государство», и вершина обрывается террасами до 60-го места. Затем рельеф переплавляется во Францию: почти ровное плато, от 1-го до 8-го места на всей карте.
+The camera stands on the summit of the United States beside the flag. The user walks towards the corner "the state", and the summit breaks off in terraces down to 60th. Then the relief melts into that of France: an almost even plateau, from 1st to 8th on the whole map.
 
-Сверху открывается карта первенства: Франция лидирует на 58% карты, США на 26%, Германия на 15%.
+From above, the map of first places opens: France leads on 58% of the map, the United States on 26%, Germany on 15%.
 
-**На какой вопрос отвечает:** насколько место страны устойчиво к выбору весов.
+**The question it answers:** how firmly the rank of a country stands against the choice of weights.
 
-### Сценарии
+### Scenarios
 
-**Чиновник.** Рельеф Узбекистана поднимается до 15-го места у угла «государство» и падает до 80-го у «устойчивости». Видно, на какой силе держится место и где оно уязвимо.
+**An official.** The relief of Uzbekistan rises to 15th at the corner "the state" and falls to 80th at "resilience". It is visible which strength holds the rank and where it is vulnerable.
 
-**Исследователь.** Ищет страны с ровным и крутым рельефом, проверяет устойчивость выводов, выгружает диапазоны мест.
+**A researcher.** Looks for countries with an even and with a steep relief, checks how stable conclusions are, exports the ranges of ranks.
 
-**Инвестор.** Ставит флаг на свои приоритеты, например 80% на «двигатель», и видит порядок стран при своей системе весов.
+**An investor.** Puts the flag on their own priorities, for example 80% on "the engine", and sees the order of countries under their own weights.
 
-### Технические риски
+### Technical risks
 
-| Риск | Почему важно |
+| Risk | Why it matters |
 |---|---|
-| Нужно объяснять, что такое карта весов | Чиновник может не понять главный экран за 30 секунд |
-| Шесть весов сжаты в три группы | Группировка наша, её придётся защищать |
-| 3D закрывает часть данных, трудно на телефоне и с клавиатуры | Нужен полноценный плоский вид, то есть второй интерфейс |
-| Расчёт места в каждой точке карты | На момент выбора не измерено. Позже выяснилось, что точный расчёт занимает миллисекунды, см. прототип |
-| Другие индексы с иным числом частей | Три угла для каждого придётся придумывать заново |
+| One has to explain what a map of weights is | An official may not understand the main screen in 30 seconds |
+| Six weights are pressed into three groups | The grouping is ours and will have to be defended |
+| 3D hides part of the data, hard on a phone and with a keyboard | A complete flat view is needed, that is a second interface |
+| Calculating the rank at every point of the map | Not measured at the time of the choice. Later it turned out that the exact calculation takes milliseconds, see the prototype |
+| Other indexes with another number of parts | Three corners would have to be invented anew for each |
 
-**Сложность:** высокая.
+**Difficulty:** high.
 
 ---
 
-## Концепция 3. «Созвездия»
+## Concept 3. "Constellations"
 
-### Метафора
+### Metaphor
 
-Страны показаны звёздами. Яркость звезды означает общий балл, расстояние между звёздами показывает, насколько похожи шесть столпов. Близкие профили притягиваются и складываются в созвездия.
+Countries are shown as stars. The brightness of a star is the overall score, the distance between stars shows how similar the six pillars are. Close profiles attract each other and form constellations.
 
-### Главный wow-момент: «Рейтинг рассыпается»
+### The main moment: "The ranking falls apart"
 
-196 стран стоят в строгой линии по местам. Линия распадается, и страны разлетаются к тем, на кого действительно похожи. Рядом с Узбекистаном оказываются Украина, Казахстан, Турция и Сербия, рядом с Казахстаном Вьетнам. От своей звезды строится маршрут к ориентирам: Вьетнам, затем Таиланд.
+196 countries stand in a strict line by rank. The line breaks up, and the countries fly to those they really resemble. Ukraine, Kazakhstan, Türkiye and Serbia turn up beside Uzbekistan, Viet Nam beside Kazakhstan. From one's own star a route leads to the goals: Viet Nam, then Thailand.
 
-**На какой вопрос отвечает:** с кем страну правильно сравнивать.
+**The question it answers:** whom a country should rightly be compared with.
 
-### Сценарии
+### Scenarios
 
-**Чиновник.** Находит страны с похожим профилем и более высоким местом, выбирает, чей опыт изучать.
+**An official.** Finds countries with a similar profile and a higher rank, and chooses whose experience to study.
 
-**Исследователь.** Сверяет получившиеся группы с шестью типами из отчёта 2026 года и ищет исключения.
+**A researcher.** Compares the groups with the six types of the 2026 report and looks for exceptions.
 
-**Инвестор.** Начинает с известной ему страны и находит похожие рынки, о которых не думал.
+**An investor.** Starts from a country they know and finds similar markets they had not thought of.
 
-### Технические риски
+### Technical risks
 
-| Риск | Почему важно |
+| Risk | Why it matters |
 |---|---|
-| У осей нет единиц измерения | Положение звезды нельзя прочитать как число, а люди попробуют |
-| 83% различий объясняет одна ось, общий уровень | Карта вытянется в полосу и частично повторит рейтинг |
-| Похожесть может быть ложной | Пропуски в 2026 заполнялись по ВВП и региону, поэтому малые страны могут сблизиться из-за метода. Долей по странам у нас нет |
-| Плоская проекция искажает расстояния | Нужны постоянные оговорки |
-| Образ знакомый | «Галактика точек» встречается часто, выделиться труднее |
+| The axes have no units | The place of a star cannot be read as a number, but people will try |
+| One axis, the general level, explains 83% of the differences | The map will stretch into a band and partly repeat the ranking |
+| Similarity can be false | The gaps of 2026 were filled by GDP and region, so small countries may move together because of the method. We do not have the shares by country |
+| A flat projection distorts distances | Constant caveats are needed |
+| The image is familiar | A "galaxy of dots" is common, it is harder to stand out |
 
-**Сложность:** средняя, но высок риск красивой неточности.
+**Difficulty:** medium, but the risk of a beautiful inexactness is high.
 
 ---
 
-## Сравнение
+## Comparison
 
-Оценка моя, от 1 до 5.
+The marks are mine, from 1 to 5.
 
-| | Спектр | Террасы | Созвездия |
+| | Spectrum | Terraces | Constellations |
 |---|:-:|:-:|:-:|
-| Честность: каждый элемент читается как число | 5 | 4 | 2 |
-| Понятно за 30 секунд | 4 | 2 | 4 |
-| Новизна | 4 | 5 | 2 |
-| Все нужные функции в одном языке | 5 | 3 | 3 |
-| Другие индексы без переделки | 5 | 2 | 4 |
-| Телефон, клавиатура, таблица | 4 | 2 | 3 |
-| Низкий технический риск | 4 | 2 | 3 |
+| Honesty: every element reads as a number | 5 | 4 | 2 |
+| Clear within 30 seconds | 4 | 2 | 4 |
+| Novelty | 4 | 5 | 2 |
+| All needed functions in one language | 5 | 3 | 3 |
+| Other indexes without rework | 5 | 2 | 4 |
+| Phone, keyboard, table | 4 | 2 | 3 |
+| Low technical risk | 4 | 2 | 3 |
 
-## Рекомендация: «Спектр»
+## Recommendation: "Spectrum"
 
-1. **Метафора совпадает с формулой.** Общий балл и есть сумма полос, поэтому картинка не может разойтись с расчётом.
-2. **Главный недостаток данных становится главным открытием.** Смена методологии обычно прячется в сноску, а здесь это самый сильный момент продукта.
-3. **Один язык для всего.** Симулятор, сравнение, путь к цели и знак страны выглядят как действия с одним и тем же светом.
-4. **Быстрый первый экран.** Спектр одной страны можно отдать готовой картинкой в HTML, а графику на видеокарте загрузить позже.
+1. **The metaphor is the formula.** The overall score is the sum of the bands, so the picture cannot drift away from the calculation.
+2. **The main weakness of the data becomes the main discovery.** A change of methodology usually hides in a footnote, here it is the strongest moment of the product.
+3. **One language for everything.** The simulator, the comparison, the way to a goal and the sign of a country look like actions with the same light.
+4. **A fast first screen.** The spectrum of one country can be sent as a ready picture in the HTML, the graphics can load later.
 
-**Чем уступает:** по новизне «Террасы» сильнее. Их главную мысль, устойчивость места к весам, можно позже добавить в «Спектр» отдельным инструментом. Если важнее всего поразить жюри и вы готовы к более долгой работе и трудному объяснению, выбирайте «Террасы».
+**Where it is weaker:** "Terraces" is stronger in novelty. Its main idea, how firm a rank is against the weights, can be added to "Spectrum" later as a separate tool. If impressing a jury matters most and you are ready for longer work and a difficult explanation, choose "Terraces".
 
-## Что будет в прототипе, если выбрать «Спектр»
+## What the prototype would contain if "Spectrum" were chosen
 
-Только «Смена решётки» на настоящих данных 2025 и 2026 годов:
+Only "Changing the grating" with the real data of 2025 and 2026:
 
-- 195 лучей, раскрытие в полосы, смена весов, подстановка баллов 2026 года;
-- выбор страны и лупа вокруг неё;
-- управление с клавиатуры, режим без анимации, тот же вид таблицей;
-- WebGPU, при его отсутствии WebGL2;
-- замеры: частота кадров, размер загрузки, время первого экрана.
+- 195 beams, opening into bands, changing the weights, putting in the scores of 2026;
+- choosing a country, with a magnifier around it;
+- keyboard control, a mode without animation, the same view as a table;
+- WebGPU, and WebGL2 where it is missing;
+- measurements: frame rate, size of the download, time to the first screen.
 
-Публикации не будет, показ на вашем компьютере.
+Nothing would be published, it would be shown on the owner's computer.
 
 ---
 
-## Приложение. Проверка стека на 24 декабря 2026
+## Appendix. Check of the technology on 24 December 2026
 
-| Компонент | Версия | Что проверено |
+| Component | Version | What was checked |
 |---|---|---|
-| Leptos | **0.9.0-rc2** от 04.12.2026 | Финальной 0.9 нет, последняя стабильная 0.8.23. Острова: флаг `islands`. Отложенная загрузка кода теперь требует флага `lazy` |
-| Статическая генерация | `leptos_axum` 0.9.0-rc2 | `SsrMode::Static` и `generate_route_list_with_ssg`; официальный пример `static_routing` есть в теге rc2 |
-| cargo-leptos | 0.3.14 от 23.12.2026 | Требует Rust 1.82 |
-| wgpu | **31.0.1** от 05.12.2026 | WebGPU включён по умолчанию, WebGL2 требует флага `webgl`. Выбор между ними делает `new_instance_with_webgpu_detection` |
-| Rust | не ниже 1.88 | Требование Leptos rc2. **На этом компьютере Rust не установлен** |
+| Leptos | **0.9.0-rc2** of 04.12.2026 | There is no final 0.9, the latest stable one is 0.8.23. Islands: the flag `islands`. Delayed loading of code now needs the flag `lazy` |
+| Static generation | `leptos_axum` 0.9.0-rc2 | `SsrMode::Static` and `generate_route_list_with_ssg`; the official example `static_routing` is in the tag rc2 |
+| cargo-leptos | 0.3.14 of 23.12.2026 | Needs Rust 1.82 |
+| wgpu | **31.0.1** of 05.12.2026 | WebGPU is on by default, WebGL2 needs the flag `webgl`. `new_instance_with_webgpu_detection` chooses between them |
+| Rust | at least 1.88 | Demanded by Leptos rc2. **Rust was not installed on the computer at that time** |
 
-Что из этого следует:
+What follows from this:
 
-- **rc2 ещё не финал.** Версии фиксируем точно, обновляем отдельным шагом после проверки.
-- **В WebGL2 нет вычислительных шейдеров.** Тяжёлые расчёты делаем в Web Workers, чтобы оба режима давали одинаковый результат.
-- **WebGPU есть не везде.** По данным web.dev, он доступен в Chrome и Edge, в Safari 26, а в Firefox пока на части систем. Запасной режим обязателен.
-- **Размер WASM с wgpu не измерен.** Это главный риск для первого экрана, проверим в прототипе первым делом.
-- **Первая публикация нового проекта Vercel считается боевой, даже без `--prod`.** Поэтому первый запуск `vercel deploy` тоже только после вашего согласия.
+- **rc2 is not final.** The versions are pinned exactly and updated in a separate step after a check.
+- **WebGL2 has no compute shaders.** Heavy calculations go into Web Workers, so that both modes give the same result.
+- **WebGPU does not exist everywhere.** By the data of web.dev it is available in Chrome and Edge, in Safari 26, and in Firefox only on some systems so far. A fallback is a must.
+- **The size of the WASM with wgpu was not measured.** This is the main risk for the first screen, to be checked first in the prototype.
+- **The first publication of a new Vercel project counts as the live one, even without `--prod`.** So the first `vercel deploy` also needs the owner's consent.
 
-Источники: [leptos на crates.io](https://crates.io/crates/leptos), [выпуски Leptos](https://github.com/leptos-rs/leptos/releases), [leptos_axum rc2](https://docs.rs/leptos_axum/0.9.0-rc2/leptos_axum/), [wgpu 31.0.1](https://docs.rs/wgpu/31.0.1/wgpu/), [WebGPU в браузерах](https://web.dev/blog/webgpu-supported-major-browsers), [Vercel и внешняя сборка](https://vercel.com/kb/guide/how-can-i-use-github-actions-with-vercel).
+Sources: [leptos on crates.io](https://crates.io/crates/leptos), [Leptos releases](https://github.com/leptos-rs/leptos/releases), [leptos_axum rc2](https://docs.rs/leptos_axum/0.9.0-rc2/leptos_axum/), [wgpu 31.0.1](https://docs.rs/wgpu/31.0.1/wgpu/), [WebGPU in browsers](https://web.dev/blog/webgpu-supported-major-browsers), [Vercel and external builds](https://vercel.com/kb/guide/how-can-i-use-github-actions-with-vercel).
