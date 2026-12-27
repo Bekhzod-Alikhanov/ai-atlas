@@ -1,9 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/relief", "crates/worker"]
+members = ["crates/core", "crates/relief"]
 
 [package]
-name = "terraces"
+name = "atlas"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
@@ -13,13 +13,15 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-terraces-core = { path = "crates/core" }
+atlas-core = { path = "crates/core" }
 relief = { path = "crates/relief" }
 pdf-writer = "=0.16.0"
 miniz_oxide = "=0.9.1"
 leptos = { version = "=0.9.0-rc2", features = ["islands", "lazy"] }
 leptos_meta = "=0.9.0-rc2"
 leptos_router = "=0.9.0-rc2"
+# Islands with arguments are written into the page with it.
+serde = { version = "1", features = ["derive"] }
 leptos_axum = { version = "=0.9.0-rc2", optional = true }
 axum = { version = "0.8", optional = true }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs"], optional = true }
@@ -29,7 +31,7 @@ js-sys = { version = "0.3", optional = true }
 console_error_panic_hook = { version = "0.1", optional = true }
 web-sys = { version = "0.3", optional = true, features = [
   "Blob", "BlobPropertyBag", "DomRect", "Element", "HtmlAnchorElement", "Url", "HtmlCanvasElement", "HtmlElement", "MediaQueryList", "Performance",
-  "Clipboard", "History", "MessageEvent", "Navigator", "PointerEvent", "ResizeObserver", "Worker", "SvgElement", "WheelEvent", "Window", "Location", "Document",
+  "Clipboard", "History", "Navigator", "PointerEvent", "ResizeObserver", "SvgElement", "WheelEvent", "Window", "Location", "Document",
 ] }
 
 [features]
@@ -54,21 +56,8 @@ lto = true
 codegen-units = 1
 panic = "abort"
 
-# The terrain is rebuilt in every frame while a score slides.
-[profile.wasm-release.package.relief]
-opt-level = 3
-
-# Geometry for the Web Worker: speed first, the file is small anyway.
-[profile.worker]
-inherits = "release"
-opt-level = 3
-lto = true
-codegen-units = 1
-panic = "abort"
-strip = true
-
 [package.metadata.leptos]
-output-name = "terraces"
+output-name = "atlas"
 site-root = "target/site"
 site-pkg-dir = "pkg"
 style-file = "style/main.css"

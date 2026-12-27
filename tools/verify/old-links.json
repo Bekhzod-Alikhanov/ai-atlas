@@ -1,0 +1,18 @@
+[
+  ["/?c=uzbekistan", "/?c=uzbekistan", "How ready is each government"],
+  ["/?c=uzbekistan&w=65-27.5-7.5", "/weights?c=uzbekistan&w=65-27.5-7.5", "What if the weights were different?"],
+  ["/?c=france&v=above", "/weights?c=france", "What if the weights were different?"],
+  ["/?v=leaders", "/weights#first", "What if the weights were different?"],
+  ["/?flat", "/weights", "What if the weights were different?"],
+  ["/?c=uzbekistan&m=reforms&r=2:60", "/country/uzbekistan?r=2:60#what-if", "Uzbekistan"],
+  ["/?c=uzbekistan&m=reforms", "/country/uzbekistan#what-if", "Uzbekistan"],
+  ["/?m=reforms&r=6:80", "/country/united-states?r=6:80#what-if", "United States"],
+  ["/?c=uzbekistan&m=goal&g=czechia&way=even", "/compare?c=uzbekistan,czechia", "Most apart on"],
+  ["/?c=kenya&m=goal", "/country/kenya#similar", "Kenya"],
+  ["/?m=story&s=8", "/story/central-asia#step-8", "Central Asia in eight steps"],
+  ["/?story", "/story/central-asia", "Central Asia in eight steps"],
+  ["/weights?c=uzbekistan&m=reforms&r=2:60", "/country/uzbekistan?r=2:60#what-if", "Uzbekistan"],
+  ["/weights?c=uzbekistan", "/weights?c=uzbekistan", "What if the weights were different?"],
+  ["/?c=//evil.example&m=goal&g=%3Cb%3E", "/compare?c=belgium", "Add a second government"],
+  ["/?fbclid=123", "/?fbclid=123", "How ready is each government"]
+]

@@ -65,6 +65,7 @@ fn encode(text: &str) -> Option<Vec<u8>> {
     text.chars()
         .map(|c| match c {
             ' '..='~' | '\u{a0}'..='\u{ff}' => Some(c as u8),
+            '€' => Some(0x80),
             '\u{2013}' => Some(0x96),
             '\u{2014}' => Some(0x97),
             '\u{2018}' => Some(0x91),
@@ -189,6 +190,23 @@ impl Paper {
         c.close_fill_nonzero_and_stroke();
     }
 
+    /// A polygon in one colour, with an outline if one is asked for.
+    pub fn shape(&mut self, points: &[(f32, f32)], fill: u32, edge: Option<u32>) {
+        let [r, g, b] = channels(rgb(fill));
+        let c = self.ink();
+        c.set_fill_rgb(r, g, b);
+        path(c, points);
+        match edge.map(|e| channels(rgb(e))) {
+            Some([r, g, b]) => {
+                c.set_stroke_rgb(r, g, b).set_line_width(1.2).set_line_join(LineJoinStyle::MiterJoin);
+                c.close_fill_nonzero_and_stroke();
+            }
+            None => {
+                c.fill_nonzero();
+            }
+        }
+    }
+
     pub fn disc(&mut self, x: f32, y: f32, radius: f32, ink: u32) {
         let [r, g, b] = channels(rgb(ink));
         let (y, k) = (HEIGHT - y, radius * 0.5523);
@@ -224,7 +242,7 @@ impl Paper {
         pdf.document_info(info)
             .title(TextStr(meta.title))
             .subject(TextStr(meta.subject))
-            .creator(TextStr("Terraces"))
+            .creator(TextStr(crate::pages::SITE))
             .creation_date(Date::new(y).month(m).day(d));
         for (font, name) in [(regular, b"Helvetica".as_slice()), (bold, b"Helvetica-Bold")] {
             let mut f = pdf.type1_font(font);
@@ -299,10 +317,16 @@ mod tests {
 
     #[test]
     fn every_name_can_be_written() {
-        for c in terraces_core::countries() {
+        for c in atlas_core::countries() {
             assert!(encode(c.name).is_some(), "{}", c.name);
         }
         assert!(encode("\u{2192}").is_none(), "arrows are not in the font");
+        for f in (0..9)
+            .flat_map(crate::story::region_facts)
+            .chain(crate::story::central_asia().steps.iter().flat_map(|s| &s.facts))
+        {
+            assert!(encode(f.text).is_some(), "{}", f.text);
+        }
     }
 
     #[test]
@@ -320,7 +344,7 @@ mod tests {
     fn file_is_a_pdf_and_repeats_exactly() {
         let make = || {
             let mut p = Paper::new();
-            p.text(40.0, 60.0, Style::new(Font::Bold, 12.0, 0x12292e), "Terraces");
+            p.text(40.0, 60.0, Style::new(Font::Bold, 12.0, 0x141414), "Atlas");
             p.link([40.0, 50.0, 90.0, 62.0], "https://oxfordinsights.com/ai-readiness/");
             p.finish(&Meta { title: "Test", subject: "s", lang: "en", date: (2026, 12, 25) })
         };

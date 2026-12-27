@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en" data-look="a" data-page="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mockup. AI Readiness Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;700;800&family=Piazzolla:wght@500;700;800&display=swap">
+<style>
+/* Throwaway styles for choosing a direction. The site does not use this file. */
+[data-look="a"] { --thin: #cfcfcf; --empty: #e8e8e8; }
+[data-look="b"] { --thin: color-mix(in srgb, var(--on) 34%, var(--wall)); --empty: color-mix(in srgb, var(--on) 14%, var(--wall)); --rule: var(--thin); }
+[data-look="b"]:not([data-page="home"]) body { background: var(--wall); color: var(--on); --paper: var(--wall); --back: var(--wall); --ink: var(--on); --soft: var(--on); }
+:root { --ink: #141414; --soft: #565656; --rule: #cfcfcf; --paper: #fff; --head: "Commissioner", sans-serif; --body: "Commissioner", sans-serif; --pad: clamp(1.1rem, 4vw, 4rem); --wall: #37a9e1; --on: #141414; }
+[data-look="b"] { --head: "Piazzolla", serif; --paper: #f3f3f1; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font: 400 1.0625rem/1.5 var(--body); color: var(--ink); background: var(--paper); font-variant-numeric: tabular-nums; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.09em; }
+h1, h2 { font-family: var(--head); font-weight: 800; letter-spacing: -0.022em; line-height: 1.02; text-wrap: balance; }
+[data-look="b"] :is(h1, h2) { letter-spacing: -0.018em; }
+h1 { font-size: clamp(2.3rem, 5.4vw, 5.2rem); }
+h2 { font-size: clamp(1.8rem, 3.5vw, 3.3rem); }
+.lead { font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.4; max-width: 44rem; margin-top: 0.7rem; }
+small { font-size: 0.84rem; line-height: 1.4; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: 1.1rem var(--pad); pointer-events: none; }
+.top a { pointer-events: auto; text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.name { font-family: var(--head); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
+.top nav { display: flex; gap: clamp(0.9rem, 2vw, 1.8rem); font-weight: 500; }
+.page { display: none; }
+[data-page="home"] #home, [data-page="country"] #country, [data-page="region"] #region, [data-page="compare"] #compare, [data-page="data"] #data { display: block; }
+.top { color: var(--topink, var(--ink)); }
+[data-page="compare"] .top, [data-page="data"] .top { position: absolute; }
+[data-look="b"] .top { color: var(--on); }
+:is([data-page="country"], [data-page="region"]) .top { position: absolute; color: var(--on); }
+
+/* Home: one stage, five halls */
+#home { position: relative; }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--paper); transition: background 0.8s; }
+[data-look="b"] .stage { background: var(--wall); }
+[data-look="b"][data-page="home"] :is(.hall, .top) { color: var(--on); }
+.stage svg { width: 100%; height: 100%; display: block; }
+.hall { position: relative; height: 100svh; padding: 4.6rem var(--pad) 1.6rem; pointer-events: none; opacity: 0; transition: opacity 0.35s; }
+.hall:first-of-type { margin-top: -100svh; }
+.hall > * { pointer-events: auto; }
+.hall.now { opacity: 1; transition: opacity 0.6s 0.25s; }
+.hall + .hall { margin-top: 35svh; }
+.hall h1 { max-width: 24ch; font-size: clamp(2.3rem, 4.7vw, 4.6rem); }
+.hall h2 { max-width: 30ch; }
+.hall[data-step="3"] :is(h2, .lead) { max-width: min(100%, 44vw); }
+.intro { display: flex; justify-content: space-between; align-items: end; gap: 1rem 4rem; }
+.intro .lead { max-width: 33rem; }
+.plaque { max-width: 25rem; font-size: 0.98rem; line-height: 1.42; }
+.plaque small { display: block; margin-top: 0.45rem; color: var(--soft); }
+.hall .plaque { position: absolute; left: var(--pad); bottom: 1.6rem; }
+[data-look="b"] .hall .plaque { background: #fff; color: var(--ink); padding: 0.8rem 1rem 0.9rem; box-shadow: 0 1px 0 rgb(0 0 0 / 0.16), 0 10px 22px -14px rgb(0 0 0 / 0.5); }
+.find { display: inline-grid; font-weight: 500; flex: none; }
+.find input, .chosen input { font: 700 clamp(1.3rem, 2vw, 1.8rem)/1.2 var(--head); color: inherit; background: none; border: 0; border-bottom: 3px solid currentColor; border-radius: 0; padding: 0.15rem 0; width: min(24rem, 80vw); }
+
+/* Marks */
+.d { transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1), r 1s cubic-bezier(0.6, 0, 0.2, 1), fill 0.6s, stroke 0.6s, fill-opacity 0.6s; }
+.deco { opacity: 0; transition: opacity 0.3s; }
+.deco.now { opacity: 1; transition: opacity 0.6s 0.45s; }
+.deco:not(.now) { pointer-events: none; }
+svg text { font: 500 14px var(--body); fill: currentColor; }
+svg .t { font-weight: 700; font-size: 16px; }
+svg .h { font: 800 22px var(--head); letter-spacing: -0.01em; }
+svg .s { font-size: 13px; }
+.grid { stroke: currentColor; stroke-opacity: 0.22; }
+.halo { paint-order: stroke; stroke: var(--back, var(--paper)); stroke-width: 5px; stroke-linejoin: round; }
+
+/* Inner pages */
+.in { width: min(76rem, 100%); margin-inline: auto; padding-inline: var(--pad); }
+.wall { background: var(--wall); color: var(--on); padding: 6.5rem 0 3rem; }
+[data-look="b"] .wall { padding-bottom: 0; }
+.wall h1 { font-size: clamp(3rem, 10.5vw, 9.5rem); line-height: 0.9; margin-bottom: 0.3em; }
+.crumb { font-weight: 700; margin-bottom: 0.6rem; }
+.big { font-size: clamp(1.25rem, 2.3vw, 2rem); line-height: 1.25; max-width: 40em; font-weight: 500; }
+.big + .big { margin-top: 0.35em; }
+.room { padding-block: clamp(3rem, 6vw, 5rem) 0; }
+.room:last-child { padding-bottom: 7rem; }
+.room h2 { max-width: 24ch; }
+.room svg { width: 100%; height: auto; display: block; margin: 1.6rem 0 0.8rem; overflow: visible; }
+.room .plaque { max-width: 38rem; }
+.first { padding-top: 7rem; }
+.mid { font-size: clamp(2.2rem, 5vw, 4.4rem); max-width: 17ch; }
+[data-look="b"] .story { background: none; }
+.take { display: flex; flex-wrap: wrap; gap: 0.6rem 1.8rem; margin-top: 1.5rem; font-weight: 700; }
+.try { display: grid; grid-template-columns: auto auto 1fr; gap: 0.5rem 1rem; align-items: center; margin-top: 1.4rem; font-weight: 500; }
+.try output { grid-column: 1 / -1; font: 800 clamp(1.3rem, 2.2vw, 1.9rem)/1.2 var(--head); }
+.try select { font: 700 1.05rem var(--body); padding: 0.45rem 0.3rem; border: 0; border-bottom: 3px solid var(--ink); background: none; color: inherit; }
+input[type="range"] { width: 100%; accent-color: var(--ink); height: 2rem; }
+.like { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.4rem 2.4rem; margin-top: 1.6rem; }
+.like b { font: 800 1.5rem/1.1 var(--head); display: block; }
+.chosen { display: flex; flex-wrap: wrap; gap: 1rem 2.2rem; margin-top: 1.4rem; }
+.chosen label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 0.6rem; }
+.chosen input { width: 11.5rem; font-size: 1.4rem; }
+.scroll { overflow-x: auto; margin-top: 1.4rem; }
+table { border-collapse: collapse; width: 100%; font-size: 1rem; }
+th, td { text-align: right; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+thead th { font-weight: 700; border-bottom: 3px solid var(--ink); vertical-align: bottom; white-space: normal; }
+
+.switch { position: fixed; right: 0.8rem; bottom: 0.8rem; z-index: 9; display: flex; gap: 0.2rem; align-items: center; background: #141414; color: #fff; font: 500 0.82rem var(--body); padding: 0.3rem 0.4rem 0.3rem 0.8rem; }
+.switch span { opacity: 0.7; margin-right: 0.4rem; }
+.switch button { font: inherit; color: #fff; background: none; border: 0; padding: 0.45rem 0.6rem; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: #fff; color: #141414; }
+
+@media (max-width: 48rem) {
+  .top nav a:not(:nth-child(2)):not(:nth-child(4)) { display: none; }
+  .top { white-space: nowrap; }
+  .hall { padding-top: 4rem; padding-bottom: 4.2rem; }
+  .hall .plaque { right: var(--pad); bottom: 3.6rem; max-width: none; font-size: 0.92rem; }
+  .plaque small { font-size: 0.78rem; }
+  .hall h1 { font-size: 2.15rem; }
+  .hall h2 { font-size: 1.62rem; }
+  .hall .lead { font-size: 1rem; margin-top: 0.5rem; }
+  .intro { flex-direction: column; align-items: start; }
+  .hall[data-step="3"] :is(h2, .lead) { max-width: none; }
+  .try { grid-template-columns: auto 1fr; }
+  .try input { grid-column: 1 / -1; }
+  svg text { font-size: 13px; }
+  svg .t { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .d, .deco, .hall, .stage { transition: none !important; } html { scroll-behavior: auto; } }
+/* Low windows: a laptop with toolbars, a small phone. The words get shorter lines, the dots keep their size. */
+@media (min-width: 48.01rem) and (max-height: 47rem) {
+  .hall { padding-top: 3.7rem; padding-bottom: 0.9rem; }
+  .hall h1 { font-size: clamp(2rem, 3.4vw, 3rem); max-width: none; }
+  .hall h2 { font-size: clamp(1.7rem, 2.7vw, 2.4rem); }
+  .hall .lead { margin-top: 0.35rem; font-size: 1.05rem; }
+  .hall .plaque { max-width: min(58rem, 100% - 2 * var(--pad) - 17rem); bottom: 0.9rem; font-size: 0.92rem; }
+  .hall[data-step="3"] .plaque, .hall[data-step="4"] .plaque { max-width: 23rem; }
+  .plaque small { margin-top: 0.2rem; font-size: 0.78rem; }
+}
+@media (max-width: 48rem) and (max-height: 48rem) {
+  .hall .lead { display: none; }
+  .hall h1 { font-size: 1.9rem; }
+  .hall .plaque { font-size: 0.86rem; bottom: 3.3rem; }
+  .plaque small { font-size: 0.72rem; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="#home">AI Readiness Atlas</a>
+  <nav><a href="#home">World</a><a href="#country">Countries</a><a href="#region">Regions</a><a href="#compare">Compare</a><a href="#data">Data and method</a></nav>
+</header>
+
+<main id="home" class="page">
+  <div class="stage"><svg id="stage" role="img"></svg></div>
+  <section class="hall" data-step="0">
+    <h1>How ready is each government to use AI for&nbsp;the&nbsp;public?</h1>
+    <div class="intro"><p class="lead">196 governments, scored from 0 to 100. The United States leads with 82.7. Half of all governments score below 40.</p>
+    <label class="find"><span>Find a country</span><input id="find" list="names" value="Uzbekistan" autocomplete="off"><datalist id="names"></datalist></label></div>
+    <div class="plaque"><b>Each dot is one government.</b> Further right means a higher score. The dots of the same region light up. <a href="#data">See it as a table</a>
+      <small>Oxford Insights, Government AI Readiness Index 2026, PDF pages 118–130. Ranks are published; overall scores are our sum of the six published pillars.</small></div>
+  </section>
+  <section class="hall" data-step="1">
+    <h2>North America averages 79, the Pacific 27.</h2>
+    <p class="lead">The same dots, sorted into nine regions. The tall mark is the average of the region.</p>
+    <div class="plaque"><b>Wide spread inside regions.</b> East Asia runs from Singapore at 75 to North Korea at 11. <a href="#region">Enter a region</a>
+      <small>Regions follow the Framework and Methodology Report 2026, PDF page 70. North America is only two countries.</small></div>
+  </section>
+  <section class="hall" data-step="2">
+    <h2>The world does best on governance and worst on AI infrastructure.</h2>
+    <p class="lead">Six pillars make the score. Every row shows all 196 governments again.</p>
+    <div class="plaque"><b>The tall mark is the world average.</b> 57.8 for governance, 35.2 for AI infrastructure. <a href="#country">See one country</a>
+      <small>Pillar scores: Oxford Insights, 2026, PDF pages 118–130. Averages are simple means of 196 governments.</small></div>
+  </section>
+  <section class="hall" data-step="3">
+    <h2>86 governments moved ten places or more in one year.</h2>
+    <p class="lead">Every dot compares two ranks: 2025 from left to right, 2026 from top to bottom. On the line nothing changed.</p>
+    <div class="plaque"><b>Not all of it is progress.</b> The authors changed the weights and added indicators. New weights alone move 5 governments that far.
+      <small>Oxford Insights, 2025 and 2026. 195 governments; Kosovo is new in 2026. The report asks to compare years with caution (PDF page 98).</small></div>
+  </section>
+  <section class="hall" data-step="4">
+    <h2>With other weights, a typical rank could sit anywhere in a range of 34 places.</h2>
+    <p class="lead">The weights are a choice of the authors. Each bar shows the best and the worst rank a government gets under any other choice.</p>
+    <div class="plaque"><b>France barely moves: 1st to 8th.</b> The United Arab Emirates runs from 15th to 109th. <a href="#data">Try your own weights</a>
+      <small>Our calculation. We vary the weights between three groups of pillars and keep the published proportions inside each group.</small></div>
+  </section>
+</main>
+
+<main id="country" class="page">
+  <div class="wall"><div class="in">
+    <p class="crumb"><a href="#region" id="c-region"></a></p>
+    <h1 id="c-name"></h1>
+    <p class="big" id="c-line"></p>
+    <p class="big" id="c-line2"></p>
+  </div></div>
+  <section class="room in"><h2 id="c-h1"></h2><p class="lead">Every tick is a government. The large dot is <span class="who"></span>. The diamond is the average of its region, the short line the world average.</p><div id="c-rows"></div>
+    <div class="plaque"><small>Oxford Insights, 2026, <span id="c-page"></span>. Ranks of single pillars are our count from the published scores.</small></div></section>
+  <section class="room in"><h2 id="c-h2"></h2><p class="lead">Each vessel is a pillar. The wider the vessel, the more it weighs in the score. The empty part is what is missing.</p><div id="c-tanks"></div>
+    <div class="plaque"><small>Our count: weight of the pillar times the points missing to 100. Weights: Framework and Methodology Report 2026, PDF page 19.</small></div></section>
+  <section class="room in"><h2 id="c-h3"></h2><p class="lead" id="c-p3"></p><div id="c-year"></div>
+    <div class="plaque"><small>The middle step is our count: scores of 2025 with the weights of 2026. The rest of the change also contains new indicators, so it is not pure progress.</small></div></section>
+  <section class="room in"><h2>What if one pillar were higher?</h2>
+    <div class="try"><label for="c-pick">Pillar</label><select id="c-pick"></select><input id="c-slide" type="range" step="0.5"><output id="c-out"></output></div><div id="c-ladder"></div>
+    <div class="plaque"><small>A scenario, not a forecast. Only the published formula is used, all other governments stand still.</small></div></section>
+  <section class="room in"><h2>Governments with the most similar profile</h2><div id="c-like" class="like"></div>
+    <p class="take"><a href="#compare">Compare them</a><a href="#country">Dossier, PDF</a><a href="#data">Row as CSV</a><a href="#country">Copy the citation</a></p></section>
+</main>
+
+<main id="region" class="page">
+  <div class="wall"><div class="in"><h1 id="r-name"></h1><p class="big" id="r-line"></p></div></div>
+  <section class="room in"><h2 id="r-h1"></h2><div id="r-rows"></div>
+    <div class="plaque"><small>Oxford Insights, 2026, PDF pages 118–130. Overall scores are our sum of the six published pillars.</small></div></section>
+  <section class="room in"><h2 id="r-h2"></h2><p class="lead">The dot is the average of the region, the short line the world average.</p><div id="r-pillars"></div>
+    <div class="plaque"><small id="r-note"></small></div></section>
+  <section class="room in story" id="r-story"><h2>Central Asia: five neighbours, two heights</h2><p class="lead">Kazakhstan and Uzbekistan stand near the top quarter of the world. Kyrgyzstan, Tajikistan and Turkmenistan stand far lower. A walk in eight steps, every fact with its page.</p><p class="take"><a href="#region">Start the walk</a></p></section>
+</main>
+
+<main id="compare" class="page">
+  <section class="room in first"><h1 class="mid" id="m-h"></h1><p class="lead">Add up to four governments. Change them by typing a name.</p><div class="chosen" id="m-who"></div><div id="m-rows"></div>
+    <div class="plaque"><small>Oxford Insights, 2026, PDF pages <span id="m-pages"></span>. Points of difference are in points of the pillar, not of the overall score.</small></div></section>
+  <section class="room in"><h2>The same in numbers</h2><div class="scroll" id="m-table"></div></section>
+</main>
+
+<main id="data" class="page"><section class="room in first"><h1 class="mid">All 196 governments</h1><p class="lead">Sort by any column. Download the table as CSV, licence CC BY-SA 4.0.</p><div class="scroll" id="d-table"></div></section></main>
+
+<div class="switch" role="group" aria-label="Mockup controls"><span>Mockup</span><button data-set="a">1. White gallery</button><button data-set="b">2. Painted rooms</button></div>
+<script>window.DATA=[{"n":"United States","g":"North America","r":1,"s":82.746,"p":[68.0,94.13,69.11,90.62,85.06,69.79],"lo":1,"hi":60,"page":"130","said":"4,10,11,15,17,21,23,48,49,50,51,52,53,56,57,59,67,70,71,74,75,76,80,81,85","r25":1,"m25":1,"p25":[92.5,91.77,82.5,92.87,88.16,78.28]},{"n":"France","g":"Western Europe","r":2,"s":80.773,"p":[98.0,70.99,94.04,95.52,72.18,84.5],"lo":1,"hi":8,"page":"122","said":"4,14,15,16,18,56,57,58,59","r25":2,"m25":2,"p25":[77.5,76.27,90.0,97.18,68.2,88.63]},{"n":"United Kingdom","g":"Western Europe","r":3,"s":79.564,"p":[98.0,71.49,93.44,85.64,76.36,75.46],"lo":2,"hi":21,"page":"130","said":"4,11,12,16,17,18,19,56,57,58","r25":3,"m25":3,"p25":[100.0,72.49,92.27,68.93,68.46,83.3]},{"n":"Germany","g":"Western Europe","r":4,"s":77.471,"p":[78.0,71.4,89.29,82.7,71.45,87.93],"lo":1,"hi":29,"page":"122","said":"4,51,53,56,57,58,75","r25":6,"m25":7,"p25":[84.5,73.28,91.17,82.89,66.24,73.37]},{"n":"Canada","g":"North America","r":5,"s":75.562,"p":[78.0,64.85,82.47,95.88,72.09,83.0],"lo":3,"hi":22,"page":"120","said":"16,48,49,50,51,52,53","r25":12,"m25":10,"p25":[92.5,72.32,76.85,78.6,69.03,67.57]},{"n":"Singapore","g":"East Asia","r":6,"s":75.281,"p":[84.0,66.63,77.0,87.35,76.9,74.88],"lo":5,"hi":32,"page":"128","said":"5,21,31,32,33,50,67,68,69,70","r25":7,"m25":6,"p25":[85.0,74.46,78.3,92.5,64.15,76.42]},{"n":"China","g":"East Asia","r":7,"s":75.258,"p":[88.0,71.67,92.06,55.29,70.78,83.51],"lo":3,"hi":52,"page":"120","said":"4,11,15,17,21,59,67,68,69,70,71,81","r25":8,"m25":4,"p25":[92.5,78.36,91.14,49.02,74.67,77.34]},{"n":"South Korea","g":"East Asia","r":8,"s":75.239,"p":[94.0,62.62,97.65,85.21,72.01,71.76],"lo":3,"hi":28,"page":"127","said":"31,33,34,67,68,69,70,71","r25":5,"m25":5,"p25":[96.0,68.21,90.73,79.23,65.88,82.71]},{"n":"Spain","g":"Western Europe","r":9,"s":74.454,"p":[88.0,59.7,98.0,88.18,67.08,82.37],"lo":2,"hi":18,"page":"128","said":"26,27,58,59","r25":13,"m25":11,"p25":[92.0,65.72,87.98,78.21,61.98,81.7]},{"n":"Italy","g":"Western Europe","r":10,"s":74.02,"p":[88.0,63.99,91.46,87.21,62.34,83.81],"lo":3,"hi":18,"page":"123","said":"","r25":25,"m25":22,"p25":[69.5,63.56,85.77,70.24,61.38,72.28]},{"n":"Netherlands","g":"Western Europe","r":11,"s":73.607,"p":[66.67,63.44,90.39,88.16,68.51,86.17],"lo":2,"hi":40,"page":"126","said":"59","r25":4,"m25":9,"p25":[92.0,69.85,94.19,94.01,62.5,66.61]},{"n":"Sweden","g":"Western Europe","r":12,"s":73.6,"p":[84.67,62.99,85.57,83.31,66.92,84.12],"lo":6,"hi":26,"page":"129","said":"56,59","r25":23,"m25":21,"p25":[89.04,67.49,81.52,73.81,57.03,61.17]},{"n":"Ireland","g":"Western Europe","r":13,"s":73.331,"p":[91.33,58.09,84.52,92.6,65.75,84.14],"lo":3,"hi":20,"page":"123","said":"58","r25":17,"m25":17,"p25":[88.5,64.71,94.57,74.12,56.91,60.25]},{"n":"Australia","g":"Pacific","r":14,"s":73.267,"p":[84.0,65.04,85.72,90.34,66.69,73.84],"lo":8,"hi":24,"page":"118","said":"94,95,96,97","r25":9,"m25":8,"p25":[100.0,70.02,79.04,82.67,62.7,82.94]},{"n":"Denmark","g":"Western Europe","r":15,"s":73.19,"p":[91.33,54.05,92.69,88.23,68.48,84.2],"lo":2,"hi":21,"page":"121","said":"18,19,57","r25":11,"m25":12,"p25":[92.5,59.51,94.02,85.26,58.91,90.01]},{"n":"Switzerland","g":"Western Europe","r":16,"s":72.873,"p":[74.67,65.38,90.12,81.72,68.79,76.07],"lo":8,"hi":38,"page":"129","said":"31,34,35","r25":26,"m25":27,"p25":[39.0,68.97,89.2,73.93,61.41,59.84]},{"n":"Japan","g":"East Asia","r":17,"s":71.72,"p":[88.0,66.53,85.1,85.28,65.91,62.97],"lo":9,"hi":43,"page":"123","said":"50,68,70,71","r25":14,"m25":14,"p25":[70.0,70.62,80.46,72.71,66.13,80.75]},{"n":"Austria","g":"Western Europe","r":18,"s":71.656,"p":[81.33,54.53,91.84,82.97,66.41,87.2],"lo":2,"hi":25,"page":"118","said":"","r25":20,"m25":18,"p25":[66.0,61.39,87.0,81.6,58.06,79.69]},{"n":"Finland","g":"Western Europe","r":19,"s":71.1,"p":[54.67,60.05,91.39,84.95,69.01,84.88],"lo":6,"hi":56,"page":"122","said":"57,58,64","r25":18,"m25":19,"p25":[80.5,61.63,84.2,81.77,63.01,62.0]},{"n":"Portugal","g":"Western Europe","r":20,"s":69.773,"p":[84.67,53.17,92.76,80.35,61.09,85.14],"lo":5,"hi":30,"page":"127","said":"57","r25":28,"m25":31,"p25":[57.5,55.38,93.55,81.87,52.86,69.68]},{"n":"Israel","g":"Middle East and North Africa","r":21,"s":69.613,"p":[98.0,63.45,93.53,53.25,75.48,48.2],"lo":7,"hi":78,"page":"123","said":"73,74,75","r25":16,"m25":15,"p25":[92.0,62.7,90.38,70.61,64.66,61.32]},{"n":"Taiwan","g":"East Asia","r":22,"s":69.197,"p":[82.86,54.95,85.18,86.64,66.23,71.24],"lo":20,"hi":32,"page":"129","said":"49,70,71","r25":31,"m25":28,"p25":[79.15,57.03,68.98,69.45,57.45,75.07]},{"n":"India","g":"South and Central Asia","r":23,"s":68.703,"p":[92.0,63.48,82.28,89.66,56.57,60.82],"lo":10,"hi":46,"page":"123","said":"78,79,81","r25":27,"m25":26,"p25":[96.0,63.31,64.03,79.07,54.85,59.46]},{"n":"Poland","g":"Eastern Europe","r":24,"s":67.938,"p":[88.0,59.48,92.75,83.56,55.22,65.72],"lo":12,"hi":40,"page":"127","said":"62,63,65","r25":24,"m25":20,"p25":[96.0,64.79,85.0,74.84,47.18,75.73]},{"n":"Belgium","g":"Western Europe","r":25,"s":67.939,"p":[74.67,51.96,85.81,71.37,64.6,86.77],"lo":3,"hi":55,"page":"119","said":"","r25":30,"m25":29,"p25":[85.0,58.83,80.0,72.0,49.84,67.05]},{"n":"Malaysia","g":"East Asia","r":26,"s":67.712,"p":[83.33,65.35,70.55,83.19,57.11,67.48],"lo":19,"hi":50,"page":"124","said":"21,22,57,63,68,69,70,71","r25":38,"m25":38,"p25":[80.5,60.52,78.48,64.78,55.36,38.33]},{"n":"Brazil","g":"Latin America and the Caribbean","r":27,"s":67.538,"p":[84.67,57.36,88.56,98.12,56.17,61.02],"lo":6,"hi":45,"page":"119","said":"37,83,84,86","r25":22,"m25":23,"p25":[88.0,65.5,78.18,94.78,46.57,67.88]},{"n":"United Arab Emirates","g":"Middle East and North Africa","r":28,"s":67.036,"p":[72.67,60.54,86.5,89.98,69.43,44.01],"lo":15,"hi":109,"page":"130","said":"38,39,40,74,75,76","r25":19,"m25":24,"p25":[73.0,73.77,72.5,97.27,57.34,43.15]},{"n":"Norway","g":"Western Europe","r":29,"s":66.933,"p":[54.67,63.42,82.89,92.26,56.4,72.17],"lo":22,"hi":58,"page":"126","said":"22,57,58","r25":10,"m25":13,"p25":[88.0,65.67,94.02,84.17,60.57,77.5]},{"n":"Czechia","g":"Eastern Europe","r":30,"s":66.631,"p":[98.0,49.7,84.95,82.39,56.81,73.23],"lo":9,"hi":35,"page":"121","said":"63,64,65","r25":32,"m25":30,"p25":[81.0,58.61,74.14,69.33,54.04,67.74]},{"n":"Luxembourg","g":"Western Europe","r":31,"s":66.466,"p":[78.0,48.22,81.8,81.09,60.06,85.97],"lo":5,"hi":45,"page":"124","said":"","r25":33,"m25":32,"p25":[81.0,57.65,81.52,75.46,46.26,66.54]},{"n":"Greece","g":"Western Europe","r":32,"s":65.303,"p":[88.0,47.59,77.33,82.23,58.22,78.1],"lo":17,"hi":38,"page":"122","said":"","r25":42,"m25":43,"p25":[76.5,52.39,75.53,78.76,41.5,62.47]},{"n":"Slovenia","g":"Eastern Europe","r":33,"s":65.055,"p":[83.33,48.96,66.17,90.52,56.23,82.05],"lo":16,"hi":47,"page":"128","said":"63","r25":36,"m25":35,"p25":[84.0,57.98,72.5,76.44,45.52,60.99]},{"n":"Estonia","g":"Eastern Europe","r":34,"s":65.007,"p":[98.0,44.36,71.2,91.32,61.42,68.61],"lo":15,"hi":38,"page":"121","said":"40,41,63,64","r25":21,"m25":25,"p25":[96.0,54.29,90.0,99.63,46.01,64.38]},{"n":"Latvia","g":"Eastern Europe","r":35,"s":64.911,"p":[84.67,44.99,98.05,91.26,53.11,71.59],"lo":5,"hi":45,"page":"124","said":"4,26,27,63,64","r25":51,"m25":56,"p25":[72.5,53.07,82.35,81.44,37.18,47.58]},{"n":"Saudi Arabia","g":"Middle East and North Africa","r":36,"s":64.757,"p":[76.67,55.4,88.15,86.92,59.73,53.54],"lo":26,"hi":62,"page":"128","said":"74,75,76","r25":15,"m25":16,"p25":[92.0,62.93,93.21,88.62,54.48,57.39]},{"n":"Iceland","g":"Western Europe","r":37,"s":64.124,"p":[88.0,55.3,74.36,85.48,57.27,56.22],"lo":30,"hi":54,"page":"123","said":"","r25":44,"m25":36,"p25":[77.0,58.43,65.27,66.61,43.0,76.53]},{"n":"Hungary","g":"Eastern Europe","r":38,"s":62.976,"p":[98.0,45.28,82.44,63.32,54.02,76.74],"lo":18,"hi":47,"page":"123","said":"63","r25":35,"m25":37,"p25":[77.0,56.02,82.31,82.61,45.24,54.17]},{"n":"Cyprus","g":"Western Europe","r":39,"s":62.703,"p":[80.0,47.01,76.52,72.97,56.67,76.56],"lo":19,"hi":59,"page":"121","said":"","r25":47,"m25":49,"p25":[73.0,58.17,76.52,81.29,36.07,51.81]},{"n":"Lithuania","g":"Eastern Europe","r":40,"s":62.663,"p":[74.67,45.29,82.41,83.42,55.17,74.89],"lo":22,"hi":50,"page":"124","said":"63","r25":29,"m25":33,"p25":[80.5,55.11,91.67,84.3,45.56,57.02]},{"n":"Thailand","g":"East Asia","r":41,"s":62.573,"p":[88.0,51.56,73.16,91.05,56.36,51.96],"lo":27,"hi":69,"page":"129","said":"68,69,70","r25":34,"m25":39,"p25":[88.0,56.38,70.44,85.86,52.58,37.35]},{"n":"Chile","g":"Latin America and the Caribbean","r":42,"s":60.926,"p":[66.0,50.02,76.41,94.86,51.98,61.32],"lo":39,"hi":52,"page":"120","said":"83,84,85,86,87","r25":50,"m25":42,"p25":[92.5,57.77,53.54,70.76,45.26,56.46]},{"n":"Malta","g":"Western Europe","r":43,"s":60.709,"p":[88.0,41.16,82.86,86.21,47.65,71.61],"lo":18,"hi":58,"page":"125","said":"","r25":39,"m25":40,"p25":[77.0,52.25,87.77,66.58,44.16,65.19]},{"n":"Viet Nam","g":"East Asia","r":44,"s":60.194,"p":[90.0,48.68,72.76,85.68,50.81,53.62],"lo":31,"hi":61,"page":"130","said":"68,70,71","r25":45,"m25":51,"p25":[53.5,57.41,88.05,73.21,47.03,43.28]},{"n":"Uruguay","g":"Latin America and the Caribbean","r":45,"s":60.002,"p":[70.0,42.81,92.88,82.59,51.45,65.0],"lo":37,"hi":51,"page":"130","said":"29,30,83","r25":55,"m25":58,"p25":[61.5,56.52,84.5,83.22,31.19,52.35]},{"n":"Colombia","g":"Latin America and the Caribbean","r":46,"s":59.855,"p":[96.0,39.89,85.8,81.32,48.41,63.16],"lo":14,"hi":59,"page":"120","said":"83,84,86,87","r25":64,"m25":60,"p25":[80.5,53.74,67.13,70.7,35.33,50.28]},{"n":"Romania","g":"Eastern Europe","r":47,"s":59.663,"p":[94.0,45.08,91.71,61.43,43.35,70.58],"lo":30,"hi":57,"page":"127","said":"64","r25":57,"m25":55,"p25":[84.0,55.23,71.72,55.66,38.06,59.05]},{"n":"Kazakhstan","g":"South and Central Asia","r":48,"s":58.962,"p":[92.0,43.43,78.96,84.51,48.96,54.31],"lo":23,"hi":60,"page":"123","said":"78,79,80,81","r25":58,"m25":59,"p25":[88.0,53.88,64.63,73.59,39.85,37.38]},{"n":"Russia","g":"Eastern Europe","r":49,"s":58.793,"p":[86.0,44.67,84.82,68.07,50.63,58.97],"lo":44,"hi":54,"page":"127","said":"63,64","r25":49,"m25":48,"p25":[65.5,57.23,74.14,69.78,49.64,47.13]},{"n":"Ukraine","g":"Eastern Europe","r":50,"s":58.157,"p":[86.0,40.99,88.02,79.71,50.2,52.91],"lo":25,"hi":65,"page":"130","said":"63,64,65","r25":41,"m25":45,"p25":[73.5,52.4,83.0,80.24,40.34,58.21]},{"n":"Türkiye","g":"South and Central Asia","r":51,"s":57.901,"p":[89.33,43.51,79.18,78.27,52.54,46.9],"lo":37,"hi":85,"page":"129","said":"78,79,80,81","r25":53,"m25":52,"p25":[77.0,52.76,68.18,77.59,45.7,47.27]},{"n":"Uzbekistan","g":"South and Central Asia","r":52,"s":57.034,"p":[92.0,39.77,84.81,84.13,47.39,47.74],"lo":15,"hi":80,"page":"130","said":"78,79,80","r25":62,"m25":64,"p25":[80.5,47.05,79.13,64.42,43.83,38.04]},{"n":"Serbia","g":"Eastern Europe","r":53,"s":56.843,"p":[94.0,40.8,83.22,97.4,40.76,46.34],"lo":4,"hi":90,"page":"128","said":"64","r25":40,"m25":47,"p25":[100.0,52.75,78.64,83.92,35.78,44.42]},{"n":"New Zealand","g":"Pacific","r":54,"s":56.843,"p":[64.0,45.12,65.66,75.03,49.92,69.05],"lo":36,"hi":70,"page":"126","said":"94,95,97","r25":37,"m25":34,"p25":[92.0,57.24,71.88,64.32,49.33,64.3]},{"n":"Indonesia","g":"East Asia","r":55,"s":56.822,"p":[68.67,54.06,73.1,64.04,49.28,51.35],"lo":38,"hi":71,"page":"123","said":"68,69,70,71","r25":46,"m25":41,"p25":[77.0,60.28,61.25,73.77,44.09,58.27]},{"n":"Mexico","g":"Latin America and the Caribbean","r":56,"s":55.684,"p":[84.0,41.67,82.97,66.64,45.64,56.08],"lo":50,"hi":62,"page":"125","said":"85,86","r25":77,"m25":76,"p25":[35.0,52.1,67.64,66.11,34.07,32.22]},{"n":"Peru","g":"Latin America and the Caribbean","r":57,"s":54.913,"p":[78.67,36.01,81.25,80.02,47.1,55.61],"lo":46,"hi":73,"page":"126","said":"43,85","r25":60,"m25":63,"p25":[72.5,45.52,72.5,90.4,31.57,55.57]},{"n":"Oman","g":"Middle East and North Africa","r":58,"s":54.639,"p":[80.0,39.29,69.33,80.34,48.09,52.42],"lo":56,"hi":67,"page":"126","said":"75","r25":61,"m25":62,"p25":[88.5,47.22,72.0,71.0,40.29,41.09]},{"n":"Qatar","g":"Middle East and North Africa","r":59,"s":54.627,"p":[72.0,39.2,76.98,87.29,51.19,42.95],"lo":51,"hi":120,"page":"127","said":"75","r25":54,"m25":54,"p25":[80.5,57.95,77.5,62.82,44.54,38.95]},{"n":"Costa Rica","g":"Latin America and the Caribbean","r":60,"s":54.483,"p":[66.0,38.99,74.15,76.94,48.07,60.4],"lo":47,"hi":64,"page":"120","said":"","r25":79,"m25":78,"p25":[69.0,43.32,66.0,42.61,24.09,58.76]},{"n":"Bulgaria","g":"Eastern Europe","r":61,"s":54.187,"p":[46.67,45.14,78.82,77.06,38.79,71.28],"lo":31,"hi":72,"page":"119","said":"63","r25":59,"m25":57,"p25":[65.0,53.93,71.25,64.66,39.78,62.86]},{"n":"Slovakia","g":"Eastern Europe","r":62,"s":54.136,"p":[33.33,48.12,79.39,64.3,44.56,72.39],"lo":26,"hi":88,"page":"128","said":"63,64","r25":73,"m25":74,"p25":[19.0,55.8,72.5,62.12,31.39,46.62]},{"n":"Liechtenstein","g":"Western Europe","r":63,"s":53.818,"p":[64.67,43.05,75.17,61.41,48.64,57.45],"lo":49,"hi":73,"page":"124","said":"","r25":98,"m25":94,"p25":[19.0,46.92,48.4,49.54,28.68,46.99]},{"n":"Philippines","g":"East Asia","r":64,"s":53.364,"p":[44.67,42.16,89.8,81.51,44.13,53.9],"lo":58,"hi":66,"page":"127","said":"71","r25":43,"m25":44,"p25":[84.5,49.5,83.34,69.17,43.96,58.17]},{"n":"Egypt","g":"Middle East and North Africa","r":65,"s":53.177,"p":[88.0,35.89,79.66,69.42,47.89,44.86],"lo":49,"hi":104,"page":"121","said":"75,76","r25":52,"m25":46,"p25":[100.0,47.71,67.5,60.07,47.68,61.14]},{"n":"Kenya","g":"Sub-Saharan Africa","r":66,"s":52.263,"p":[80.67,30.87,73.97,79.83,38.86,65.6],"lo":40,"hi":92,"page":"123","said":"89,90,91,92","r25":68,"m25":66,"p25":[69.0,39.17,70.63,62.14,35.48,70.74]},{"n":"Mauritius","g":"Sub-Saharan Africa","r":67,"s":51.549,"p":[62.67,41.32,78.13,74.47,42.19,47.19],"lo":64,"hi":83,"page":"125","said":"89,90,91","r25":67,"m25":69,"p25":[65.5,48.72,72.5,65.63,38.52,36.76]},{"n":"Panama","g":"Latin America and the Caribbean","r":68,"s":51.468,"p":[82.0,38.28,78.63,47.69,45.28,52.21],"lo":63,"hi":71,"page":"126","said":"85","r25":102,"m25":102,"p25":[23.0,53.03,41.75,61.33,20.84,30.73]},{"n":"Azerbaijan","g":"South and Central Asia","r":69,"s":51.096,"p":[73.33,35.33,69.97,69.13,49.13,46.48],"lo":65,"hi":88,"page":"118","said":"79,80,81","r25":69,"m25":68,"p25":[53.5,51.45,60.0,66.97,36.08,56.35]},{"n":"Croatia","g":"Eastern Europe","r":70,"s":51.083,"p":[16.67,41.17,70.83,65.53,51.38,70.56],"lo":33,"hi":97,"page":"120","said":"63,64","r25":72,"m25":73,"p25":[34.5,52.04,70.64,71.67,29.92,45.04]},{"n":"Jordan","g":"Middle East and North Africa","r":71,"s":51.079,"p":[82.0,34.52,79.9,86.25,36.59,45.07],"lo":33,"hi":100,"page":"123","said":"","r25":63,"m25":61,"p25":[69.5,48.26,69.64,79.99,35.47,57.39]},{"n":"South Africa","g":"Sub-Saharan Africa","r":72,"s":50.907,"p":[16.67,53.81,79.84,66.6,45.43,47.3],"lo":41,"hi":95,"page":"128","said":"89,90,91,92","r25":65,"m25":65,"p25":[43.0,60.05,76.58,64.93,37.28,40.81]},{"n":"Ecuador","g":"Latin America and the Caribbean","r":73,"s":50.623,"p":[60.67,34.49,89.71,72.44,40.3,52.79],"lo":60,"hi":86,"page":"121","said":"85","r25":66,"m25":67,"p25":[76.5,47.34,61.63,79.31,27.94,54.32]},{"n":"Bahrain","g":"Middle East and North Africa","r":74,"s":49.27,"p":[4.0,45.12,70.1,86.64,51.27,45.62],"lo":46,"hi":98,"page":"119","said":"74,75","r25":48,"m25":50,"p25":[46.5,58.04,72.5,83.37,48.5,49.08]},{"n":"Argentina","g":"Latin America and the Caribbean","r":75,"s":49.24,"p":[20.67,40.19,79.86,78.93,43.03,56.53],"lo":52,"hi":87,"page":"118","said":"84,86","r25":56,"m25":53,"p25":[73.0,50.26,84.69,71.06,32.09,70.03]},{"n":"Pakistan","g":"South and Central Asia","r":76,"s":48.748,"p":[86.0,35.49,51.91,70.26,43.21,43.21],"lo":68,"hi":118,"page":"126","said":"80","r25":81,"m25":79,"p25":[61.5,41.23,61.25,36.51,36.95,50.21]},{"n":"Moldova","g":"Eastern Europe","r":77,"s":47.332,"p":[32.0,38.85,82.41,67.64,39.12,51.28],"lo":68,"hi":85,"page":"127","said":"63,64","r25":71,"m25":70,"p25":[61.5,47.55,56.67,82.33,22.4,61.06]},{"n":"Brunei Darussalam","g":"East Asia","r":78,"s":46.758,"p":[76.0,36.92,45.57,55.05,45.51,44.28],"lo":73,"hi":107,"page":"119","said":"","r25":97,"m25":95,"p25":[31.0,47.39,35.06,65.14,25.37,41.92]},{"n":"Nigeria","g":"Sub-Saharan Africa","r":79,"s":45.739,"p":[46.67,32.41,87.19,63.37,43.39,36.3],"lo":73,"hi":158,"page":"126","said":"89,91,92","r25":70,"m25":71,"p25":[80.5,39.1,78.13,47.46,39.45,42.66]},{"n":"Iran","g":"Middle East and North Africa","r":80,"s":45.182,"p":[86.0,28.88,52.89,72.0,37.02,41.16],"lo":66,"hi":132,"page":"123","said":"74,75","r25":76,"m25":72,"p25":[84.5,48.86,44.01,51.4,37.59,39.72]},{"n":"Albania","g":"Eastern Europe","r":81,"s":44.913,"p":[18.67,37.84,66.51,69.53,37.5,58.1],"lo":50,"hi":97,"page":"118","said":"63,64","r25":85,"m25":85,"p25":[23.0,51.21,51.67,68.95,24.35,41.6]},{"n":"El Salvador","g":"Latin America and the Caribbean","r":82,"s":44.894,"p":[68.67,27.66,74.56,55.25,39.57,45.7],"lo":74,"hi":96,"page":"121","said":"44,85","r25":104,"m25":104,"p25":[12.0,32.62,49.75,64.19,28.58,52.9]},{"n":"Andorra","g":"Western Europe","r":83,"s":44.386,"p":[6.0,40.6,66.73,66.74,39.21,56.38],"lo":53,"hi":103,"page":"118","said":"","r25":92,"m25":84,"p25":[31.0,47.96,54.27,25.75,37.69,49.92]},{"n":"Mongolia","g":"East Asia","r":84,"s":44.2,"p":[82.0,31.29,48.74,72.92,29.89,46.5],"lo":71,"hi":105,"page":"125","said":"","r25":94,"m25":99,"p25":[35.0,44.37,49.0,69.4,20.5,33.84]},{"n":"Ghana","g":"Sub-Saharan Africa","r":85,"s":44.16,"p":[57.33,32.68,59.35,73.44,32.52,48.09],"lo":75,"hi":97,"page":"122","said":"91,92","r25":78,"m25":77,"p25":[53.5,46.12,66.25,53.35,33.68,41.81]},{"n":"Dominican Republic","g":"Latin America and the Caribbean","r":86,"s":43.751,"p":[54.0,33.27,70.84,72.26,29.52,44.53],"lo":75,"hi":107,"page":"121","said":"87","r25":84,"m25":89,"p25":[61.0,36.86,55.38,70.62,22.39,39.19]},{"n":"Côte d'Ivoire","g":"Sub-Saharan Africa","r":87,"s":43.451,"p":[74.67,29.58,67.47,52.92,33.32,44.94],"lo":76,"hi":103,"page":"120","said":"","r25":95,"m25":87,"p25":[57.5,41.21,60.63,19.02,27.94,57.53]},{"n":"North Macedonia","g":"Eastern Europe","r":88,"s":43.094,"p":[12.67,39.69,66.61,64.33,42.79,40.86],"lo":72,"hi":137,"page":"126","said":"64","r25":107,"m25":105,"p25":[34.5,41.12,45.0,46.55,24.85,38.98]},{"n":"Morocco","g":"Middle East and North Africa","r":89,"s":42.926,"p":[16.67,37.6,75.16,44.57,39.05,54.96],"lo":57,"hi":107,"page":"125","said":"75,76","r25":86,"m25":86,"p25":[23.0,48.12,78.75,34.9,30.81,39.78]},{"n":"Armenia","g":"South and Central Asia","r":90,"s":42.715,"p":[14.67,44.48,50.24,66.22,35.95,48.47],"lo":73,"hi":113,"page":"118","said":"23,24,78,79,80,81","r25":103,"m25":108,"p25":[27.0,41.02,56.75,57.4,24.37,27.75]},{"n":"Bangladesh","g":"South and Central Asia","r":91,"s":42.469,"p":[42.67,32.01,50.51,71.73,35.76,49.57],"lo":73,"hi":97,"page":"119","said":"5","r25":75,"m25":81,"p25":[69.0,39.02,63.93,82.78,26.97,29.64]},{"n":"Bhutan","g":"South and Central Asia","r":92,"s":42.318,"p":[58.67,29.81,50.09,78.99,34.79,39.35],"lo":82,"hi":144,"page":"119","said":"79","r25":101,"m25":107,"p25":[12.0,36.49,51.04,73.11,28.24,33.79]},{"n":"Rwanda","g":"Sub-Saharan Africa","r":93,"s":42.063,"p":[64.67,25.96,61.85,71.99,35.25,37.41],"lo":75,"hi":154,"page":"127","said":"89,91,92","r25":74,"m25":75,"p25":[73.0,33.92,78.75,53.62,29.36,55.62]},{"n":"Senegal","g":"Sub-Saharan Africa","r":94,"s":41.927,"p":[74.67,29.93,70.1,30.47,36.37,42.21],"lo":88,"hi":123,"page":"128","said":"","r25":96,"m25":97,"p25":[61.0,37.03,63.38,28.47,31.39,36.54]},{"n":"Georgia","g":"South and Central Asia","r":95,"s":41.829,"p":[12.0,37.88,75.68,43.97,34.08,58.53],"lo":49,"hi":113,"page":"122","said":"79,81","r25":87,"m25":90,"p25":[19.0,49.35,74.17,47.44,27.24,34.63]},{"n":"Kuwait","g":"Middle East and North Africa","r":96,"s":41.251,"p":[8.67,41.15,49.52,52.79,43.71,45.87],"lo":65,"hi":122,"page":"124","said":"","r25":83,"m25":82,"p25":[35.0,53.31,52.63,51.43,30.19,38.01]},{"n":"Nepal","g":"South and Central Asia","r":97,"s":41.237,"p":[70.67,28.47,53.11,57.34,31.15,45.31],"lo":85,"hi":109,"page":"126","said":"79,80","r25":106,"m25":101,"p25":[49.5,38.05,57.24,32.88,22.5,48.94]},{"n":"Algeria","g":"Middle East and North Africa","r":98,"s":40.377,"p":[24.0,29.73,54.94,53.37,46.72,43.65],"lo":83,"hi":113,"page":"118","said":"75","r25":89,"m25":88,"p25":[65.5,43.12,59.0,26.42,33.86,34.44]},{"n":"Montenegro","g":"Eastern Europe","r":99,"s":39.983,"p":[12.67,33.89,62.55,44.03,43.18,47.31],"lo":81,"hi":115,"page":"125","said":"63","r25":100,"m25":98,"p25":[27.0,40.29,53.75,52.29,26.9,44.97]},{"n":"Tunisia","g":"Middle East and North Africa","r":100,"s":39.968,"p":[12.67,31.7,59.89,62.07,41.96,43.37],"lo":87,"hi":118,"page":"129","said":"","r25":88,"m25":91,"p25":[19.5,43.61,59.0,51.19,36.68,36.76]},{"n":"Ethiopia","g":"Sub-Saharan Africa","r":101,"s":39.759,"p":[62.0,22.5,71.93,65.04,29.66,37.98],"lo":74,"hi":153,"page":"122","said":"90","r25":91,"m25":92,"p25":[49.5,28.45,54.88,44.65,38.7,49.09]},{"n":"Paraguay","g":"Latin America and the Caribbean","r":102,"s":39.496,"p":[6.0,36.13,55.3,55.67,38.68,48.6],"lo":76,"hi":117,"page":"126","said":"87","r25":111,"m25":112,"p25":[12.0,46.38,55.29,50.05,19.15,34.6]},{"n":"Zambia","g":"Sub-Saharan Africa","r":103,"s":39.412,"p":[60.0,23.97,74.52,61.01,22.82,46.42],"lo":76,"hi":137,"page":"130","said":"90","r25":82,"m25":83,"p25":[53.5,35.25,61.25,53.49,30.08,50.11]},{"n":"Monaco","g":"Western Europe","r":104,"s":38.399,"p":[10.67,36.09,60.29,42.94,33.14,52.65],"lo":65,"hi":119,"page":"125","said":"","r25":105,"m25":96,"p25":[12.0,48.02,57.4,19.57,34.95,51.37]},{"n":"Sri Lanka","g":"South and Central Asia","r":105,"s":38.111,"p":[32.67,32.32,75.75,50.47,24.8,42.17],"lo":95,"hi":125,"page":"128","said":"79,81","r25":80,"m25":80,"p25":[72.5,44.09,56.63,43.99,33.31,39.09]},{"n":"Zimbabwe","g":"Sub-Saharan Africa","r":106,"s":37.902,"p":[69.33,18.7,79.27,35.25,30.52,41.85],"lo":84,"hi":134,"page":"130","said":"45","r25":126,"m25":132,"p25":[12.0,29.37,53.0,27.63,23.0,31.45]},{"n":"Kyrgyzstan","g":"South and Central Asia","r":107,"s":37.549,"p":[30.0,32.46,66.77,41.82,25.1,51.18],"lo":72,"hi":113,"page":"124","said":"81","r25":119,"m25":117,"p25":[16.0,43.94,30.98,46.9,22.15,34.8]},{"n":"Lesotho","g":"Sub-Saharan Africa","r":108,"s":37.448,"p":[79.33,23.0,50.92,34.23,30.42,43.3],"lo":92,"hi":122,"page":"124","said":"90","r25":131,"m25":134,"p25":[34.5,28.79,38.79,36.83,17.59,25.63]},{"n":"Benin","g":"Sub-Saharan Africa","r":109,"s":36.701,"p":[62.0,20.7,51.0,73.1,20.08,45.74],"lo":82,"hi":147,"page":"119","said":"","r25":90,"m25":100,"p25":[61.0,26.99,61.25,63.05,26.89,34.9]},{"n":"Cuba","g":"Latin America and the Caribbean","r":110,"s":36.563,"p":[71.33,24.83,48.09,26.32,33.37,41.32],"lo":99,"hi":130,"page":"120","said":"","r25":136,"m25":127,"p25":[46.5,32.62,35.24,4.51,17.29,48.27]},{"n":"Libya","g":"Middle East and North Africa","r":111,"s":35.724,"p":[63.33,34.29,33.63,36.21,23.85,41.05],"lo":108,"hi":136,"page":"124","said":"","r25":134,"m25":123,"p25":[39.0,43.8,24.88,2.09,18.88,47.61]},{"n":"Belarus","g":"Eastern Europe","r":112,"s":35.469,"p":[4.0,34.58,51.02,46.84,38.62,35.03],"lo":87,"hi":160,"page":"119","said":"64","r25":121,"m25":119,"p25":[12.0,45.28,43.38,24.03,24.62,36.88]},{"n":"Kosovo","g":"Eastern Europe","r":113,"s":35.403,"p":[1.77,32.31,59.97,62.17,30.47,38.01],"lo":102,"hi":151,"page":"124","said":"63","r25":null,"m25":null,"p25":null},{"n":"Lebanon","g":"Middle East and North Africa","r":114,"s":35.185,"p":[65.33,26.51,46.11,24.27,35.75,31.49],"lo":104,"hi":170,"page":"124","said":"","r25":117,"m25":115,"p25":[42.0,41.01,39.38,18.65,34.15,25.67]},{"n":"Jamaica","g":"Latin America and the Caribbean","r":115,"s":34.785,"p":[22.0,28.1,50.55,42.29,37.09,37.32],"lo":98,"hi":155,"page":"123","said":"85,86","r25":99,"m25":93,"p25":[50.0,41.13,64.5,34.6,17.41,55.94]},{"n":"Tanzania","g":"Sub-Saharan Africa","r":116,"s":34.518,"p":[16.67,29.08,67.72,62.54,19.71,41.16],"lo":98,"hi":135,"page":"130","said":"","r25":93,"m25":103,"p25":[15.5,34.68,66.25,69.24,29.23,35.98]},{"n":"Cabo Verde","g":"Sub-Saharan Africa","r":117,"s":34.282,"p":[10.67,26.57,67.36,60.82,20.39,48.86],"lo":75,"hi":135,"page":"120","said":"","r25":122,"m25":124,"p25":[15.5,35.0,35.49,66.55,11.59,36.58]},{"n":"Uganda","g":"Sub-Saharan Africa","r":118,"s":33.888,"p":[17.33,27.26,61.24,61.12,20.88,43.47],"lo":102,"hi":131,"page":"129","said":"90","r25":113,"m25":118,"p25":[12.0,33.92,45.75,70.84,20.91,33.65]},{"n":"Bosnia and Herzegovina","g":"Eastern Europe","r":119,"s":33.665,"p":[6.0,31.43,55.9,51.05,31.94,33.04],"lo":100,"hi":167,"page":"119","said":"62,64","r25":114,"m25":116,"p25":[19.0,43.26,51.02,51.83,19.43,26.66]},{"n":"Trinidad and Tobago","g":"Latin America and the Caribbean","r":120,"s":33.424,"p":[6.0,31.11,61.07,34.59,30.05,42.75],"lo":103,"hi":129,"page":"129","said":"","r25":120,"m25":121,"p25":[23.0,46.63,40.5,41.09,12.66,33.67]},{"n":"Cameroon","g":"Sub-Saharan Africa","r":121,"s":33.09,"p":[14.67,22.77,57.68,34.48,37.18,41.87],"lo":108,"hi":134,"page":"120","said":"","r25":116,"m25":114,"p25":[34.5,34.92,53.75,22.49,29.23,39.93]},{"n":"Tajikistan","g":"South and Central Asia","r":122,"s":33.071,"p":[74.67,23.61,29.08,36.83,23.0,41.2],"lo":101,"hi":140,"page":"129","said":"79","r25":130,"m25":130,"p25":[54.0,20.68,38.79,23.69,21.23,38.34]},{"n":"Mauritania","g":"Sub-Saharan Africa","r":123,"s":32.27,"p":[52.0,19.2,45.49,39.31,29.1,37.03],"lo":106,"hi":156,"page":"125","said":"","r25":138,"m25":141,"p25":[34.5,28.63,40.53,30.05,16.0,23.85]},{"n":"Cambodia","g":"East Asia","r":124,"s":31.719,"p":[16.67,27.48,22.59,51.98,30.89,44.19],"lo":103,"hi":141,"page":"120","said":"71","r25":118,"m25":120,"p25":[19.5,32.77,53.38,36.25,26.19,37.78]},{"n":"Bahamas","g":"Latin America and the Caribbean","r":125,"s":31.515,"p":[15.33,29.72,46.06,49.7,20.18,42.97],"lo":118,"hi":128,"page":"118","said":"84,85,86","r25":123,"m25":128,"p25":[8.0,40.26,53.62,42.14,14.55,23.19]},{"n":"Laos","g":"East Asia","r":126,"s":31.487,"p":[14.67,30.83,51.58,10.28,30.41,46.55],"lo":86,"hi":153,"page":"124","said":"71","r25":125,"m25":125,"p25":[19.5,38.21,45.17,18.21,20.94,36.76]},{"n":"Namibia","g":"Sub-Saharan Africa","r":127,"s":31.14,"p":[10.67,24.93,34.03,29.71,32.6,53.8],"lo":60,"hi":155,"page":"125","said":"","r25":110,"m25":110,"p25":[19.5,34.85,52.88,44.8,28.21,47.15]},{"n":"Bolivia","g":"Latin America and the Caribbean","r":128,"s":30.828,"p":[2.0,30.29,30.09,60.07,26.04,40.1],"lo":116,"hi":143,"page":"119","said":"","r25":139,"m25":145,"p25":[0.0,32.51,43.5,44.98,13.55,26.92]},{"n":"Guatemala","g":"Latin America and the Caribbean","r":129,"s":30.175,"p":[12.67,28.52,27.52,56.67,20.46,45.45],"lo":96,"hi":134,"page":"122","said":"85,86","r25":129,"m25":131,"p25":[15.5,37.87,44.5,38.17,11.94,29.32]},{"n":"Venezuela","g":"Latin America and the Caribbean","r":130,"s":29.599,"p":[10.67,27.07,29.29,41.93,25.89,45.44],"lo":96,"hi":148,"page":"130","said":"","r25":145,"m25":139,"p25":[15.5,39.65,19.78,27.36,12.77,38.22]},{"n":"Iraq","g":"Middle East and North Africa","r":131,"s":29.401,"p":[13.33,24.19,37.72,47.66,24.43,41.1],"lo":126,"hi":139,"page":"123","said":"74","r25":128,"m25":122,"p25":[35.0,33.36,24.88,5.28,34.98,42.64]},{"n":"Barbados","g":"Latin America and the Caribbean","r":132,"s":29.041,"p":[0.0,26.64,51.92,33.01,24.09,43.56],"lo":112,"hi":146,"page":"119","said":"84","r25":155,"m25":157,"p25":[15.5,34.85,40.75,6.22,14.03,25.16]},{"n":"Seychelles","g":"Sub-Saharan Africa","r":133,"s":28.927,"p":[2.0,30.94,52.26,31.82,17.16,44.98],"lo":100,"hi":144,"page":"128","said":"","r25":140,"m25":136,"p25":[8.0,43.75,39.66,26.98,11.77,25.67]},{"n":"Honduras","g":"Latin America and the Caribbean","r":134,"s":28.575,"p":[2.0,25.33,49.51,45.8,27.0,29.97],"lo":122,"hi":175,"page":"123","said":"","r25":157,"m25":163,"p25":[4.0,36.49,38.67,18.23,10.87,21.85]},{"n":"Togo","g":"Sub-Saharan Africa","r":135,"s":28.403,"p":[14.67,21.36,49.43,54.49,15.71,41.39],"lo":116,"hi":154,"page":"129","said":"","r25":124,"m25":129,"p25":[16.0,32.13,55.0,41.04,12.04,35.37]},{"n":"San Marino","g":"Western Europe","r":136,"s":27.977,"p":[6.0,29.8,48.22,11.52,24.23,42.7],"lo":115,"hi":161,"page":"127","said":"","r25":112,"m25":109,"p25":[27.0,41.18,45.65,23.86,33.26,41.5]},{"n":"Malawi","g":"Sub-Saharan Africa","r":137,"s":27.801,"p":[12.67,17.95,52.63,30.92,22.88,47.16],"lo":84,"hi":149,"page":"124","said":"90","r25":149,"m25":150,"p25":[23.0,28.7,37.88,5.78,18.57,35.6]},{"n":"Guyana","g":"Latin America and the Caribbean","r":138,"s":27.79,"p":[2.0,28.97,30.19,40.46,20.36,44.96],"lo":101,"hi":157,"page":"122","said":"","r25":146,"m25":146,"p25":[15.5,35.62,39.29,19.69,12.27,31.02]},{"n":"Eswatini","g":"Sub-Saharan Africa","r":139,"s":27.75,"p":[8.67,25.35,49.95,38.45,18.26,39.15],"lo":129,"hi":150,"page":"121","said":"","r25":137,"m25":140,"p25":[16.0,35.45,42.99,34.88,10.61,29.06]},{"n":"Gabon","g":"Sub-Saharan Africa","r":140,"s":27.661,"p":[10.67,23.57,60.96,19.99,14.14,52.62],"lo":66,"hi":152,"page":"122","said":"","r25":133,"m25":133,"p25":[16.0,35.19,51.25,16.48,20.37,27.58]},{"n":"Botswana","g":"Sub-Saharan Africa","r":141,"s":27.611,"p":[6.0,31.8,51.58,28.58,14.65,38.62],"lo":134,"hi":152,"page":"119","said":"","r25":109,"m25":111,"p25":[19.5,40.13,60.63,39.11,27.83,32.04]},{"n":"Fiji","g":"Pacific","r":142,"s":27.122,"p":[4.0,26.1,34.99,39.02,16.03,49.89],"lo":73,"hi":153,"page":"122","said":"95,97","r25":108,"m25":106,"p25":[15.5,38.16,27.27,65.94,31.16,44.0]},{"n":"Maldives","g":"South and Central Asia","r":143,"s":27.071,"p":[12.67,27.97,30.97,35.34,19.92,38.68],"lo":131,"hi":153,"page":"125","said":"81","r25":143,"m25":137,"p25":[8.0,39.43,22.43,29.58,18.83,32.24]},{"n":"Myanmar","g":"East Asia","r":144,"s":26.75,"p":[14.67,27.24,22.16,27.39,25.68,38.24],"lo":120,"hi":165,"page":"125","said":"71","r25":173,"m25":168,"p25":[8.0,33.25,13.67,12.32,18.57,28.91]},{"n":"Belize","g":"Latin America and the Caribbean","r":145,"s":26.619,"p":[0.0,25.6,34.99,39.21,18.44,46.06],"lo":91,"hi":156,"page":"119","said":"","r25":158,"m25":156,"p25":[7.5,35.58,23.08,19.19,13.59,32.95]},{"n":"Angola","g":"Sub-Saharan Africa","r":146,"s":26.389,"p":[4.0,24.43,51.76,39.52,11.19,44.9],"lo":103,"hi":158,"page":"118","said":"","r25":141,"m25":149,"p25":[15.5,30.77,53.03,29.51,14.14,19.35]},{"n":"Mozambique","g":"Sub-Saharan Africa","r":147,"s":25.701,"p":[30.0,22.01,31.22,41.04,13.48,36.68],"lo":124,"hi":160,"page":"125","said":"","r25":161,"m25":164,"p25":[8.0,29.21,30.79,21.2,11.46,35.42]},{"n":"Djibouti","g":"Middle East and North Africa","r":148,"s":25.521,"p":[14.67,21.52,26.73,33.81,22.07,40.18],"lo":139,"hi":156,"page":"121","said":"","r25":148,"m25":148,"p25":[11.5,37.67,12.26,26.8,22.81,23.89]},{"n":"State of Palestine","g":"Middle East and North Africa","r":149,"s":25.504,"p":[22.95,23.14,24.6,49.16,19.67,26.49],"lo":131,"hi":186,"page":"128","said":"","r25":115,"m25":113,"p25":[42.5,43.53,17.42,44.58,37.58,17.1]},{"n":"Papua New Guinea","g":"East Asia","r":150,"s":25.462,"p":[10.67,22.81,32.33,54.99,11.57,39.52],"lo":128,"hi":162,"page":"126","said":"71,97","r25":135,"m25":135,"p25":[15.5,31.23,27.81,43.01,19.33,31.7]},{"n":"Burkina Faso","g":"Sub-Saharan Africa","r":151,"s":25.362,"p":[8.67,19.79,49.88,37.09,15.69,39.59],"lo":134,"hi":161,"page":"119","said":"","r25":127,"m25":138,"p25":[23.0,23.39,48.13,48.35,15.03,30.78]},{"n":"Suriname","g":"Latin America and the Caribbean","r":152,"s":24.872,"p":[6.0,31.24,18.68,38.63,10.18,44.16],"lo":108,"hi":167,"page":"129","said":"","r25":181,"m25":178,"p25":[0.0,34.91,19.62,7.65,13.6,21.53]},{"n":"Madagascar","g":"Sub-Saharan Africa","r":153,"s":24.37,"p":[2.0,21.16,54.03,41.22,8.99,40.33],"lo":130,"hi":174,"page":"124","said":"","r25":168,"m25":176,"p25":[0.0,27.37,30.16,30.87,11.93,19.54]},{"n":"Guinea","g":"Sub-Saharan Africa","r":154,"s":23.854,"p":[8.67,21.51,43.14,31.35,10.13,43.68],"lo":111,"hi":170,"page":"122","said":"","r25":183,"m25":179,"p25":[4.0,28.91,20.63,6.01,11.63,32.79]},{"n":"Samoa","g":"Pacific","r":155,"s":23.243,"p":[0.0,24.64,29.99,35.37,11.13,43.55],"lo":114,"hi":164,"page":"127","said":"94,97","r25":154,"m25":147,"p25":[4.0,37.27,9.39,25.55,17.48,41.33]},{"n":"Vanuatu","g":"Pacific","r":156,"s":22.884,"p":[6.67,22.24,45.01,33.46,9.21,35.97],"lo":145,"hi":171,"page":"130","said":"94,97","r25":132,"m25":126,"p25":[15.5,40.73,18.64,29.47,20.56,44.65]},{"n":"Congo","g":"Sub-Saharan Africa","r":157,"s":22.88,"p":[12.67,19.85,49.07,18.57,16.53,31.74],"lo":149,"hi":170,"page":"120","said":"","r25":178,"m25":181,"p25":[12.0,22.41,31.49,3.89,17.8,20.39]},{"n":"Gambia","g":"Sub-Saharan Africa","r":158,"s":22.633,"p":[10.67,23.29,40.63,43.69,6.53,30.1],"lo":138,"hi":177,"page":"122","said":"","r25":153,"m25":155,"p25":[15.5,32.99,37.79,15.32,10.31,33.01]},{"n":"Sierra Leone","g":"Sub-Saharan Africa","r":159,"s":21.607,"p":[10.67,21.17,22.14,36.22,7.06,43.92],"lo":110,"hi":178,"page":"128","said":"90","r25":175,"m25":174,"p25":[27.5,25.64,15.92,15.28,10.91,31.16]},{"n":"DR Congo","g":"Sub-Saharan Africa","r":160,"s":21.434,"p":[10.67,14.34,58.84,28.84,11.37,29.7],"lo":128,"hi":186,"page":"121","said":"90","r25":144,"m25":151,"p25":[23.0,19.98,46.75,17.58,23.45,28.09]},{"n":"Tonga","g":"Pacific","r":161,"s":21.169,"p":[0.0,22.51,23.8,38.26,11.93,34.85],"lo":159,"hi":168,"page":"129","said":"94,95,97","r25":156,"m25":154,"p25":[4.0,32.5,7.39,27.91,24.07,32.69]},{"n":"Saint Lucia","g":"Latin America and the Caribbean","r":162,"s":21.102,"p":[0.0,25.31,33.06,30.53,11.43,28.62],"lo":153,"hi":182,"page":"127","said":"","r25":142,"m25":144,"p25":[4.0,40.16,34.38,37.0,13.0,22.66]},{"n":"Antigua and Barbuda","g":"Latin America and the Caribbean","r":163,"s":20.912,"p":[2.0,22.75,42.8,23.67,10.1,31.43],"lo":158,"hi":173,"page":"118","said":"","r25":147,"m25":152,"p25":[23.0,32.23,48.38,12.71,12.68,23.49]},{"n":"Nicaragua","g":"Latin America and the Caribbean","r":164,"s":20.914,"p":[4.0,22.74,41.39,22.68,11.65,29.15],"lo":158,"hi":181,"page":"126","said":"","r25":163,"m25":172,"p25":[7.5,28.9,41.66,19.75,11.9,20.64]},{"n":"Mali","g":"Sub-Saharan Africa","r":165,"s":20.89,"p":[2.0,19.24,31.53,31.42,14.57,33.2],"lo":162,"hi":170,"page":"125","said":"","r25":152,"m25":166,"p25":[4.0,29.54,38.0,26.67,18.12,17.64]},{"n":"Grenada","g":"Latin America and the Caribbean","r":166,"s":20.845,"p":[0.0,25.57,30.01,14.27,10.29,41.16],"lo":134,"hi":175,"page":"122","said":"","r25":176,"m25":177,"p25":[0.0,32.42,19.62,20.45,12.02,22.44]},{"n":"Kiribati","g":"Pacific","r":167,"s":20.624,"p":[2.0,21.62,33.22,24.0,8.81,40.09],"lo":141,"hi":174,"page":"123","said":"","r25":150,"m25":142,"p25":[0.0,41.19,10.39,19.64,19.77,41.58]},{"n":"Palau","g":"Pacific","r":168,"s":20.587,"p":[2.0,24.79,11.52,18.37,14.77,41.79],"lo":127,"hi":184,"page":"126","said":"94,95,96","r25":151,"m25":143,"p25":[4.0,41.48,5.53,22.37,20.0,38.46]},{"n":"Saint Vincent and the Grenadines","g":"Latin America and the Caribbean","r":169,"s":20.296,"p":[0.0,24.48,29.84,26.76,11.22,29.91],"lo":157,"hi":179,"page":"127","said":"","r25":166,"m25":169,"p25":[11.5,32.59,16.99,25.27,13.01,26.16]},{"n":"Saint Kitts and Nevis","g":"Latin America and the Caribbean","r":170,"s":20.271,"p":[0.0,25.99,27.38,15.4,12.39,33.99],"lo":150,"hi":176,"page":"127","said":"","r25":170,"m25":170,"p25":[11.5,33.72,29.62,5.43,12.84,27.99]},{"n":"Turkmenistan","g":"South and Central Asia","r":171,"s":20.262,"p":[8.67,25.41,23.1,6.29,15.63,32.84],"lo":145,"hi":181,"page":"129","said":"79,81","r25":159,"m25":159,"p25":[11.5,32.61,23.79,8.13,22.51,27.83]},{"n":"Liberia","g":"Sub-Saharan Africa","r":172,"s":20.121,"p":[4.0,17.94,30.16,30.35,9.83,38.87],"lo":146,"hi":181,"page":"124","said":"","r25":189,"m25":188,"p25":[8.0,27.05,3.5,24.92,9.77,13.85]},{"n":"Dominica","g":"Latin America and the Caribbean","r":173,"s":18.189,"p":[4.0,26.33,9.3,16.38,11.42,29.78],"lo":151,"hi":187,"page":"121","said":"","r25":174,"m25":175,"p25":[4.0,34.5,9.53,25.13,12.89,23.17]},{"n":"Burundi","g":"Sub-Saharan Africa","r":174,"s":18.14,"p":[8.67,11.13,38.09,40.87,6.6,29.25],"lo":142,"hi":194,"page":"120","said":"89","r25":185,"m25":187,"p25":[11.5,16.63,11.63,36.43,12.19,16.62]},{"n":"Marshall Islands","g":"Pacific","r":175,"s":17.605,"p":[2.0,19.81,17.07,12.93,12.88,34.95],"lo":161,"hi":186,"page":"125","said":"94","r25":177,"m25":171,"p25":[0.0,40.45,1.39,6.74,18.48,29.7]},{"n":"Somalia","g":"Sub-Saharan Africa","r":176,"s":17.409,"p":[4.0,18.79,22.44,15.88,14.75,25.68],"lo":167,"hi":188,"page":"128","said":"","r25":164,"m25":167,"p25":[15.0,25.1,25.29,11.21,22.33,29.85]},{"n":"Niger","g":"Sub-Saharan Africa","r":177,"s":17.302,"p":[2.0,11.19,48.18,26.6,6.66,30.68],"lo":152,"hi":194,"page":"126","said":"89","r25":184,"m25":186,"p25":[0.0,18.43,38.92,16.35,9.19,22.46]},{"n":"Micronesia","g":"Pacific","r":178,"s":16.85,"p":[0.0,19.03,13.36,12.12,9.46,41.52],"lo":128,"hi":189,"page":"125","said":"95","r25":172,"m25":165,"p25":[19.92,28.66,7.64,8.87,22.16,34.3]},{"n":"Chad","g":"Sub-Saharan Africa","r":179,"s":16.81,"p":[4.0,10.7,34.92,3.19,19.73,29.71],"lo":176,"hi":183,"page":"120","said":"90","r25":182,"m25":183,"p25":[0.0,20.51,48.67,4.53,10.1,26.76]},{"n":"Solomon Islands","g":"Pacific","r":180,"s":16.453,"p":[0.0,17.03,26.08,20.01,8.94,30.0],"lo":172,"hi":186,"page":"128","said":"94,95,96,97","r25":162,"m25":158,"p25":[4.0,33.69,12.64,20.97,20.46,33.05]},{"n":"Sudan","g":"Sub-Saharan Africa","r":181,"s":16.184,"p":[6.0,16.76,9.08,16.59,9.45,37.51],"lo":153,"hi":187,"page":"128","said":"","r25":186,"m25":185,"p25":[0.0,24.5,17.36,14.55,11.97,23.02]},{"n":"Timor-Leste","g":"East Asia","r":182,"s":16.031,"p":[2.0,17.87,17.0,30.13,10.41,21.03],"lo":172,"hi":190,"page":"129","said":"67,71","r25":179,"m25":180,"p25":[4.0,24.39,3.39,22.65,22.53,23.56]},{"n":"Naoero","g":"Pacific","r":183,"s":15.608,"p":[0.0,21.58,15.79,6.34,11.94,26.24],"lo":165,"hi":191,"page":"126","said":"94","r25":160,"m25":153,"p25":[0.0,41.71,8.02,17.81,21.0,29.32]},{"n":"Sao Tome and Principe","g":"Sub-Saharan Africa","r":184,"s":15.459,"p":[4.0,18.71,35.53,10.76,7.95,18.86],"lo":171,"hi":194,"page":"127","said":"","r25":180,"m25":182,"p25":[0.0,29.52,27.86,15.63,10.03,19.58]},{"n":"Afghanistan","g":"South and Central Asia","r":185,"s":15.375,"p":[2.0,13.41,7.07,30.77,6.66,38.02],"lo":150,"hi":191,"page":"118","said":"78","r25":188,"m25":189,"p25":[0.0,19.27,11.25,26.8,11.76,22.56]},{"n":"Comoros","g":"Sub-Saharan Africa","r":186,"s":15.346,"p":[4.0,17.32,18.64,11.85,6.31,34.16],"lo":163,"hi":189,"page":"120","said":"","r25":171,"m25":173,"p25":[7.5,31.82,10.24,34.47,10.01,27.53]},{"n":"Syria","g":"Middle East and North Africa","r":187,"s":15.153,"p":[0.0,15.51,12.75,2.96,26.91,14.68],"lo":146,"hi":195,"page":"129","said":"","r25":165,"m25":162,"p25":[4.0,33.2,30.13,6.77,16.83,32.74]},{"n":"Equatorial Guinea","g":"Sub-Saharan Africa","r":188,"s":14.259,"p":[4.0,15.93,15.73,4.71,12.13,26.69],"lo":180,"hi":190,"page":"121","said":"","r25":187,"m25":184,"p25":[0.0,28.09,18.86,2.85,12.67,27.29]},{"n":"South Sudan","g":"Sub-Saharan Africa","r":189,"s":13.732,"p":[4.0,6.16,23.4,17.16,13.59,26.87],"lo":174,"hi":193,"page":"128","said":"90","r25":194,"m25":192,"p25":[0.0,24.39,4.63,1.88,11.43,22.73]},{"n":"Tuvalu","g":"Pacific","r":190,"s":13.515,"p":[0.0,19.19,4.09,18.11,10.43,19.54],"lo":176,"hi":193,"page":"129","said":"94,96","r25":169,"m25":160,"p25":[0.0,39.47,2.02,9.69,25.0,29.97]},{"n":"Central African Republic","g":"Sub-Saharan Africa","r":191,"s":12.848,"p":[2.0,7.88,27.88,10.92,5.49,33.54],"lo":165,"hi":196,"page":"120","said":"89,90","r25":192,"m25":194,"p25":[11.5,22.64,2.25,13.91,9.56,11.77]},{"n":"Yemen","g":"Middle East and North Africa","r":192,"s":12.201,"p":[0.0,13.86,5.55,5.09,11.28,27.73],"lo":183,"hi":194,"page":"130","said":"73,75","r25":191,"m25":193,"p25":[0.0,19.82,15.76,17.16,15.37,7.46]},{"n":"Haiti","g":"Latin America and the Caribbean","r":193,"s":10.923,"p":[2.0,12.51,3.64,21.97,5.8,19.73],"lo":187,"hi":195,"page":"122","said":"83","r25":190,"m25":190,"p25":[11.5,17.97,13.25,14.64,11.08,23.46]},{"n":"North Korea","g":"East Asia","r":194,"s":10.609,"p":[0.0,12.51,3.93,0.76,19.17,10.63],"lo":175,"hi":196,"page":"121","said":"67","r25":167,"m25":161,"p25":[0.0,31.74,11.64,3.75,33.77,24.68]},{"n":"Guinea-Bissau","g":"Sub-Saharan Africa","r":195,"s":10.371,"p":[4.0,13.66,6.36,3.18,6.14,22.56],"lo":189,"hi":195,"page":"122","said":"","r25":195,"m25":195,"p25":[4.0,23.24,10.11,2.02,10.5,14.66]},{"n":"Eritrea","g":"Sub-Saharan Africa","r":196,"s":8.561,"p":[0.0,11.79,5.64,0.42,5.74,19.89],"lo":191,"hi":196,"page":"121","said":"89","r25":193,"m25":191,"p25":[0.0,25.35,6.67,0.0,15.96,13.69]}];
+</script>
+<script>
+// Throwaway script for choosing a direction. The numbers are real, the site will not use this file.
+const D = window.DATA, W = [10, 30, 10, 10, 25, 15], INK = "#141414", root = document.documentElement;
+const PILLARS = [
+  ["Policy capacity", "Is there a plan, with money and people behind it?"],
+  ["AI infrastructure", "Are there computers, networks and good data?"],
+  ["Governance", "Are there clear rules that protect people?"],
+  ["Public sector adoption", "Does the government use digital tools and AI itself?"],
+  ["Development & diffusion", "Are there AI companies, skills and users?"],
+  ["Resilience", "Can society handle the shocks and the risks?"],
+];
+// name, short name, paint and text of look 1, paint and text of look 2
+const REGIONS = {
+  "North America": ["N. America", "#F2B705", INK, "#D9A02B", INK],
+  "Western Europe": ["W. Europe", "#2456D6", "#fff", "#2C3F94", "#fff"],
+  "Eastern Europe": ["E. Europe", "#F39AC4", INK, "#DB93A8", INK],
+  "East Asia": ["East Asia", "#E5482D", INK, "#B24A2E", "#fff"],
+  "Middle East and North Africa": ["Middle East, N. Africa", "#CDB891", INK, "#CFC4AE", INK],
+  "South and Central Asia": ["S. and Central Asia", "#37A9E1", INK, "#5BA9DB", INK],
+  "Latin America and the Caribbean": ["Latin America, Caribbean", "#1F7A4D", "#fff", "#3B7A57", "#fff"],
+  "Sub-Saharan Africa": ["Sub-Saharan Africa", "#7B3FA0", "#fff", "#5A2F63", "#fff"],
+  "Pacific": ["Pacific", "#B5D335", INK, "#A7AC3E", INK],
+};
+const look = () => root.dataset.look, paint = (g) => REGIONS[g][look() === "a" ? 1 : 3], onPaint = (g) => REGIONS[g][look() === "a" ? 2 : 4];
+const $ = (id) => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const el = (parent, name, attrs = {}, text) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent?.append(e); return e; };
+const ord = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
+const low = (t) => t.replace(/^(?!AI)./, (c) => c.toLowerCase());
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const by = (n) => D.find((d) => d.n === n);
+let me = by("Uzbekistan");
+
+/** Offsets that keep circles of one row apart. */
+function swarm(values, r, x, limit = 1e9) {
+  const order = values.map((v, i) => [x(v), i]).sort((a, b) => a[0] - b[0]), put = [], out = [];
+  for (const [cx, i] of order) {
+    const near = put.filter((p) => cx - p[0] < 2 * r + 0.5);
+    let best = 0;
+    for (let k = 0; k < 400; k++) {
+      best = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (r / 4);
+      if (!near.some((p) => (p[0] - cx) ** 2 + (p[1] - best) ** 2 < (2 * r + 0.6) ** 2)) break;
+    }
+    put.push([cx, best]); out[i] = best;
+  }
+  const top = Math.max(1, ...out.map(Math.abs));
+  return top > limit ? out.map((y) => (y * limit) / top) : out;
+}
+
+/* ---------- Home ---------- */
+const stage = $("stage"), halls = [...document.querySelectorAll(".hall")];
+let dots, clones, decos, step = 0;
+function buildStage() {
+  stage.replaceChildren();
+  decos = halls.map((_, i) => el(stage, "g", { class: "deco", "data-step": i }));
+  clones = PILLARS.map(() => D.map(() => el(stage, "circle", { class: "d", r: 0 })));
+  const g = el(stage, "g");
+  dots = D.map((d) => { const c = el(g, "circle", { class: "d", tabindex: -1 }); el(c, "title", {}, `${d.n}: ${ord(d.r)}, score ${d.s.toFixed(1)}`); c.style.cursor = "pointer"; c.onclick = () => choose(d, true); return c; });
+  decos.push(el(stage, "g", { class: "tags" }));
+}
+const box = (i) => {
+  const h = halls[i], r = h.getBoundingClientRect(), last = [...h.children].filter((e) => !e.matches(".plaque")).at(-1).getBoundingClientRect(), p = h.querySelector(".plaque").getBoundingClientRect();
+  return { top: last.bottom - r.top + 18, bottom: p.top - r.top - 14, w: r.width, h: r.height, pad: h.querySelector("h1,h2").getBoundingClientRect().left - r.left, plaque: p.right - r.left, lead: last.right - r.left };
+};
+function layout() {
+  if (!dots) buildStage();
+  const small = innerWidth < 768, B = halls.map((_, i) => box(i)), w = B[0].w, h = B[0].h, pad = B[0].pad;
+  stage.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const P = [], C = [];
+  root.style.setProperty("--wall", paint(me.g)); root.style.setProperty("--on", onPaint(me.g));
+  const painted = look() === "b", on = painted ? onPaint(me.g) : INK, mine = painted ? "#fff" : paint(me.g), mate = painted ? on : paint(me.g), back = painted ? paint(me.g) : "var(--paper)";
+  const clear = (g) => g.replaceChildren();
+  decos.slice(0, 5).forEach(clear);
+
+  // 1. One scale
+  { const b = B[0], g = decos[0], x = (s) => pad + (s / 100) * (w - 2 * pad), tiers = small ? 1 : 2, room = b.bottom - b.top - 92 - tiers * 47; let r = Math.max(4.1, Math.min(9.6, (w - 2 * pad) / 136)), dy, hi;
+    // In a low window the dots get smaller, so that names never touch the text above.
+    for (;;) { dy = swarm(D.map((d) => d.s), r, x); hi = Math.max(...dy.map(Math.abs)); if (2 * hi <= room || r < 3) break; r *= 0.93; }
+    const mid = Math.min(b.top + 30 + tiers * 25 + hi, b.bottom - hi - 62 - tiers * 22);
+    g.style.color = on; g.style.setProperty("--back", back);
+    const base = mid + hi + 18 + tiers * 24;
+    el(g, "line", { x1: x(0), x2: x(100), y1: base, y2: base, stroke: on, "stroke-width": 1.5 });
+    [0, 20, 40, 60, 80, 100].forEach((v) => { el(g, "line", { x1: x(v), x2: x(v), y1: base, y2: base + 6, stroke: on, "stroke-width": 1.5 }); el(g, "text", { x: x(v), y: base + 23, "text-anchor": v === 0 ? "start" : v === 100 ? "end" : "middle" }, v === 100 && !small ? "100 points" : v); });
+    P[0] = D.map((d, i) => ({ x: x(d.s), y: mid + dy[i], r: d === me ? r * 1.35 : r, fill: d === me ? mine : d.g === me.g ? mate : on, op: d.g === me.g ? 1 : painted ? 0.3 : 0.86, stroke: d === me || (d.g === me.g && !painted) ? INK : "none", sw: d === me ? 3 : 1.5 }));
+    // Names stand above and below the swarm, each on the first free line.
+    const above = [me, by("United States"), by("Eritrea")], below = small ? [] : ["France", "China", "India", "Brazil", "Kenya", "Pakistan", "Nigeria"].map(by), taken = [];
+    [...new Set([...above, ...below])].forEach((d) => { const p = P[0][D.indexOf(d)], big = d === me, up = above.includes(d), text = `${d.n}, ${ord(d.r)}`, half = text.length * (big ? 6.4 : 4), cx = Math.max(pad + half, Math.min(w - pad - half, p.x));
+      let tier = 0; while (taken.some((t) => t[2] === tier && t[3] === up && Math.abs(t[0] - cx) < t[1] + half + 14)) tier++;
+      if (tier >= tiers + (up ? 1 : 0)) return;
+      taken.push([cx, half, tier, up]); const y = up ? mid - hi - 16 - tier * 26 : mid + hi + 20 + tier * 20;
+      el(g, "line", { x1: p.x, x2: p.x, y1: up ? y + 6 : y - 13, y2: up ? p.y - p.r : p.y + p.r, stroke: on, "stroke-width": big ? 2.5 : 1 });
+      el(g, "text", { x: cx, y, "text-anchor": "middle", class: "halo " + (big ? "h" : "") }, text); }); }
+
+  // 2. Nine walls
+  { const b = B[1], g = decos[1], names = Object.keys(REGIONS).sort((p, q) => mean(D.filter((d) => d.g === q).map((d) => d.s)) - mean(D.filter((d) => d.g === p).map((d) => d.s)));
+    const H = (b.bottom - b.top - 40) / 9, y0 = b.top + 18, x0 = small ? pad : Math.max(270, w * 0.23), x1 = w - pad - (small ? 0 : 20), x = (s) => x0 + (s / 90) * (x1 - x0), r = Math.min(small ? 3.7 : 8, H / 6.4);
+    P[1] = [];
+    names.forEach((n, k) => { const y = y0 + k * H, set = D.filter((d) => d.g === n), m = mean(set.map((d) => d.s)), cy = small ? y + H * 0.66 : y + H / 2, dy = swarm(set.map((d) => d.s), r, x, (small ? H * 0.3 : H / 2) - r - 2);
+      el(g, "rect", { x: 0, y, width: w, height: H + 0.6, fill: paint(n) });
+      const t = el(g, "text", { x: pad, y: small ? y + 15 : cy + 6, class: "t" }, small ? REGIONS[n][0] : n); t.style.color = onPaint(n);
+      el(g, "line", { x1: x(m), x2: x(m), y1: small ? y + H * 0.36 : y + 5, y2: y + H - 5, stroke: onPaint(n), "stroke-width": 3.5 });
+      const a = el(g, "text", small ? { x: w - pad, y: y + 15, "text-anchor": "end", class: "t" } : { x: x1 + 14, y: cy + 6, "text-anchor": "end", class: "t" }, m.toFixed(0)); a.style.color = onPaint(n);
+      set.forEach((d, i) => (P[1][D.indexOf(d)] = { x: x(d.s), y: cy + dy[i], r: d === me ? r * 1.35 : r, fill: d === me ? "#fff" : onPaint(n), op: d === me ? 1 : 0.62, stroke: d === me ? INK : "none", sw: 3 }));
+      if (n === me.g && !small) { const q = P[1][D.indexOf(me)], t = el(g, "text", { x: q.x + q.r + 8, y: cy + 6, class: "t halo" }, me.n); t.style.color = onPaint(n); t.style.setProperty("--back", paint(n)); } });
+    g.style.color = on; el(g, "text", { x: small ? w - pad : x1 + 14, y: b.top + 10, "text-anchor": "end", class: "s" }, "average");
+    [0, 20, 40, 60, 80].forEach((v) => el(g, "text", { x: x(v), y: y0 + 9 * H + 17, "text-anchor": v ? "middle" : "start", class: "s" }, v)); }
+
+  // 3. Six rows
+  { const b = B[2], g = decos[2], H = (b.bottom - b.top) / 6, x0 = small ? pad : Math.max(400, w * 0.33), x1 = w - pad - 6, x = (s) => x0 + (s / 100) * (x1 - x0), r = Math.min(small ? 2.7 : 5.2, H / 9), rows = [2, 3, 5, 0, 4, 1];
+    g.style.color = on; g.style.setProperty("--back", back); C.length = 0;
+    rows.forEach((k, j) => { const y = b.top + j * H, cy = y + (small ? H * 0.68 : H * 0.52), vals = D.map((d) => d.p[k]), m = mean(vals), dy = swarm(vals, r, x, H * (small ? 0.24 : 0.4));
+      if (j) el(g, "line", { x1: pad, x2: w - pad, y1: y, y2: y, class: "grid" });
+      el(g, "text", { x: pad, y: small ? y + 17 : cy - 3, class: "t" }, PILLARS[k][0]);
+      if (!small) el(g, "text", { x: pad, y: cy + 16, class: "s" }, PILLARS[k][1]);
+      el(g, "line", { x1: x(m), x2: x(m), y1: cy - H * (small ? 0.24 : 0.42), y2: cy + H * (small ? 0.24 : 0.42), stroke: on, "stroke-width": 3.5 });
+      el(g, "text", small ? { x: w - pad, y: y + 17, "text-anchor": "end", class: "t" } : { x: x(m) + 8, y: y + 15, class: "t halo" }, m.toFixed(1));
+      const pos = D.map((d, i) => ({ x: x(d.p[k]), y: cy + dy[i], r: d === me ? r * 1.9 : r, fill: d === me ? mine : on, op: d === me ? 1 : 0.4, stroke: d === me ? INK : "none", sw: 2.5 }));
+      if (j === 0) { const q = pos[D.indexOf(me)]; el(g, "text", { x: q.x, y: small ? q.y - 14 : cy - H * 0.36, "text-anchor": "middle", class: "t halo" }, me.n); }
+      if (k === 1) P[2] = pos; else C[k] = pos; }); C[1] = null; }
+
+  // 4. Two years
+  { const b = B[3], g = decos[3], size = small ? Math.min(w - 2 * pad - 24, b.bottom - b.top - 44) : Math.min(w * 0.45, h - 150), X = small ? pad + 26 : w - pad - size, Y = small ? b.top + 6 : 84, f = (v) => ((v - 1) / 195) * size;
+    g.style.color = on; g.style.setProperty("--back", back);
+    el(g, "path", { d: `M${X} ${Y}h${size}v${size}z`, fill: on, "fill-opacity": 0.08 });
+    el(g, "line", { x1: X, y1: Y, x2: X + size, y2: Y + size, stroke: on, "stroke-width": 1.5 });
+    el(g, "text", { x: X + size - 10, y: Y + 26, "text-anchor": "end", class: "h" }, "Moved up"); el(g, "text", { x: X + 10, y: Y + size - 12, class: "h" }, "Moved down");
+    [1, 50, 100, 150, 196].forEach((v) => { el(g, "text", { x: X + f(v), y: Y + size + 20, "text-anchor": "middle" }, v); el(g, "text", { x: X - 9, y: Y + f(v) + 5, "text-anchor": "end" }, v); });
+    el(g, "text", { x: X + size / 2, y: Y + size + 40, "text-anchor": "middle" }, "Rank in 2025"); el(g, "text", { x: X, y: Y - 10 }, "Rank in 2026");
+    const r = small ? 3.1 : Math.max(4, size / 125), far = (d) => d.r25 && Math.abs(d.r25 - d.r) >= 10;
+    P[3] = D.map((d) => (d.r25 ? { x: X + f(d.r25), y: Y + f(d.r), r: d === me ? r * 1.8 : r, fill: d === me ? mine : d.g === me.g ? mate : on, op: d === me || (d.g === me.g && !painted) ? 1 : far(d) ? 0.9 : 0.25, stroke: d === me || (d.g === me.g && !painted) ? INK : "none", sw: d === me ? 2.5 : 1.2 } : { x: X + size, y: Y + f(d.r), r: 0, fill: INK, op: 0, stroke: "none", sw: 0 }));
+    [me, ...(small ? ["Panama", "Fiji"] : ["Liechtenstein", "Panama", "Myanmar", "Fiji", "State of Palestine", "Bahrain", "Sri Lanka"]).map(by)].filter((d) => d.r25).forEach((d) => { const p = P[3][D.indexOf(d)], text = `${d.n} ${d.r25} → ${d.r}`, tight = p.x - X < text.length * 7.6, right = (d.r25 > d.r || tight) && p.x + 16 + text.length * 7.4 < w - 6;
+      el(g, "text", { x: p.x + (right ? 1 : -1) * (p.r + 7), y: d.r25 > d.r && !right ? p.y - 12 : p.y + 5, "text-anchor": right ? "start" : d.r25 > d.r ? "middle" : "end", class: "halo " + (d === me ? "t" : "") }, text); }); }
+
+  // 5. Ranges
+  { const b = B[4], g = decos[4], x0 = pad + 34, x1 = w - pad, top = b.top + 26, bot = small ? b.bottom - 6 : h - 40, left = small ? x0 : Math.max(x0, b.plaque + 70), x = (i) => left + (i / 195) * (x1 - left), y = (v) => top + ((v - 1) / 195) * (bot - top), bw = Math.max(1.2, ((x1 - left) / 196) * 0.62);
+    g.style.color = on; g.style.setProperty("--back", back);
+    [1, 50, 100, 150, 196].forEach((v) => { el(g, "line", { x1: left - 6, x2: x1, y1: y(v), y2: y(v), class: "grid" }); el(g, "text", { x: left - 12, y: y(v) + 5, "text-anchor": "end" }, v === 1 ? "1st" : v); });
+    D.forEach((d, i) => { const e = el(g, "line", { x1: x(i), x2: x(i), y1: y(d.lo), y2: y(d.hi) + 1, stroke: d === me ? (painted ? "#fff" : INK) : d.g === me.g ? mate : on, "stroke-opacity": d.g === me.g ? 1 : 0.32, "stroke-width": d === me ? bw * 2.4 : bw }); el(e, "title", {}, `${d.n}: ${ord(d.lo)} to ${ord(d.hi)}`); });
+    P[4] = D.map((d, i) => ({ x: x(i), y: y(d.r), r: d === me ? 7 : Math.min(3.4, bw * 0.9), fill: d === me ? mine : on, op: 1, stroke: d === me ? INK : "none", sw: 2.5 }));
+    [me, ...(small ? ["United Arab Emirates"] : ["United Arab Emirates", "Serbia", "France", "Namibia"]).map(by)].forEach((d) => { const i = D.indexOf(d), over = ["France", "Serbia", "Namibia"].includes(d.n);
+      el(g, "text", { x: d.n === "France" ? x(i) - 4 : x(i), y: over ? y(d.lo) - 8 : y(d.hi) + 18, "text-anchor": d.n === "France" ? "start" : x(i) > x1 - 120 ? "end" : "middle", class: "halo " + (d === me ? "t" : "") }, `${d.n} ${d.lo}–${d.hi}`); }); }
+  layout.P = P; layout.C = C; show();
+}
+function show() {
+  root.dataset.step = step; halls.forEach((h, i) => h.classList.toggle("now", i === step)); decos.slice(0, 5).forEach((g, i) => g.classList.toggle("now", i === step));
+  const put = (c, p, hidden) => { c.style.transform = `translate(${p.x}px,${p.y}px)`; c.style.r = hidden ? 0 : p.r; c.style.fill = p.fill; c.style.fillOpacity = p.op; c.style.stroke = p.stroke; c.style.strokeWidth = hidden ? 0 : p.sw; };
+  dots.forEach((c, i) => put(c, layout.P[step][i])); const front = dots[D.indexOf(me)]; front.parentNode.append(front);
+  clones.forEach((row, k) => row.forEach((c, i) => { const p = layout.C[k]?.[i]; if (p) put(c, step === 2 ? p : { ...p, x: layout.P[step][i].x, y: layout.P[step][i].y }, step !== 2); }));
+  stage.setAttribute("aria-label", halls[step].querySelector("h1,h2").textContent);
+}
+function onScroll() {
+  if (root.dataset.page !== "home") return;
+  const mid = innerHeight / 2, k = halls.findIndex((h) => h.getBoundingClientRect().bottom > mid * 0.75);
+  if (k !== -1 && k !== step) { step = k; show(); }
+}
+function choose(d, go) { me = d; $("find").value = d.n; country(); region(); compare(); if (root.dataset.page === "home") layout(); if (go) location.hash = "country"; }
+
+/* ---------- Country ---------- */
+const rankIn = (k, d = me) => 1 + D.filter((e) => e.p[k] > d.p[k]).length;
+const colour = () => { const b = look() === "b", set = { "--wall": paint(me.g), "--on": onPaint(me.g), "--ground": b ? paint(me.g) : "#fff", "--mine": b ? "#fff" : paint(me.g), "--onmine": b ? INK : onPaint(me.g) }; for (const k in set) root.style.setProperty(k, set[k]); };
+function country() {
+  colour();
+  const mates = D.filter((d) => d.g === me.g), place = 1 + mates.filter((d) => d.r < me.r).length, order = [0, 1, 2, 3, 4, 5].sort((a, b) => rankIn(a) - rankIn(b)), best = order[0], worst = order[5];
+  $("c-region").textContent = me.g; $("c-name").textContent = me.n; document.querySelectorAll(".who").forEach((e) => (e.textContent = me.n));
+  $("c-line").textContent = `${ord(me.r)} of 196 governments, ${ord(place)} of ${mates.length} in the region. Score ${me.s.toFixed(1)} out of 100.`;
+  $("c-line2").textContent = `Strongest: ${low(PILLARS[best][0])}, ${ord(rankIn(best))} in the world. Weakest: ${low(PILLARS[worst][0])}, ${ord(rankIn(worst))}.`;
+  $("c-page").textContent = `PDF page ${me.page}`;
+  const above = order.filter((k) => me.p[k] > mean(mates.map((d) => d.p[k]))).length;
+  $("c-h1").textContent = above === 6 ? `Above the average of its region in all six pillars` : `Above the average of its region in ${above} of six pillars`;
+  rows($("c-rows"), order, me, mates);
+  const lost = W.map((w, k) => (w * (100 - me.p[k])) / 100), top = lost.indexOf(Math.max(...lost)), all = lost.reduce((a, b) => a + b);
+  $("c-h2").textContent = `${lost[top].toFixed(0)} of the ${all.toFixed(0)} missing points are in ${low(PILLARS[top][0])}`;
+  tanks($("c-tanks"), lost, top);
+  if (me.r25) { $("c-h3").textContent = me.r25 === me.r ? "The same rank as a year ago" : `${me.r25 > me.r ? "Up" : "Down"} ${Math.abs(me.r25 - me.r)} places in a year`; const w = me.m25 - me.r25; $("c-p3").textContent = w === 0 ? "The new weights did not change its rank." : w > 0 ? `The new weights worked against it: on their own they cost ${w} place${w > 1 ? "s" : ""}.` : `The new weights helped: on their own they give ${-w} place${w < -1 ? "s" : ""}.`; year($("c-year")); }
+  else { $("c-h3").textContent = "New in the 2026 edition"; $("c-p3").textContent = ""; $("c-year").replaceChildren(); }
+  $("c-pick").replaceChildren(...PILLARS.map((p, k) => new Option(p[0], k, k === top, k === top))); slider(true);
+  const near = D.filter((d) => d !== me).map((d) => [Math.sqrt(W.reduce((a, w, k) => a + (w / 100) * (d.p[k] - me.p[k]) ** 2, 0)), d]).sort((a, b) => a[0] - b[0]).slice(0, 4);
+  $("c-like").replaceChildren(...near.map(([q, d]) => { const e = document.createElement("p"); e.innerHTML = `<b></b><span></span>`; e.children[0].textContent = d.n; e.children[1].textContent = `${ord(d.r)}, score ${d.s.toFixed(1)}. ${d.g}`; return e; }));
+}
+const fresh = (host, w, h) => { host.replaceChildren(); const s = el(host, "svg", { viewBox: `0 0 ${w} ${h}` }); return s; };
+const wide = (host) => Math.max(320, host.clientWidth || Math.min(innerWidth - 36, 1090));
+function rows(host, order, d, mates) {
+  const w = wide(host), small = w < 700, H = small ? 78 : 66, s = fresh(host, w, H * 6 + 30), x0 = small ? 6 : 330, x1 = small ? w - 8 : w - 130, x = (v) => x0 + (v / 100) * (x1 - x0);
+  order.forEach((k, j) => { const y = j * H + (small ? 50 : 34), m = mean(mates.map((e) => e.p[k])), all = mean(D.map((e) => e.p[k]));
+    el(s, "text", { x: small ? 0 : 0, y: small ? y - 24 : y - 2, class: "t" }, PILLARS[k][0]); if (!small) el(s, "text", { x: 0, y: y + 17, class: "s" }, PILLARS[k][1]);
+    el(s, "text", { x: w, y: small ? y - 24 : y + 7, "text-anchor": "end", class: small ? "t" : "h" }, ord(rankIn(k, d)));
+    el(s, "line", { x1: x(0), x2: x(100), y1: y, y2: y, stroke: "var(--thin)" });
+    D.forEach((e) => el(s, "line", { x1: x(e.p[k]), x2: x(e.p[k]), y1: y - 9, y2: y + 9, stroke: "currentColor", "stroke-width": 1.4, "stroke-opacity": 0.3 }));
+    el(s, "line", { x1: x(all), x2: x(all), y1: y - 17, y2: y + 17, stroke: "currentColor", "stroke-width": 3 });
+    const q = x(m); el(s, "path", { d: `M${q} ${y - 8}l8 8l-8 8l-8 -8z`, fill: "var(--ground)", stroke: "currentColor", "stroke-width": 2 });
+    el(s, "circle", { cx: x(d.p[k]), cy: y, r: small ? 10 : 12, fill: "var(--mine)", stroke: "currentColor", "stroke-width": 2.5 }); });
+  [0, 50, 100].forEach((v) => el(s, "text", { x: x(v), y: H * 6 + 20, "text-anchor": v ? (v === 100 ? "end" : "middle") : "start", class: "s" }, v));
+}
+function tanks(host, lost, top) {
+  const w = wide(host), small = w < 700, h = small ? 250 : 300, s = fresh(host, w, h + (small ? 186 : 78)), gap = small ? 5 : 12, full = w - gap * 5; let x = 0;
+  W.forEach((v, k) => { const bw = (v / 100) * full, fill = (me.p[k] / 100) * h;
+    el(s, "rect", { x, y: 0, width: bw, height: h, fill: "var(--empty)" }); el(s, "rect", { x, y: h - fill, width: bw, height: fill, fill: "var(--mine)" }); el(s, "line", { x1: x, x2: x + bw, y1: h - fill, y2: h - fill, stroke: "currentColor", "stroke-width": 2.5 });
+    const room = h - fill > 34; el(s, "text", { x: x + bw / 2, y: room ? (h - fill) / 2 + 8 : h - fill + 24, "text-anchor": "middle", class: k === top || !small ? "h" : "t" }, "−" + lost[k].toFixed(small ? 0 : 1)).style.color = room ? "" : "var(--onmine)";
+    if (small) { const t = el(s, "text", { transform: `translate(${x + bw / 2 + 5} ${h + 12}) rotate(90)`, class: "t" }, PILLARS[k][0]); void t; }
+    else { const words = PILLARS[k][0].split(" "), a = words.length > 2 ? words.slice(0, -1).join(" ") : words[0], b = words.length > 1 ? words.at(-1) : ""; el(s, "text", { x, y: h + 22, class: "t" }, a); if (b) el(s, "text", { x, y: h + 41, class: "t" }, b); el(s, "text", { x, y: h + 62, class: "s" }, `weighs ${v}%`); }
+    x += bw + gap; });
+}
+function year(host) {
+  const w = wide(host), small = w < 700, s = fresh(host, w, small ? 210 : 230), v = [me.r25, me.m25, me.r], lo = Math.min(...v), hi = Math.max(...v), span = Math.max(6, hi - lo), y = (r) => 60 + ((r - lo) / span) * 90, X = [w * 0.06 + 20, w * 0.46, w * 0.88 - (small ? 14 : 30)], cap = small ? ["2025", "2025, new weights", "2026"] : ["Rank in 2025", "2025 scores with the weights of 2026", "Rank in 2026"];
+  el(s, "path", { d: X.map((x, i) => `${i ? "L" : "M"}${x} ${y(v[i])}`).join(""), fill: "none", stroke: "currentColor", "stroke-width": 3 });
+  X.forEach((x, i) => { el(s, "circle", { cx: x, cy: y(v[i]), r: i === 1 ? 9 : 14, fill: i === 1 ? "var(--ground)" : "var(--mine)", stroke: "currentColor", "stroke-width": 3 }); el(s, "text", { x, y: y(v[i]) - 24, "text-anchor": "middle", class: "h" }, ord(v[i])); el(s, "text", { x, y: small ? 200 : 214, "text-anchor": "middle" }, cap[i]); });
+}
+function slider(reset) {
+  const k = +$("c-pick").value, input = $("c-slide"); input.min = me.p[k]; input.max = 100; if (reset === true) input.value = Math.min(100, me.p[k] + 10);
+  const to = Math.max(me.p[k], +input.value), s = me.s + (W[k] * (to - me.p[k])) / 100, others = D.filter((d) => d !== me), rank = 1 + others.filter((d) => d.s > s + 1e-9).length;
+  $("c-out").textContent = `${PILLARS[k][0]} from ${me.p[k].toFixed(1)} to ${to.toFixed(1)}: rank ${ord(rank)} instead of ${ord(me.r)}.`;
+  const host = $("c-ladder"), w = wide(host), small = w < 700, list = [...others, { n: me.n, s, g: me.g, mine: true }].sort((a, b) => b.s - a.s), at = rank - 1, from = Math.max(0, Math.min(list.length - 12, at - 4)), show = list.slice(from, from + 12), svg = fresh(host, w, 12 * 30 + 6), x0 = small ? 190 : 300, lo = show.at(-1).s - 0.5, hi = show[0].s + 0.5, x = (v) => x0 + ((v - lo) / (hi - lo)) * (w - x0 - 60);
+  show.forEach((d, i) => { const y = i * 30 + 20, passed = !d.mine && d.s < s && d.s > me.s; if (d.mine) el(svg, "rect", { x: 0, y: y - 19, width: w, height: 28, fill: "var(--mine)" });
+    const t = [el(svg, "text", { x: 8, y, class: d.mine ? "t" : "" }, `${from + i + 1}`), el(svg, "text", { x: 48, y, class: d.mine ? "t" : "" }, d.n), el(svg, "text", { x: w - 8, y, "text-anchor": "end", class: d.mine ? "t" : "" }, d.s.toFixed(1))]; if (d.mine) t.forEach((e) => (e.style.color = "var(--onmine)"));
+    el(svg, "circle", { cx: x(d.s), cy: y - 5, r: d.mine ? 9 : 6, fill: d.mine || passed ? "var(--ground)" : "currentColor", stroke: "currentColor", "stroke-width": 2 }); });
+}
+
+/* ---------- Region ---------- */
+function region() {
+  const set = D.filter((d) => d.g === me.g), m = mean(set.map((d) => d.s)), all = mean(D.map((d) => d.s)), host = $("r-rows");
+  $("r-name").textContent = me.g; $("r-line").textContent = `${set.length} governments. Average score ${m.toFixed(1)}, ${Math.abs(m - all) < 1 ? "about the same as" : m > all ? "above" : "below"} the world average of ${all.toFixed(1)}.`;
+  $("r-h1").textContent = `${set[0].n} leads, ${set.at(-1).n} is last`;
+  const w = wide(host), small = w < 700, H = 36, s = fresh(host, w, set.length * H + 34), x0 = small ? 128 : 260, x1 = w - (small ? 44 : 110), x = (v) => x0 + (v / 90) * (x1 - x0);
+  [[m, "region"], [all, "world"]].forEach(([v, t], i) => { el(s, "line", { x1: x(v), x2: x(v), y1: 0, y2: set.length * H + 4, stroke: "currentColor", "stroke-width": i ? 1.5 : 3, "stroke-dasharray": i ? "5 4" : "" }); });
+  el(s, "text", { x: x(m), y: set.length * H + 24, "text-anchor": "middle" }, "averages of the region and the world");
+  set.forEach((d, i) => { const y = i * H + 24; el(s, "text", { x: 0, y, class: "t" }, d.n); el(s, "line", { x1: x(0), x2: x(d.s), y1: y - 5, y2: y - 5, stroke: "var(--thin)", "stroke-width": 2 }); el(s, "circle", { cx: x(d.s), cy: y - 5, r: 10, fill: "var(--mine)", stroke: "currentColor", "stroke-width": 2 });
+    if (!small) el(s, "text", { x: x(d.s) + 18, y, class: "halo" }, d.s.toFixed(1)); el(s, "text", { x: w, y, "text-anchor": "end", class: "t" }, ord(d.r)); });
+  const over = [0, 1, 2, 3, 4, 5].filter((k) => mean(set.map((d) => d.p[k])) > mean(D.map((d) => d.p[k])));
+  $("r-h2").textContent = over.length === 6 ? "Above the world average in all six pillars" : over.length === 0 ? "Below the world average in all six pillars" : `Above the world average in ${over.map((k) => low(PILLARS[k][0])).join(", ").replace(/, ([^,]*)$/, " and $1")}, below in the rest`;
+  $("r-note").textContent = `Simple means of ${set.length} and of 196 governments, from the published pillar scores.`;
+  $("r-story").hidden = me.g !== "South and Central Asia";
+  const h2 = $("r-pillars"), w2 = wide(h2), sm = w2 < 700, R = sm ? 62 : 48, q = fresh(h2, w2, 6 * R + 10), a0 = sm ? 6 : 260, a1 = w2 - 70, X = (v) => a0 + (v / 100) * (a1 - a0);
+  [0, 1, 2, 3, 4, 5].map((k) => [mean(set.map((d) => d.p[k])) - mean(D.map((d) => d.p[k])), k]).sort((p, c) => c[0] - p[0]).map((p) => p[1]).forEach((k, i) => { const y = i * R + (sm ? 42 : 28), a = mean(set.map((d) => d.p[k])), b = mean(D.map((d) => d.p[k])); el(q, "text", { x: 0, y: sm ? y - 18 : y + 5, class: "t" }, PILLARS[k][0]); el(q, "line", { x1: X(b), x2: X(a), y1: y, y2: y, stroke: "currentColor", "stroke-width": 5 }); el(q, "line", { x1: X(b), x2: X(b), y1: y - 14, y2: y + 14, stroke: "currentColor", "stroke-width": 3 }); el(q, "circle", { cx: X(a), cy: y, r: 11, fill: "var(--mine)", stroke: "currentColor", "stroke-width": 2.5 }); el(q, "text", { x: w2, y: sm ? y - 18 : y + 6, "text-anchor": "end", class: "t" }, (a > b ? "+" : "−") + Math.abs(a - b).toFixed(1)); });
+}
+
+/* ---------- Compare ---------- */
+let trio = ["Uzbekistan", "Kazakhstan", "Viet Nam"];
+const SHAPE = [(x, y) => ["circle", { cx: x, cy: y, r: 9 }], (x, y) => ["rect", { x: x - 8, y: y - 8, width: 16, height: 16 }], (x, y) => ["path", { d: `M${x} ${y - 11}l11 19h-22z` }], (x, y) => ["path", { d: `M${x} ${y - 11}l11 11l-11 11l-11 -11z` }]], TONE = ["#141414", "#ffffff", "#8b8b8b", "#d9d9d9"];
+function compare() {
+  const set = trio.map(by), who = $("m-who");
+  $("m-pages").textContent = [...new Set(set.map((d) => +d.page))].sort((a, b) => a - b).join(", ").replace(/, ([^,]*)$/, " and $1");
+  who.replaceChildren(...set.map((d, i) => { const l = document.createElement("label"), s = el(null, "svg", { viewBox: "0 0 30 30", width: 26, height: 26 }); const [n, a] = SHAPE[i](15, 15); el(s, n, { ...a, fill: i ? TONE[i] : "var(--mine)", stroke: "currentColor", "stroke-width": 2.5 }); s.style.cssText = "width:26px;margin:0"; const inp = Object.assign(document.createElement("input"), { value: d.n }); inp.setAttribute("list", "names"); inp.setAttribute("aria-label", "Government " + (i + 1)); inp.onchange = () => { if (by(inp.value)) { trio[i] = inp.value; compare(); } }; l.append(s, inp); return l; }));
+  const gaps = [0, 1, 2, 3, 4, 5].map((k) => [Math.max(...set.map((d) => d.p[k])) - Math.min(...set.map((d) => d.p[k])), k]).sort((a, b) => b[0] - a[0]);
+  $("m-h").textContent = `Most apart in ${low(PILLARS[gaps[0][1]][0])}, closest in ${low(PILLARS[gaps[5][1]][0])}`;
+  const host = $("m-rows"), w = wide(host), small = w < 700, H = small ? 104 : 88, s = fresh(host, w, 6 * H + 26), x0 = small ? 14 : 330, x1 = small ? w - 14 : w - 90, x = (v) => x0 + (v / 100) * (x1 - x0);
+  gaps.forEach(([g, k], j) => { const y = j * H + (small ? 66 : 42), v = set.map((d) => d.p[k]); el(s, "text", { x: 0, y: small ? y - 40 : y - 2, class: "t" }, PILLARS[k][0]); if (!small) el(s, "text", { x: 0, y: y + 17, class: "s" }, PILLARS[k][1]);
+    el(s, "rect", { x: x(Math.min(...v)), y: y - 30, width: Math.max(2, x(Math.max(...v)) - x(Math.min(...v))), height: 60, fill: "var(--empty)" });
+    set.forEach((d, i) => { const ly = y + (i - (set.length - 1) / 2) * 20; el(s, "line", { x1: x(0), x2: x(100), y1: ly, y2: ly, stroke: "var(--thin)" }); const [n, a] = SHAPE[i](x(d.p[k]), ly); el(s, n, { ...a, fill: i ? TONE[i] : "var(--mine)", stroke: "currentColor", "stroke-width": 2.5 }); }); el(s, "text", { x: w, y: small ? y - 40 : y + 6, "text-anchor": "end", class: small ? "t" : "h" }, g.toFixed(0) + (small ? " apart" : "")); });
+  [0, 50, 100].forEach((v) => el(s, "text", { x: x(v), y: 6 * H + 18, "text-anchor": v ? (v === 100 ? "end" : "middle") : "start", class: "s" }, v)); if (!small) el(s, "text", { x: w, y: 6 * H + 18, "text-anchor": "end", class: "s" }, "gap");
+  table($("m-table"), set);
+}
+function table(host, set) {
+  const t = document.createElement("table"), head = t.createTHead().insertRow(), body = t.createTBody(); ["Government", "Rank", "Score", ...PILLARS.map((p) => p[0]), "Rank in 2025"].forEach((h) => { const c = document.createElement("th"); c.scope = "col"; c.textContent = h; head.append(c); });
+  set.forEach((d) => { const r = body.insertRow(); [d.n, d.r, d.s.toFixed(2), ...d.p.map((v) => v.toFixed(2)), d.r25 ?? "new"].forEach((v) => (r.insertCell().textContent = v)); }); host.replaceChildren(t);
+}
+
+/* ---------- Start ---------- */
+$("names").replaceChildren(...[...D].sort((a, b) => a.n.localeCompare(b.n)).map((d) => new Option(d.n)));
+$("find").onchange = (e) => { const d = by(e.target.value) ?? D.find((q) => q.n.toLowerCase().startsWith(e.target.value.trim().toLowerCase())); if (d) choose(d); };
+$("find").onfocus = (e) => e.target.select();
+$("c-pick").onchange = () => slider(true); $("c-slide").oninput = () => slider(false);
+function draw() { colour(); if (root.dataset.page === "home") layout(); country(); region(); compare(); }
+function route() { root.dataset.page = ["home", "country", "region", "compare", "data"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home"; if (root.dataset.page === "data") table($("d-table"), D); draw(); scrollTo(0, 0); }
+document.querySelectorAll("[data-set]").forEach((b) => (b.onclick = () => setLook(b.dataset.set)));
+function setLook(l) { root.dataset.look = l; document.querySelectorAll("[data-set]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.set === l)); draw(); }
+const ask = new URLSearchParams(location.search);
+if (by(ask.get("c"))) me = by(ask.get("c"));
+$("find").value = me.n;
+setLook(ask.get("look") === "b" ? "b" : "a"); route();
+addEventListener("hashchange", route); addEventListener("scroll", onScroll, { passive: true });
+let wait; addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(draw, 120); });
+document.fonts.ready.then(draw);
+if (ask.has("hall")) { root.style.scrollBehavior = "auto"; setTimeout(() => { halls[+ask.get("hall") - 1].scrollIntoView(); onScroll(); }, 300); }
+</script>
+</body>
+</html>

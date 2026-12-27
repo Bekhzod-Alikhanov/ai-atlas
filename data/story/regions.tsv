@@ -1,0 +1,29 @@
+# What the regional chapters of the report say. One line is one fact, fields are split by tabs.
+# region, kind, edition, PDF page, text, words that must stand on that page (split by |).
+North America	strong	2026	51	The United States holds 84% of the world's recorded stock of AI chips.	84% of the world's recorded GPU stock
+North America	weak	2026	49	On algorithmic transparency the United States scores zero and Canada 50.	US scores zero on Algorithmic Transparency and Canada 50
+North America	new	2026	51	Canada's new national strategy, AI for All, puts weight on computing infrastructure under Canadian control.	AI for All|computing infrastructure under Canadian control
+Western Europe	strong	2026	55	All 24 countries get full marks for their rules on personal data, and each has an authority that watches over them.	All 24 countries assessed in the region receive full credit for Personal Data Protection Regulation|Data Protection Authority
+Western Europe	weak	2026	56	Computing power is the lowest score of the region, although it hosts 26% of the world's recorded data centres.	Compute Capacity is the region's lowest-scoring dimension|26% of the world's recorded data centres
+Western Europe	new	2026	57	The EU ordered LUMI-AI, a supercomputer for €387.8 million, to be installed in Finland.	LUMI-AI|€387.8 million|installed in Finland
+Eastern Europe	strong	2026	62	Second of the nine regions on governance. All 21 countries have a data protection authority.	second of nine on Governance|All 21 countries have Personal Data Protection Regulation and a Data Protection Authority
+Eastern Europe	weak	2026	63	All its countries together hold around 5,000 recorded AI chips of the H100 class, less than 0.5% of the stock of Malaysia.	around 5,000 recorded operational H100 equivalents, less than 0.5% of Malaysia's stock
+Eastern Europe	new	2026	63	The national AI law of Poland entered into force in August.	Poland's national AI legislation entered into force in August
+East Asia	strong	2026	67	On policy capacity the region stands 15.55 points above the world average.	Policy Capacity, where it scores 15.55 points above the global average
+East Asia	weak	2026	68	On algorithmic transparency it scores 27.78, the world 49.23. No other indicator falls further behind.	scoring 27.78 against a global average of 49.23|largest negative deviation
+East Asia	new	2026	67	In 2026 it passed more AI laws than any place outside the EU.	passed more AI laws than anywhere outside the EU
+Middle East and North Africa	strong	2026	73	First of the nine regions on graduates in science and technology: 73.33, the world 53.59.	first of nine regions on Graduates in STEM (73.33 vs 53.59)
+Middle East and North Africa	weak	2026	74	Little of its electricity comes from nuclear and renewable sources: 13.53, the world 44.72.	Nuclear and Renewables score of 13.53 compared to a global average of 44.72
+Middle East and North Africa	new	2026	75	Egypt approved a national framework for the governance of AI in March. Morocco began to carry out its plan for 2030 in September.	approved a National AI Governance Framework in March|In September, Morocco began the implementation of its Morocco AI 2030 plan
+South and Central Asia	strong	2026	78	Policy capacity averages 52.00, more than ten points above the world.	Policy Capacity: it averages 52.00, more than ten points above the global average
+South and Central Asia	weak	2026	78	Computing power is the weakest dimension of the region: 12.19 points on average.	weakest dimension is Compute Capacity|12.19
+South and Central Asia	new	2026	80	Türkiye announced a public fund of $3 billion for computing power.	Türkiye announced a $3 billion public compute fund
+Latin America and the Caribbean	strong	2026	83	23 of 33 countries offer adults training in AI and digital skills.	23 of 33 countries offer AI and digital training for adults
+Latin America and the Caribbean	weak	2026	84	Only 12 of 33 countries have a national AI strategy.	Just 12 of 33 countries have a national AI strategy
+Latin America and the Caribbean	new	2026	86	Chile launched Latam-GPT, built with more than 60 institutions from 15 countries.	Latam-GPT, built with contributions from more than 60 institutions in 15 countries|Chile's National Centre for Artificial Intelligence
+Sub-Saharan Africa	strong	2026	89	41 of its 48 countries get full marks for their rules on personal data.	Personal Data Protection Regulation|41 of its 48 countries scoring full marks
+Sub-Saharan Africa	weak	2026	90	Last of the nine regions on access to electricity: 55.85, the world 86.97.	ranks last on Electricity Access (55.85 vs 86.97)
+Sub-Saharan Africa	new	2026	91	Ghana launched its national strategy in April, with a package of $270 million behind it.	Ghana launched its National AI Strategy|in April 2026, backed by a $270 million package
+Pacific	strong	2026	95	All 13 countries score above the world average on digital skills.	All 13 countries score above the global average on Digital Skills
+Pacific	weak	2026	95	Ten of the 13 countries have no recorded data centre of their own.	Ten of the 13 countries have no recorded domestic data centres
+Pacific	new	2026	96	Since 2026 every member of the Pacific Islands Forum is connected to an undersea cable.	every member of the Pacific Islands Forum was connected for the first time to undersea telecommunications cables

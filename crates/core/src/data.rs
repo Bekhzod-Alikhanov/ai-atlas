@@ -73,3 +73,75 @@ pub fn find(name: &str) -> Option<usize> {
 pub fn overall(c: &Country) -> f64 {
     c.pillars.iter().zip(PILLAR_WEIGHTS).map(|(p, w)| p * w).sum()
 }
+
+/// The score in the middle: half of the governments stand above it, half below.
+pub fn median_score() -> f64 {
+    let mut v: Vec<f64> = countries().iter().map(overall).collect();
+    v.sort_by(f64::total_cmp);
+    (v[v.len() / 2 - 1] + v[v.len() / 2]) / 2.0
+}
+
+/// Lower case letters and dashes only.
+pub fn slug(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.to_lowercase().chars() {
+        out.push(match c {
+            'a'..='z' | '0'..='9' => c,
+            'à'..='å' => 'a',
+            'ç' => 'c',
+            'è'..='ë' => 'e',
+            'ì'..='ï' => 'i',
+            'ñ' => 'n',
+            'ò'..='ö' => 'o',
+            'ù'..='ü' => 'u',
+            _ => '-',
+        });
+    }
+    while out.contains("--") {
+        out = out.replace("--", "-");
+    }
+    out.trim_matches('-').to_string()
+}
+
+/// Names people type for a country, next to the name of the table and the one of the report.
+const ALSO: [(&str, &str); 24] = [
+    ("usa", "United States"),
+    ("us", "United States"),
+    ("america", "United States"),
+    ("uk", "United Kingdom"),
+    ("britain", "United Kingdom"),
+    ("great-britain", "United Kingdom"),
+    ("england", "United Kingdom"),
+    ("uae", "United Arab Emirates"),
+    ("emirates", "United Arab Emirates"),
+    ("korea", "South Korea"),
+    ("dprk", "North Korea"),
+    ("turkey", "Türkiye"),
+    ("vietnam", "Viet Nam"),
+    ("ivory-coast", "Côte d'Ivoire"),
+    ("czech-republic", "Czechia"),
+    ("cape-verde", "Cabo Verde"),
+    ("swaziland", "Eswatini"),
+    ("burma", "Myanmar"),
+    ("nauru", "Naoero"),
+    ("palestine", "State of Palestine"),
+    ("drc", "DR Congo"),
+    ("brunei", "Brunei Darussalam"),
+    ("macedonia", "North Macedonia"),
+    ("east-timor", "Timor-Leste"),
+];
+
+/// A country by what a person typed: any case, without accents, a former name or only the beginning.
+pub fn search(query: &str) -> Option<usize> {
+    let q = slug(query);
+    if q.is_empty() {
+        return None;
+    }
+    let all = countries();
+    let exact = |c: &Country| slug(c.name) == q || slug(c.source_name) == q;
+    all.iter()
+        .position(exact)
+        .or_else(|| ALSO.iter().find(|(word, _)| *word == q).and_then(|(_, name)| find(name)))
+        .or_else(|| all.iter().position(|c| slug(c.name).starts_with(&q)))
+        .or_else(|| all.iter().position(|c| slug(c.name).split('-').any(|w| w.starts_with(&q))))
+}

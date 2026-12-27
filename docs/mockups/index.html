@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-look="a" data-page="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mockup. AI Readiness Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;700;800&family=Piazzolla:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<header class="top">
+  <a class="name" href="#home">AI Readiness Atlas</a>
+  <nav><a href="#home">World</a><a href="#country">Countries</a><a href="#region">Regions</a><a href="#compare">Compare</a><a href="#data">Data and method</a></nav>
+</header>
+
+<main id="home" class="page">
+  <div class="stage"><svg id="stage" role="img"></svg></div>
+  <section class="hall" data-step="0">
+    <h1>How ready is each government to use AI for&nbsp;the&nbsp;public?</h1>
+    <div class="intro"><p class="lead">196 governments, scored from 0 to 100. The United States leads with 82.7. Half of all governments score below 40.</p>
+    <label class="find"><span>Find a country</span><input id="find" list="names" value="Uzbekistan" autocomplete="off"><datalist id="names"></datalist></label></div>
+    <div class="plaque"><b>Each dot is one government.</b> Further right means a higher score. The dots of the same region light up. <a href="#data">See it as a table</a>
+      <small>Oxford Insights, Government AI Readiness Index 2026, PDF pages 118–130. Ranks are published; overall scores are our sum of the six published pillars.</small></div>
+  </section>
+  <section class="hall" data-step="1">
+    <h2>North America averages 79, the Pacific 27.</h2>
+    <p class="lead">The same dots, sorted into nine regions. The tall mark is the average of the region.</p>
+    <div class="plaque"><b>Wide spread inside regions.</b> East Asia runs from Singapore at 75 to North Korea at 11. <a href="#region">Enter a region</a>
+      <small>Regions follow the Framework and Methodology Report 2026, PDF page 70. North America is only two countries.</small></div>
+  </section>
+  <section class="hall" data-step="2">
+    <h2>The world does best on governance and worst on AI infrastructure.</h2>
+    <p class="lead">Six pillars make the score. Every row shows all 196 governments again.</p>
+    <div class="plaque"><b>The tall mark is the world average.</b> 57.8 for governance, 35.2 for AI infrastructure. <a href="#country">See one country</a>
+      <small>Pillar scores: Oxford Insights, 2026, PDF pages 118–130. Averages are simple means of 196 governments.</small></div>
+  </section>
+  <section class="hall" data-step="3">
+    <h2>86 governments moved ten places or more in one year.</h2>
+    <p class="lead">Every dot compares two ranks: 2025 from left to right, 2026 from top to bottom. On the line nothing changed.</p>
+    <div class="plaque"><b>Not all of it is progress.</b> The authors changed the weights and added indicators. New weights alone move 5 governments that far.
+      <small>Oxford Insights, 2025 and 2026. 195 governments; Kosovo is new in 2026. The report asks to compare years with caution (PDF page 98).</small></div>
+  </section>
+  <section class="hall" data-step="4">
+    <h2>With other weights, a typical rank could sit anywhere in a range of 34 places.</h2>
+    <p class="lead">The weights are a choice of the authors. Each bar shows the best and the worst rank a government gets under any other choice.</p>
+    <div class="plaque"><b>France barely moves: 1st to 8th.</b> The United Arab Emirates runs from 15th to 109th. <a href="#data">Try your own weights</a>
+      <small>Our calculation. We vary the weights between three groups of pillars and keep the published proportions inside each group.</small></div>
+  </section>
+</main>
+
+<main id="country" class="page">
+  <div class="wall"><div class="in">
+    <p class="crumb"><a href="#region" id="c-region"></a></p>
+    <h1 id="c-name"></h1>
+    <p class="big" id="c-line"></p>
+    <p class="big" id="c-line2"></p>
+  </div></div>
+  <section class="room in"><h2 id="c-h1"></h2><p class="lead">Every tick is a government. The large dot is <span class="who"></span>. The diamond is the average of its region, the short line the world average.</p><div id="c-rows"></div>
+    <div class="plaque"><small>Oxford Insights, 2026, <span id="c-page"></span>. Ranks of single pillars are our count from the published scores.</small></div></section>
+  <section class="room in"><h2 id="c-h2"></h2><p class="lead">Each vessel is a pillar. The wider the vessel, the more it weighs in the score. The empty part is what is missing.</p><div id="c-tanks"></div>
+    <div class="plaque"><small>Our count: weight of the pillar times the points missing to 100. Weights: Framework and Methodology Report 2026, PDF page 19.</small></div></section>
+  <section class="room in"><h2 id="c-h3"></h2><p class="lead" id="c-p3"></p><div id="c-year"></div>
+    <div class="plaque"><small>The middle step is our count: scores of 2025 with the weights of 2026. The rest of the change also contains new indicators, so it is not pure progress.</small></div></section>
+  <section class="room in"><h2>What if one pillar were higher?</h2>
+    <div class="try"><label for="c-pick">Pillar</label><select id="c-pick"></select><input id="c-slide" type="range" step="0.5"><output id="c-out"></output></div><div id="c-ladder"></div>
+    <div class="plaque"><small>A scenario, not a forecast. Only the published formula is used, all other governments stand still.</small></div></section>
+  <section class="room in"><h2>Governments with the most similar profile</h2><div id="c-like" class="like"></div>
+    <p class="take"><a href="#compare">Compare them</a><a href="#country">Dossier, PDF</a><a href="#data">Row as CSV</a><a href="#country">Copy the citation</a></p></section>
+</main>
+
+<main id="region" class="page">
+  <div class="wall"><div class="in"><h1 id="r-name"></h1><p class="big" id="r-line"></p></div></div>
+  <section class="room in"><h2 id="r-h1"></h2><div id="r-rows"></div>
+    <div class="plaque"><small>Oxford Insights, 2026, PDF pages 118–130. Overall scores are our sum of the six published pillars.</small></div></section>
+  <section class="room in"><h2 id="r-h2"></h2><p class="lead">The dot is the average of the region, the short line the world average.</p><div id="r-pillars"></div>
+    <div class="plaque"><small id="r-note"></small></div></section>
+  <section class="room in story" id="r-story"><h2>Central Asia: five neighbours, two heights</h2><p class="lead">Kazakhstan and Uzbekistan stand near the top quarter of the world. Kyrgyzstan, Tajikistan and Turkmenistan stand far lower. A walk in eight steps, every fact with its page.</p><p class="take"><a href="#region">Start the walk</a></p></section>
+</main>
+
+<main id="compare" class="page">
+  <section class="room in first"><h1 class="mid" id="m-h"></h1><p class="lead">Add up to four governments. Change them by typing a name.</p><div class="chosen" id="m-who"></div><div id="m-rows"></div>
+    <div class="plaque"><small>Oxford Insights, 2026, PDF pages <span id="m-pages"></span>. Points of difference are in points of the pillar, not of the overall score.</small></div></section>
+  <section class="room in"><h2>The same in numbers</h2><div class="scroll" id="m-table"></div></section>
+</main>
+
+<main id="data" class="page"><section class="room in first"><h1 class="mid">All 196 governments</h1><p class="lead">Sort by any column. Download the table as CSV, licence CC BY-SA 4.0.</p><div class="scroll" id="d-table"></div></section></main>
+
+<div class="switch" role="group" aria-label="Mockup controls"><span>Mockup</span><button data-set="a">1. White gallery</button><button data-set="b">2. Painted rooms</button></div>
+<script src="data.js"></script>
+<script src="mockup.js"></script>
+</body>
+</html>

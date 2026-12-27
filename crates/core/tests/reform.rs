@@ -1,5 +1,5 @@
 //! Expected numbers come from a separate calculation in Python over the same table.
-use terraces_core::*;
+use atlas_core::*;
 
 const INFRA: usize = 1;
 const RESILIENCE: usize = 5;

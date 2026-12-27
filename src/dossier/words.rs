@@ -1,179 +1,95 @@
-//! Words of the dossier. A new language is one more `Words` and one more arm in the sentences.
+//! Words of the dossier. Headlines that the page of the country has as well are taken from there.
 
-use crate::i18n::{Lang, ordinal, percent};
+use crate::i18n::{ordinal, percent};
+use crate::pages::{list, the};
 
-pub struct Words {
-    pub kind: &'static str,
-    pub edition: &'static str,
-    pub overall: &'static str,
-    pub reading: &'static str,
-    pub weights_title: &'static str,
-    /// Published weights, one pole alone three times, best and worst point of the map.
-    pub weights: [&'static str; 6],
-    pub groups: &'static str,
-    pub pillars_title: &'static str,
-    pub pillar_heads: [&'static str; 7],
-    pub together: &'static str,
-    pub ten: &'static str,
-    pub gap_heads: [&'static str; 7],
-    pub overall_row: &'static str,
-    pub ways: [&'static str; 2],
-    pub passed: &'static str,
-    pub scenario_note: &'static str,
-    pub own_scenario: &'static str,
-    pub reports_title: &'static str,
-    pub sources_title: &'static str,
-    pub source_index: &'static str,
-    pub source_method: &'static str,
-    pub counted: &'static str,
-    pub licence: &'static str,
-    pub limits_title: &'static str,
-    pub limits: [&'static str; 4],
+pub const TICKS: &str = "Every tick is a government, from 0 to 100 points. The large dot is this country, the diamond the average of its region, the tall line the average of the world.";
+pub const VESSELS: &str =
+    "Each vessel is a pillar. The wider the vessel, the more it weighs in the score. The pale part is what is missing.";
+pub const YEAR: &str = "The line joins only what can be compared: the same scores under the old and the new weights. That middle step is our calculation. The scores of 2026 also contain new indicators, so the rest is not pure progress. The report asks to compare years with caution (PDF page 98).";
+pub const RELIEF: &str = "Every point of the model is one mix of weights: the closer to a corner, the more that group counts. Height is the rank, one sheet for one place. The pin marks the published weights.";
+pub const GROUPS: &str = "The three groups are ours. Policy and governance: policy capacity, governance and public sector adoption. Technology: AI infrastructure, development and diffusion. Inside a group the published proportions stay. All ranks except the first are our count.";
+pub const NUMBERS: &str = "Rank with +10 is a scenario: this pillar alone gains ten points, but not more than 100, and all other governments stand still.";
+pub const HEADS: [&str; 8] = ["Pillar", "Weight", "Score", "Region", "World", "Rank", "Points lost", "Rank with +10"];
+pub const GAP_HEADS: [&str; 7] = ["Pillar", "Weight", "Now", "Goal", "Gap in the score", "Shortest", "Even"];
+pub const SCENARIO: &str = "A scenario, not a forecast. The goal stands still, and points of the index say nothing about cost, time or difficulty.";
+pub const COUNTED: &str = "Our count from the published pillar scores: overall score, averages, ranks of single pillars and under other weights, points lost, gaps and plans. With the published weights it repeats 192 of 196 printed ranks; the other four differ by one place.";
+pub const LICENCE: &str = "The index reports are published under CC BY-SA 4.0. This dossier adapts them and is shared under the same licence. Oxford Insights has not endorsed it.";
+pub const LIMITS: [&str; 3] = [
+    "It is not a position of Oxford Insights and not a forecast. In every scenario other governments stand still; in reality they move too.",
+    "A better rank is not the same as progress: weights and some indicators changed between 2025 and 2026.",
+    "93.4% of the data points of 2026 are observed, the rest is estimated by the authors (Report 2026, PDF page 8).",
+];
+
+pub fn goal_title(goal: &str) -> String {
+    format!("What it takes to pass {}", the(goal))
 }
 
-pub fn words(lang: Lang) -> &'static Words {
-    match lang {
-        Lang::En => &EN,
-    }
+pub fn goal_ahead(goal: &str, rank: u16, points: f64, share: f64) -> String {
+    let name = the(goal);
+    let name = name[..1].to_uppercase() + &name[1..];
+    format!(
+        "{name} is {}, {points:.2} points ahead. It stands higher under {} of all possible weights.",
+        ordinal(rank),
+        percent(share)
+    )
 }
 
-static EN: Words = Words {
-    kind: "Country dossier",
-    edition: "Government AI Readiness Index 2026",
-    overall: "overall score, our count",
-    reading: "Every point of this map is a way to weigh the index. Height is the rank the country gets there, one sheet for one place. The pin marks the published weights.",
-    weights_title: "How much of the rank is the weights",
-    weights: [
-        "Published weights",
-        "Only state",
-        "Only engine",
-        "Only resilience",
-        "Best on the map",
-        "Worst on the map",
-    ],
-    groups: "State: policy capacity, governance and public sector adoption. Engine: AI infrastructure, development and diffusion. The pillars are published, the three groups are ours. All ranks except the first are our count.",
-    pillars_title: "Six pillars",
-    pillar_heads: ["Pillar", "Weight", "Score", "World", "Rank", "Points lost", "Rank with +10"],
-    together: "Together",
-    ten: "Rank with +10 is a scenario: this pillar alone gains ten points, but not more than 100, and all other countries stand still. The tick on a bar is the world average.",
-    gap_heads: ["Pillar", "Weight", "Country", "Goal", "Gap", "Shortest", "Even"],
-    overall_row: "Overall score",
-    ways: ["Shortest way", "Even way"],
-    passed: "Passed on the way",
-    scenario_note: "A scenario, not a forecast. The goal stands still.",
-    own_scenario: "Your scenario",
-    reports_title: "What the reports say",
-    sources_title: "Sources",
-    source_index: "Oxford Insights, Government AI Readiness Index 2026.",
-    source_method: "Framework and Methodology Report 2026, weights of the pillars: p. 19.",
-    counted: "Our count from the published pillar scores: overall score, world averages, ranks of single pillars and under other weights, points lost, gaps and plans. At the published weights it repeats 192 of 196 published ranks; the other four differ by one place.",
-    licence: "The index reports are published under CC BY-SA 4.0. This dossier adapts them and is shared under the same licence. It is not endorsed by Oxford Insights.",
-    limits_title: "What this is not",
-    limits: [
-        "It is an experiment with weights and a set of scenarios. It is not a forecast and not a position of Oxford Insights.",
-        "In every scenario other countries stand still. In reality they move too.",
-        "Points of the index say nothing about cost, time or difficulty.",
-        "93.4% of the data is observed, the rest is estimated by the authors (Report 2026, p. 8), with no share for single countries.",
-    ],
-};
+fn sum(points: f64, pillars: usize) -> String {
+    format!("Add {points:.1} points in {pillars} pillar{}", if pillars == 1 { "" } else { "s" })
+}
 
-/// Sentences of the dossier.
-impl Lang {
-    pub fn of_all(self, n: usize) -> String {
-        format!("of {n} countries")
-    }
+pub fn shortest(points: f64, pillars: usize, rank: u16) -> String {
+    let order = if pillars > 1 { ", the heaviest weights first" } else { "" };
+    format!("Shortest way. {}{order}. Arrives at {} place.", sum(points, pillars), ordinal(rank))
+}
 
-    pub fn dossier_title(self, name: &str) -> String {
-        format!("{name}. Government AI readiness, country dossier 2026")
-    }
+pub fn even(points: f64, pillars: usize, share: f64, rank: u16) -> String {
+    format!("Even way. {}, {} of every gap. Arrives at {} place.", sum(points, pillars), percent(share), ordinal(rank))
+}
 
-    pub fn largest_loss(self, pillar: &str, lost: f64, all: f64) -> String {
-        format!("Largest loss: {pillar}, {lost:.2} of the {all:.2} points between this score and 100.")
+/// Everybody, or the first and the last ones when there are many.
+pub fn passed(names: &[&str]) -> String {
+    const MOST: usize = 14;
+    let names: Vec<String> = names.iter().map(|n| the(n)).collect();
+    if names.len() <= MOST {
+        return format!("Passed on the way: {}.", list(&names));
     }
+    let (first, last) = (names[..8].join(", "), names[names.len() - 4..].join(", "));
+    format!("Passed on the way: {first}, {} more, {last}.", names.len() - 12)
+}
 
-    pub fn way_to(self, goal: &str) -> String {
-        format!("Way to a goal: {goal}")
-    }
+pub fn first_of_all(name: &str, worst: u16) -> String {
+    let name = the(name);
+    let name = name[..1].to_uppercase() + &name[1..];
+    format!(
+        "{name} is first with the published weights, so there is no goal to show. Under the worst mix of weights it would be {}.",
+        ordinal(worst)
+    )
+}
 
-    pub fn nobody_is_ahead(self, name: &str) -> String {
-        format!("Nobody is ahead of {name}")
-    }
+pub fn scores_on(places: &[(&str, u16)]) -> String {
+    let all: Vec<String> = places.iter().map(|(name, page)| format!("{name}, PDF page {page}")).collect();
+    format!(
+        "Oxford Insights, Government AI Readiness Index 2026. Ranks and scores: {}. Weights of the pillars: Framework and Methodology Report 2026, PDF page 19. Regions: the same, PDF page 70.",
+        all.join("; ")
+    )
+}
 
-    pub fn first_of_all(self, worst: u16) -> String {
-        format!(
-            "With the published weights it is first, so there is no goal to show. At its lowest point on the map of weights it is number {worst}."
-        )
-    }
-
-    pub fn arrives(self, rank: u16) -> String {
-        let (n, suffix) = ordinal(self, rank);
-        format!("Arrives at {n}{suffix} place.")
-    }
-
-    pub fn picture_note(self, goal: &str) -> String {
-        format!("The shortest way on the relief. New sheets are coral, the pale line is the level of {goal}.")
-    }
-
-    /// Everybody, or the first and the last ones when there are many.
-    pub fn list(self, names: &[&str]) -> String {
-        const MOST: usize = 14;
-        if names.len() <= MOST {
-            return format!("{}.", names.join(", "));
-        }
-        let (first, last) = (&names[..8], &names[names.len() - 4..]);
-        format!("{}, {} more, {}.", first.join(", "), names.len() - 12, last.join(", "))
-    }
-
-    pub fn raised_from(self, pillar: &str, from: f64, to: f64) -> String {
-        format!("{pillar} {from:.2} to {to:.2}")
-    }
-
-    pub fn scenario_result(self, from: f64, to: f64, before: u16, after: u16) -> String {
-        let [a, b] = [before, after].map(|r| {
-            let (n, suffix) = ordinal(self, r);
-            n + suffix
-        });
-        format!("The overall score goes from {from:.2} to {to:.2}, the rank from {a} to {b}.")
-    }
-
-    pub fn reach_note(self, share: f64, places: u16) -> String {
-        match places {
-            0 => "No place is gained at any mix of weights.".to_string(),
-            1 => format!("One place is gained on {} of the map of weights.", percent(share)),
-            n => format!("Places are gained on {} of the map of weights, up to {n} at one point.", percent(share)),
-        }
-    }
-
-    pub fn named(self, name: &str, pages: &str, many: bool) -> String {
-        let page = if many { "pages" } else { "page" };
-        format!("The text of the 2026 report names {name} on {page} {pages} of the PDF.")
-    }
-
-    pub fn not_named(self, name: &str) -> String {
-        format!("The text of the 2026 report does not name {name}. Its numbers stand in the annex.")
-    }
-
-    pub fn scores_on(self, places: &[(&str, u16)]) -> String {
-        let list: Vec<String> = places.iter().map(|(name, page)| format!("{name} p. {page}")).collect();
-        format!("Scores and ranks: {}.", list.join(", "))
-    }
-
-    pub fn footer(self, name: &str, (year, month, day): (u16, u8, u8)) -> String {
-        const MONTHS: [&str; 12] = [
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
-        ];
-        let month = MONTHS[usize::from(month.clamp(1, 12)) - 1];
-        format!("Terraces. {name}, made on {day} {month} {year}")
-    }
+pub fn date((year, month, day): (u16, u8, u8)) -> String {
+    const MONTHS: [&str; 12] = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+    format!("{day} {} {year}", MONTHS[usize::from(month.clamp(1, 12)) - 1])
 }

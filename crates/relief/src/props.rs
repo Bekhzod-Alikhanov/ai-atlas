@@ -1,7 +1,7 @@
-use crate::{CORNERS, SEATS, height, melt, on_ground, to_ground};
+use crate::{CORNERS, height, melt, on_ground, to_ground};
+use atlas_core::{Country, Subject, Weights, lerp, path_crossings, rank_of};
 use bytemuck::{Pod, Zeroable};
 use glam::{Vec2, Vec3};
-use terraces_core::{Country, Subject, Weights, lerp, path_crossings, rank_of};
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Pod, Zeroable)]
@@ -25,9 +25,8 @@ pub fn encode(v: f32) -> f32 {
     if v <= 0.003_130_8 { v * 12.92 } else { 1.055 * v.powf(1.0 / 2.4) - 0.055 }
 }
 
-pub const YOU: u32 = 0xff5a36;
-pub const CHALK: u32 = 0xf4f1de;
-pub const INK: u32 = 0x0c2227;
+pub const WHITE: u32 = 0xffffff;
+pub const INK: u32 = 0x141414;
 
 fn paint(c: u32, light: f32) -> [f32; 4] {
     let [r, g, b] = hex(c);
@@ -39,7 +38,6 @@ fn paint(c: u32, light: f32) -> [f32; 4] {
 pub struct Blend {
     pub melt: f32,
     pub origin: Vec2,
-    pub leader: f32,
     /// Rank of the sheet that lies on the ground.
     pub floor: f32,
     /// 0 is a flat sheet, 1 the full relief.
@@ -50,7 +48,7 @@ impl Blend {
     pub fn height(&self, p: Vec2, rank: [u16; 2]) -> f32 {
         let m = melt(self.melt, p, self.origin);
         let r = rank[0] as f32 + (rank[1] as f32 - rank[0] as f32) * m;
-        height(r + (1.0 - r) * self.leader, self.floor) * self.rise
+        height(r, self.floor) * self.rise
     }
 }
 
@@ -101,7 +99,7 @@ impl Route {
         for p in &self.pieces {
             let y = blend.height((p.from + p.to) / 2.0, p.rank) + 0.0025;
             let done = p.t0 < walked;
-            let color = if done { paint(YOU, 0.0) } else { paint(INK, 0.0) };
+            let color = paint(INK, 0.0);
             let w = side * if done { 0.011 } else { 0.0035 };
             if let Some(h) = before {
                 let q = p.from + dir * 0.001;
@@ -164,7 +162,7 @@ fn ball(out: &mut Vec<PropVertex>, c: Vec3, r: f32, color: [f32; 4]) {
     }
 }
 
-/// Where the rod stands: just outside the state corner.
+/// Where the rod stands: just outside the corner in front.
 pub fn rod() -> Vec2 {
     CORNERS[0] + Vec2::new(0.0, 0.13)
 }
@@ -178,49 +176,28 @@ pub struct Markers<'a> {
     pub published: Vec2,
     pub published_rank: [u16; 2],
     pub rod: bool,
+    /// Colour of what stands before the wall: the rod and the flag.
+    pub ink: u32,
     /// Direction from the model to the camera.
     pub view: Vec3,
 }
 
 pub const PIN: f32 = 0.17;
 pub const POLE: f32 = 0.30;
-/// The same marker seen from farther away.
-pub const RANGE_PIN: f32 = 0.24;
-
-/// Where the rod stands when several reliefs share the stage: always left of them, as the camera sees it.
-pub fn range_rod(yaw: f32) -> Vec2 {
-    let (sin, cos) = yaw.sin_cos();
-    SEATS[2] + Vec2::new(-cos, sin) * 1.95
-}
-
-/// Head of a marker. A light ring keeps it visible on every ground, the same as on the sliders.
+/// Head of a marker: white with a ring of ink, the same as the chosen country on every other page.
 fn head(out: &mut Vec<PropVertex>, at: Vec3, size: f32, view: Vec3) {
-    ball(out, at, 0.036 * size, paint(YOU, 0.75));
-    disc(out, at - view * 0.03 * size, 0.047 * size, view, paint(CHALK, 0.0));
+    ball(out, at, 0.040 * size, paint(WHITE, 0.25));
+    disc(out, at - view * 0.03 * size, 0.054 * size, view, paint(INK, 0.0));
 }
 
 /// The rod: a tick for every tenth rank, a longer one for every twentieth.
-fn measure(out: &mut Vec<PropVertex>, at: Vec2, blend: &Blend) {
-    post(out, at, 0.0, height(1.0, blend.floor) * blend.rise, 0.0045, paint(CHALK, 0.4));
+fn measure(out: &mut Vec<PropVertex>, at: Vec2, blend: &Blend, ink: u32) {
+    post(out, at, 0.0, height(1.0, blend.floor) * blend.rise, 0.0045, paint(ink, 0.0));
     for rank in (0..=19).map(|i| i * 10).filter(|r| (*r as f32) <= blend.floor).map(|r| r.max(1)) {
         let w = if rank % 20 == 0 || rank == 1 { 0.04 } else { 0.02 };
         let y = height(rank as f32, blend.floor) * blend.rise;
-        post(out, at, y - 0.0015, y + 0.0015, w * 0.42, paint(CHALK, 0.0));
+        post(out, at, y - 0.0015, y + 0.0015, w * 0.42, paint(ink, 0.0));
     }
-}
-
-/// One marker on each of several reliefs and a common rod. `feet` are points on the surfaces.
-pub fn build_range(feet: &[Vec3], rod: Option<Vec2>, view: Vec3, blend: &Blend) -> Vec<PropVertex> {
-    let mut out = Vec::with_capacity(6000);
-    for &p in feet {
-        let at = Vec2::new(p.x, p.z);
-        post(&mut out, at, p.y, p.y + RANGE_PIN * blend.rise, 0.011, paint(YOU, 0.6));
-        head(&mut out, p + Vec3::Y * (RANGE_PIN * blend.rise + 0.004), 1.8, view);
-    }
-    if let Some(at) = rod.filter(|_| blend.rise > 0.3) {
-        measure(&mut out, at, blend);
-    }
-    out
 }
 
 /// Vertices, and how many of them at the start belong to the route.
@@ -231,19 +208,19 @@ pub fn build(m: &Markers, blend: &Blend) -> (Vec<PropVertex>, u32) {
     }
     let route = out.len() as u32;
     let y = blend.height(m.you, m.you_rank);
-    post(&mut out, m.you, y, y + PIN * blend.rise, 0.006, paint(YOU, 0.6));
+    post(&mut out, m.you, y, y + PIN * blend.rise, 0.007, paint(INK, 0.0));
     head(&mut out, on_ground(m.you, y + PIN * blend.rise + 0.004), 1.0, m.view);
 
     let y = blend.height(m.published, m.published_rank);
     let pole = POLE * blend.rise;
-    post(&mut out, m.published, y, y + pole, 0.0045, paint(CHALK, 0.5));
+    post(&mut out, m.published, y, y + pole, 0.0045, paint(m.ink, 0.0));
     // A plate under the pole, so the place is visible from above too.
     disc(&mut out, on_ground(m.published, y + 0.0032), 0.026, Vec3::Y, paint(INK, 0.0));
-    disc(&mut out, on_ground(m.published, y + 0.0040), 0.018, Vec3::Y, paint(CHALK, 0.0));
+    disc(&mut out, on_ground(m.published, y + 0.0040), 0.018, Vec3::Y, paint(WHITE, 0.0));
     let (p, h) = (m.published, y + pole);
     let tip = Vec2::new(0.13, 0.05);
     for s in [1.0, -1.0] {
-        let color = paint(CHALK, 0.35);
+        let color = paint(m.ink, 0.0);
         let tri = [on_ground(p, h), on_ground(p, h - 0.09), on_ground(p + tip, h - 0.045)];
         let n = (tri[1] - tri[0]).cross(tri[2] - tri[0]).normalize_or(Vec3::Y) * s;
         let order = if s > 0.0 { [0, 1, 2] } else { [0, 2, 1] };
@@ -251,7 +228,7 @@ pub fn build(m: &Markers, blend: &Blend) -> (Vec<PropVertex>, u32) {
     }
 
     if m.rod {
-        measure(&mut out, rod(), blend);
+        measure(&mut out, rod(), blend, m.ink);
     }
     (out, route)
 }

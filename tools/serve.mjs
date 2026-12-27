@@ -16,15 +16,20 @@ const port = Number(args.find((a) => /^\d+$/.test(a)) ?? 4173);
 const types = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml",
+  ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
 };
 createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-  const file = normalize(join(root, path.endsWith("/") ? path + "index.html" : path));
+  // Pages have no ending in the address: /data is data.html.
+  const name = path.endsWith("/") ? path + "index.html" : extname(path) ? path : path + ".html";
+  const file = normalize(join(root, name));
   if (!file.startsWith(root + sep)) return res.writeHead(403).end();
   try {
     const body = await readFile(file);
     res.writeHead(200, { ...extra, "content-type": types[extname(file)] ?? "application/octet-stream" }).end(body);
   } catch {
-    res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
+    // The same page that Vercel sends for an unknown address.
+    const lost = await readFile(join(root, "404.html")).catch(() => "Not found");
+    res.writeHead(404, { ...extra, "content-type": types[".html"] }).end(lost);
   }
 }).listen(port, "127.0.0.1", () => console.log(`http://localhost:${port}`));

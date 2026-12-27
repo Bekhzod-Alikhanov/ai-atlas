@@ -23,6 +23,8 @@
 |---|---|---|
 | `processed/gairi-2025.csv`, `processed/gairi-2026.csv` | места и баллы шести столпов | сняты с таблиц PDF, длинные названия стран укорочены, исходное название сохранено в столбце `source_name` |
 | `processed/mentions-2026.tsv` | на каких страницах отчёт 2026 называет страну | собрано программой |
+| `processed/regions.csv`, `processed/region-chapters.csv` | девять регионов, напечатанные средние и страницы их глав | сняты с PDF программой `tools/extract_regions.py` |
+| `story/regions.tsv` | по три факта о каждом регионе со страницами | пересказаны своими словами |
 | `story/central-asia.tsv` | факты истории со страницами | пересказаны своими словами |
 
 Эта папка распространяется под [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), источник: Oxford Insights, Government AI Readiness Index.

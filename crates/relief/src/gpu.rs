@@ -1,10 +1,10 @@
 use crate::camera::{self, Camera};
 use crate::mesh::{self, Vertex};
 use crate::props::{self, Blend, Markers, PropVertex, Route};
-use crate::{CORNERS, SEATS, STEP, to_ground, to_weights};
+use crate::{STEP, to_ground, to_weights};
+use atlas_core::{Country, OFFICIAL, Subject, Terrain, Weights, rank_of};
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Vec2, Vec3};
-use terraces_core::{Country, OFFICIAL, Subject, Terrain, Weights, leaders, rank_of};
 use wgpu::util::DeviceExt;
 
 const SHADOW: u32 = 2048;
@@ -22,10 +22,6 @@ struct Uniforms {
     shape: [f32; 4],
     melt: [f32; 4],
     ground: [f32; 4],
-    plane: [[f32; 4]; 6],
-    tint: [[f32; 4]; 6],
-    glass: [f32; 4],
-    seat: [[f32; 4]; 6],
 }
 
 /// Everything that can differ between two frames.
@@ -34,21 +30,14 @@ pub struct Scene {
     pub camera: Camera,
     pub melt: f32,
     pub origin: Vec2,
-    pub leader: f32,
     /// Rank of the sheet that lies on the ground.
     pub floor: f32,
     /// 0 is a flat sheet, 1 the full relief.
     pub rise: f32,
-    /// Paint the sheets that the second subject has on top of the first: 0 or 1.
-    pub gain: f32,
-    /// How visible the glass relief of the goal is, 0 to 1.
-    pub glass: f32,
-    /// Several reliefs: 0 all in the middle, 1 each in its place.
-    pub spread: f32,
-    /// Draw the measuring rod beside several reliefs.
-    pub rod: bool,
     pub you: Weights,
     pub walk: Option<(Weights, f32)>,
+    /// Paint of the wall, and the colour that reads on it.
+    pub wall: [u32; 2],
 }
 
 pub struct Relief {
@@ -64,20 +53,13 @@ pub struct Relief {
     uniforms: wgpu::Buffer,
     frame_group: wgpu::BindGroup,
     shadow_group: wgpu::BindGroup,
-    pipes: [wgpu::RenderPipeline; 6],
+    pipes: [wgpu::RenderPipeline; 5],
     terrain: wgpu::Buffer,
     terrain_len: u32,
     floor: wgpu::Buffer,
-    glass: wgpu::Buffer,
-    glass_len: u32,
-    goal: Option<usize>,
     props: wgpu::Buffer,
     subjects: Option<[Subject; 2]>,
-    /// Several countries at once, each before and after its reform. Empty for a single one.
-    range: Vec<[Subject; 2]>,
     route: Option<(Weights, Route)>,
-    leaders: Vec<([f32; 4], [f32; 4])>,
-    ground: [f32; 3],
     all: &'static [Country],
 }
 
@@ -86,8 +68,6 @@ impl Relief {
         canvas: web_sys::HtmlCanvasElement,
         size: (u32, u32),
         only_webgl: bool,
-        ground: u32,
-        tints: &[u32],
         on_lost: impl Fn(String) + Send + 'static,
     ) -> Result<Self, String> {
         let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
@@ -203,7 +183,6 @@ impl Relief {
             let is_prop = vs.contains("prop");
             // The hidden part of the route shines through the hill.
             let through = fs == Some("fs_hidden");
-            let glass = fs == Some("fs_glass");
             let with_shadow = [Some(&frame_layout), Some(&shadow_layout)];
             let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
                 label: Some(label),
@@ -212,7 +191,7 @@ impl Relief {
             });
             let targets = [Some(wgpu::ColorTargetState {
                 format: config.format,
-                blend: (through || glass).then_some(wgpu::BlendState::ALPHA_BLENDING),
+                blend: through.then_some(wgpu::BlendState::ALPHA_BLENDING),
                 write_mask: wgpu::ColorWrites::ALL,
             })];
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -238,11 +217,10 @@ impl Relief {
                         wgpu::CompareFunction::LessEqual
                     }),
                     stencil: Default::default(),
-                    bias: match fs {
-                        // Where both reliefs are equally high, the country itself is shown.
-                        Some("fs_glass") => wgpu::DepthBiasState { constant: 8, slope_scale: 0.6, clamp: 0.0 },
-                        Some(_) => Default::default(),
-                        None => wgpu::DepthBiasState { constant: 2, slope_scale: 1.6, clamp: 0.0 },
+                    bias: if fs.is_some() {
+                        Default::default()
+                    } else {
+                        wgpu::DepthBiasState { constant: 2, slope_scale: 1.6, clamp: 0.0 }
                     },
                 }),
                 multisample: wgpu::MultisampleState {
@@ -265,7 +243,6 @@ impl Relief {
             pipe("terrain", "vs", Some("fs")),
             pipe("props", "vs_prop", Some("fs_prop")),
             pipe("hidden route", "vs_prop", Some("fs_hidden")),
-            pipe("glass", "vs", Some("fs_glass")),
         ];
 
         let (color, depth) = screen(&device, &config);
@@ -284,17 +261,8 @@ impl Relief {
                 mapped_at_creation: false,
             })
         };
-        let all = terraces_core::countries();
-        let planes = leaders(all)
-            .iter()
-            .zip(tints)
-            .take(6)
-            .map(|(l, tint)| {
-                let [r, g, b] = props::hex(*tint);
-                (plane(all[l.country].poles), [r, g, b, 1.0])
-            })
-            .collect();
-        let (terrain, props_buf, glass) = (empty("terrain"), empty("props"), empty("glass"));
+        let all = atlas_core::countries();
+        let (terrain, props_buf) = (empty("terrain"), empty("props"));
         if let Some(e) = scope.pop().await {
             return Err(e.to_string());
         }
@@ -314,15 +282,9 @@ impl Relief {
             terrain,
             terrain_len: 0,
             floor,
-            glass,
-            glass_len: 0,
-            goal: None,
             props: props_buf,
             subjects: None,
-            range: Vec::new(),
             route: None,
-            leaders: planes,
-            ground: props::hex(ground),
             all,
             device,
         })
@@ -373,40 +335,6 @@ impl Relief {
         self.subjects
     }
 
-    /// Takes a terrain that was cut elsewhere, as the bytes of its vertices.
-    pub fn adopt(&mut self, a: Subject, b: Subject, vertices: &[u8]) {
-        self.terrain_len = (vertices.len() / size_of::<Vertex>()) as u32;
-        upload(&self.device, &self.queue, &mut self.terrain, vertices);
-        self.subjects = Some([a, b]);
-        self.range.clear();
-        self.route = None;
-    }
-
-    /// Up to five countries side by side.
-    pub fn set_range(&mut self, range: Vec<[Subject; 2]>) {
-        if self.range == range {
-            return;
-        }
-        let mut all = Vec::new();
-        for (i, [before, after]) in range.iter().take(SEATS.len()).enumerate() {
-            let mut one = mesh::build(self.all, &Terrain::pair(self.all, *before, *after));
-            mesh::seat(&mut one, i as u32 + 1);
-            all.extend(one);
-        }
-        self.terrain_len = all.len() as u32;
-        upload(&self.device, &self.queue, &mut self.terrain, bytemuck::cast_slice(&all));
-        self.range = range;
-        self.subjects = None;
-        self.route = None;
-    }
-
-    /// Rank and point above the relief of one country of the range.
-    pub fn above_seat(&self, s: &Scene, i: usize, lift: f32) -> Option<Vec3> {
-        let ranks = self.range.get(i)?.map(|c| rank_of(self.all, &c, s.you));
-        let local = to_ground(s.you);
-        Some(crate::on_ground(local + SEATS[i] * s.spread, Self::blend(s).height(local, ranks) + lift))
-    }
-
     /// True when the terrain was rebuilt.
     pub fn set_subjects(&mut self, a: Subject, b: Subject) -> bool {
         if self.subjects == Some([a, b]) {
@@ -416,33 +344,12 @@ impl Relief {
         self.terrain_len = mesh.len() as u32;
         upload(&self.device, &self.queue, &mut self.terrain, bytemuck::cast_slice(&mesh));
         self.subjects = Some([a, b]);
-        self.range.clear();
         self.route = None;
         true
     }
 
-    /// The country whose relief stands over this one as glass.
-    pub fn set_goal(&mut self, goal: Option<usize>) {
-        if self.goal == goal {
-            return;
-        }
-        let mesh = goal.map_or_else(Vec::new, |g| mesh::build(self.all, &Terrain::single(self.all, g)));
-        self.glass_len = mesh.len() as u32;
-        if !mesh.is_empty() {
-            upload(&self.device, &self.queue, &mut self.glass, bytemuck::cast_slice(&mesh));
-        }
-        self.goal = goal;
-    }
-
-    /// Point above the glass relief of the goal.
-    pub fn above_goal(&self, s: &Scene, w: Weights, lift: f32) -> Option<Vec3> {
-        let rank = rank_of(self.all, &Subject::from(self.goal?), w);
-        let p = to_ground(w);
-        Some(crate::on_ground(p, crate::height(f32::from(rank), s.floor) * s.rise + lift))
-    }
-
     fn blend(s: &Scene) -> Blend {
-        Blend { melt: s.melt, origin: s.origin, leader: s.leader, floor: s.floor, rise: s.rise }
+        Blend { melt: s.melt, origin: s.origin, floor: s.floor, rise: s.rise }
     }
 
     fn ranks(&self, w: Weights) -> [u16; 2] {
@@ -487,54 +394,38 @@ impl Relief {
             self.route = Some((to, Route::new(self.all, subjects, OFFICIAL, to)));
         }
         let view = (s.camera.eye() - s.camera.target).normalize();
-        let (markers, route_len) = if self.range.is_empty() {
-            props::build(
-                &Markers {
-                    route: s.walk.and(self.route.as_ref()).map(|(_, r)| r),
-                    walked: s.walk.map_or(0.0, |(_, t)| t),
-                    you: to_ground(s.you),
-                    you_rank: self.ranks(s.you),
-                    published: to_ground(OFFICIAL),
-                    published_rank: self.ranks(OFFICIAL),
-                    rod: s.camera.pitch < 1.2 && s.rise > 0.3,
-                    view,
-                },
-                &blend,
-            )
-        } else {
-            let pins: Vec<Vec3> = (0..self.range.len()).filter_map(|i| self.above_seat(s, i, 0.0)).collect();
-            (props::build_range(&pins, s.rod.then(|| props::range_rod(s.camera.yaw)), view, &blend), 0)
-        };
+        let (markers, route_len) = props::build(
+            &Markers {
+                route: s.walk.and(self.route.as_ref()).map(|(_, r)| r),
+                walked: s.walk.map_or(0.0, |(_, t)| t),
+                you: to_ground(s.you),
+                you_rank: self.ranks(s.you),
+                published: to_ground(OFFICIAL),
+                published_rank: self.ranks(OFFICIAL),
+                rod: s.camera.pitch < 1.2 && s.rise > 0.3,
+                ink: s.wall[1],
+                view,
+            },
+            &blend,
+        );
         upload(&self.device, &self.queue, &mut self.props, bytemuck::cast_slice(&markers));
 
         let sun_dir = Vec3::new(-0.62, 0.72, 0.30).normalize();
         let mid = Vec3::new(0.0, 0.40, 0.1);
-        // The light has to cover everything that stands on the ground.
-        let span = 1.0 + 1.7 * s.spread;
-        let half = 1.75 * span;
-        let sun = Mat4::orthographic_rh(-half, half, -half, half, 0.1, 9.0 * span)
-            * Mat4::look_at_rh(mid + sun_dir * 4.5 * span, mid, Vec3::Y);
-        let mut u = Uniforms {
+        const HALF: f32 = 1.75;
+        let sun = Mat4::orthographic_rh(-HALF, HALF, -HALF, HALF, 0.1, 9.0)
+            * Mat4::look_at_rh(mid + sun_dir * 4.5, mid, Vec3::Y);
+        let paint = props::hex(s.wall[0]);
+        let u = Uniforms {
             view: s.camera.view_proj(self.aspect()).to_cols_array_2d(),
             sun: sun.to_cols_array_2d(),
-            eye: s.camera.eye().extend(s.gain).into(),
+            eye: s.camera.eye().extend(1.0).into(),
             // The long shadow on the ground belongs to the side view.
             sun_dir: sun_dir.extend((s.camera.pitch.cos() * 2.5).clamp(0.12, 1.0)).into(),
-            shape: [s.melt, s.leader, STEP * s.rise.max(0.004), self.leaders.len() as f32],
+            shape: [s.melt, STEP * s.rise.max(0.004), 0.0, 0.0],
             melt: [s.origin.x, s.origin.y, 1.3, 2.0],
-            ground: [self.ground[0], self.ground[1], self.ground[2], s.floor + 1.0],
-            plane: [[0.0; 4]; 6],
-            tint: [[0.0; 4]; 6],
-            glass: [s.glass, s.spread, 0.0, 0.0],
-            seat: [[0.0; 4]; 6],
+            ground: [paint[0], paint[1], paint[2], s.floor + 1.0],
         };
-        for (i, (p, t)) in self.leaders.iter().enumerate() {
-            u.plane[i] = *p;
-            u.tint[i] = *t;
-        }
-        for (i, p) in SEATS.iter().enumerate() {
-            u.seat[i + 1] = [p.x, p.y, 0.0, 0.0];
-        }
         self.queue.write_buffer(&self.uniforms, 0, bytemuck::bytes_of(&u));
 
         let view = frame.texture.create_view(&Default::default());
@@ -562,7 +453,7 @@ impl Relief {
         }
         {
             // The target stores encoded colour, so the background must be encoded as well.
-            let [r, g, b] = self.ground.map(|v| f64::from(props::encode(v)));
+            let [r, g, b] = paint.map(|v| f64::from(props::encode(v)));
             let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("main"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -590,11 +481,6 @@ impl Relief {
             if route_len > 0 {
                 pass.set_pipeline(&self.pipes[4]);
                 pass.draw(0..route_len, 0..1);
-            }
-            if self.glass_len > 0 && s.glass > 0.0 {
-                pass.set_pipeline(&self.pipes[5]);
-                pass.set_vertex_buffer(0, self.glass.slice(..));
-                pass.draw(0..self.glass_len, 0..1);
             }
         }
         self.queue.submit([enc.finish()]);
@@ -643,13 +529,4 @@ fn screen(device: &wgpu::Device, c: &wgpu::SurfaceConfiguration) -> (wgpu::Textu
         target(device, "color", c.format, (c.width, c.height), SAMPLES, none),
         target(device, "depth", DEPTH, (c.width, c.height), SAMPLES, none),
     )
-}
-
-/// Score of a country as a plane over the ground: `a * x + b * z + c`.
-fn plane(poles: [f64; 3]) -> [f32; 4] {
-    let p = poles.map(|v| v as f32);
-    let a = (p[2] - p[1]) / 2.0;
-    let mid = (p[1] + p[2]) / 2.0;
-    let b = (p[0] - mid) / (CORNERS[0].y - CORNERS[1].y);
-    [a, b, mid - b * CORNERS[1].y, 0.0]
 }

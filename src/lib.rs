@@ -1,23 +1,29 @@
 #![recursion_limit = "512"]
 
-#[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
 mod address;
 pub mod app;
 mod client;
 #[cfg(any(feature = "hydrate", test))]
 mod dossier;
+mod guide;
 pub mod i18n;
-mod lab;
+mod ladder;
+mod mentions;
+mod mixer;
 #[cfg(any(feature = "hydrate", test))]
 #[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
 mod motion;
+mod pages;
+mod papers;
 mod plan;
-mod shared;
 #[cfg(feature = "hydrate")]
-mod smith;
+mod shared;
+pub mod sheet;
+mod sorter;
 #[cfg(feature = "hydrate")]
 mod stage;
 mod story;
+mod versus;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]

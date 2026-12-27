@@ -392,3 +392,11 @@ fn clip(cell: &[Weights], d: [f64; 3]) -> Vec<Weights> {
     }
     out
 }
+
+/// Best and worst rank a country can get under any weights of the three groups.
+pub fn rank_range(who: usize) -> (u16, u16) {
+    let all = crate::countries();
+    let (best, worst) = Terrain::single(all, who).range(0);
+    // Countries with equal scores share a rank, so a corner can be better than every terrace around it.
+    (CORNERS.into_iter().map(|w| rank_at(all, who, w)).fold(best, u16::min), worst)
+}

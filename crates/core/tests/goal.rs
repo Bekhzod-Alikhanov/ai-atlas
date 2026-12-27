@@ -1,5 +1,5 @@
 //! Expected numbers come from a separate calculation in Python over the same table.
-use terraces_core::*;
+use atlas_core::*;
 
 fn id(name: &str) -> usize {
     find(name).unwrap_or_else(|| panic!("{name} missing"))

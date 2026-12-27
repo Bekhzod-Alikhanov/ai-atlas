@@ -1,8 +1,8 @@
 //! A story is a text file: steps, facts with their pages, and rows of numbers for a few countries.
 //! `tools/check_story.py` looks up every fact on the page it cites.
 
+use atlas_core::{Country, OFFICIAL, Reform, Weights, find, overall, rank_at, rank_of};
 use std::sync::OnceLock;
-use terraces_core::{Country, OFFICIAL, Reform, Weights, find, overall, rank_at, rank_of};
 
 /// Points of AI infrastructure that the last step gives to everyone.
 pub const TEN: f64 = 10.0;
@@ -95,31 +95,49 @@ pub struct Step {
     pub lead: &'static str,
     /// A caveat that belongs to the picture itself.
     pub note: Option<&'static str>,
-    /// Weights at which the countries are shown.
-    pub weights: Weights,
-    /// The corner these weights stand for.
-    pub corner: Option<usize>,
-    pub raise: bool,
     pub facts: Vec<Fact>,
     pub rows: Vec<Row>,
-}
-
-impl Step {
-    /// Rank that stands beside a country on the stage.
-    pub fn rank(&self, all: &[Country], who: usize) -> u16 {
-        match (self.raise, self.corner) {
-            (true, _) => rank_of(all, &raised(who).subject(), self.weights),
-            // At the published weights the printed rank is shown.
-            (false, None) => all[who].published_rank,
-            (false, Some(_)) => rank_at(all, who, self.weights),
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Story {
     pub countries: Vec<usize>,
     pub steps: Vec<Step>,
+}
+
+/// Three facts of the chapter about a region: its strong side, its weak side, something new.
+pub fn region_facts(region: usize) -> &'static [Fact] {
+    static FACTS: OnceLock<Vec<Fact>> = OnceLock::new();
+    let all = FACTS.get_or_init(|| {
+        include_str!("../data/story/regions.tsv")
+            .lines()
+            .filter(|l| !l.is_empty() && !l.starts_with('#'))
+            .map(|l| {
+                let f: Vec<&'static str> = l.split('\t').collect();
+                Fact { text: f[4], source: Source { edition: f[2], pages: vec![f[3].parse().expect("page")] } }
+            })
+            .collect()
+    });
+    &all[3 * region..3 * region + 3]
+}
+
+/// The name as a word of its own: Oman is not in Romania.
+fn names(text: &str, name: &str) -> bool {
+    let whole = |c: Option<char>| c.is_none_or(|c| !c.is_alphabetic());
+    text.match_indices(name)
+        .any(|(at, _)| whole(text[..at].chars().next_back()) && whole(text[at + name.len()..].chars().next()))
+}
+
+/// Facts that name a country, each once.
+pub fn facts_about(name: &str) -> Vec<&'static Fact> {
+    let mut out: Vec<&Fact> = Vec::new();
+    let regions = (0..atlas_core::REGIONS.len()).flat_map(region_facts);
+    for f in central_asia().steps.iter().flat_map(|s| &s.facts).chain(regions).filter(|f| names(f.text, name)) {
+        if !out.iter().any(|o| o.text == f.text) {
+            out.push(f);
+        }
+    }
+    out
 }
 
 pub fn central_asia() -> &'static Story {
@@ -165,17 +183,7 @@ fn parse(file: &'static str) -> Story {
             continue;
         }
         if f[0] == "step" {
-            let corner = corner(f[2]);
-            story.steps.push(Step {
-                title: "",
-                lead: "",
-                note: None,
-                weights: weights(corner),
-                corner,
-                raise: f.get(3) == Some(&"raise"),
-                facts: Vec::new(),
-                rows: Vec::new(),
-            });
+            story.steps.push(Step { title: "", lead: "", note: None, facts: Vec::new(), rows: Vec::new() });
             continue;
         }
         let step = story.steps.last_mut().expect("a step comes first");
@@ -202,7 +210,7 @@ fn parse(file: &'static str) -> Story {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use terraces_core::{countries, find};
+    use atlas_core::{countries, find};
 
     const NAMES: [&str; 5] = ["Kazakhstan", "Uzbekistan", "Kyrgyzstan", "Tajikistan", "Turkmenistan"];
 
@@ -212,13 +220,23 @@ mod tests {
     }
 
     #[test]
+    fn facts_name_whole_countries() {
+        assert!(names("Romania and Oman.", "Oman") && !names("Romania", "Oman") && !names("Nigeria", "Niger"));
+        assert_eq!(facts_about("Ghana").len(), 1);
+        assert!(facts_about("Kenya").is_empty());
+        let uz = facts_about("Uzbekistan");
+        assert!(uz.iter().filter(|f| f.text.contains("top 20")).count() == 1);
+        assert_eq!(region_facts(8)[1].text, "Ten of the 13 countries have no recorded data centre of their own.");
+    }
+
+    #[test]
     fn story_is_complete() {
         let s = central_asia();
         assert_eq!(s.countries.iter().map(|&i| countries()[i].name).collect::<Vec<_>>(), NAMES);
         assert_eq!(s.steps.len(), 8);
         for step in &s.steps {
             assert!(!step.title.is_empty() && !step.lead.is_empty());
-            assert!(!step.facts.is_empty() || step.raise, "{} has no source", step.title);
+            assert!(!step.facts.is_empty() || step.note.is_some(), "{} has no source", step.title);
             assert!(!step.rows.is_empty());
             for row in &step.rows {
                 assert_eq!(row.cells(countries(), &s.countries).len(), 5);
@@ -226,7 +244,7 @@ mod tests {
                 assert!(!row.sources.is_empty() || row.label.contains("calculated"), "{}", row.label);
             }
         }
-        assert_eq!(s.steps.iter().filter(|s| s.raise).count(), 1);
+        assert_eq!(s.steps.iter().filter(|s| s.note.is_some()).count(), 1);
     }
 
     /// Expected numbers come from a separate calculation in Python.
@@ -239,26 +257,6 @@ mod tests {
         assert_eq!(cells(3, 1), ["52", "62", "112", "138", "145"]);
         assert_eq!(cells(6, 1), ["58", "80", "72", "131", "168"]);
         assert_eq!(cells(7, 1), ["42", "45", "98", "111", "155"]);
-    }
-
-    /// The number beside a country on the stage is the number of the table below it.
-    #[test]
-    fn stage_and_table_show_the_same_ranks() {
-        let s = central_asia();
-        for (i, step) in s.steps.iter().enumerate() {
-            let row = step.rows.iter().position(|r| match r.kind {
-                Kind::Rank => step.corner.is_none() && !step.raise,
-                Kind::At(w) => w == step.weights,
-                Kind::Raised => step.raise,
-                _ => false,
-            });
-            let shown: Vec<String> = s.countries.iter().map(|&c| step.rank(countries(), c).to_string()).collect();
-            if let Some(row) = row {
-                assert_eq!(shown, cells(i, row), "{}", step.title);
-            } else {
-                assert!(step.corner.is_some(), "{} shows ranks that no row explains", step.title);
-            }
-        }
     }
 
     /// The numbers written into the sentences are the numbers of the table.

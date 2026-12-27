@@ -11,7 +11,7 @@ default = ["gpu"]
 gpu = ["dep:wgpu", "dep:web-sys"]
 
 [dependencies]
-terraces-core = { path = "../core" }
+atlas-core = { path = "../core" }
 glam = "0.30"
 bytemuck = { version = "1", features = ["derive"] }
 

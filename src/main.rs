@@ -3,9 +3,9 @@
 #[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() {
+    use atlas::app::shell;
     use leptos::prelude::*;
     use leptos_axum::{LeptosRoutes, generate_route_list_with_ssg};
-    use terraces::app::shell;
 
     let options = get_configuration(None).expect("leptos configuration").leptos_options;
     let page = {
@@ -16,6 +16,8 @@ async fn main() {
     pages.generate(&options).await;
     // The site is a folder of files. The server below is only a local preview.
     if std::env::args().any(|a| a == "--export") {
+        let file = std::path::Path::new(&*options.site_root).join(atlas::sheet::FILE);
+        std::fs::write(file, atlas::sheet::csv(0..196)).expect("the table as a file");
         println!("static pages written to {}", options.site_root);
         return;
     }

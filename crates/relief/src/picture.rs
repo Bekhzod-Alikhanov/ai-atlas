@@ -2,8 +2,8 @@
 
 use crate::camera::{Camera, project};
 use crate::{CORNERS, height, on_ground, to_ground, to_weights};
+use atlas_core::{Country, Step, Subject, Terrain, score};
 use glam::{Vec2, Vec3};
-use terraces_core::{Country, Step, Subject, Terrain, score};
 
 /// Light from the upper left, the same as on the stage.
 const SUN: Vec3 = Vec3::new(-0.62, 0.72, 0.30);
@@ -24,8 +24,6 @@ pub struct Piece {
     pub kind: Kind,
     pub points: Vec<Vec2>,
     pub rank: u16,
-    /// A sheet that was not there before.
-    pub fresh: bool,
     /// Brightness of the surface; 1 is a lit terrace.
     pub light: f32,
 }
@@ -37,9 +35,9 @@ fn wall_light(normal: Vec2) -> f32 {
     (0.40 + 0.10 * normal.y + 0.85 * direct) * 0.94
 }
 
-/// Pieces of the relief from the farthest to the nearest. `after` is drawn; `before` tells which sheets are new.
-pub fn draw(all: &[Country], before: Subject, after: Subject, floor: u16, cam: &Camera, aspect: f32) -> Vec<Piece> {
-    let t = Terrain::pair(all, before, after);
+/// Pieces of the relief from the farthest to the nearest.
+pub fn draw(all: &[Country], who: Subject, floor: u16, cam: &Camera, aspect: f32) -> Vec<Piece> {
+    let t = Terrain::single(all, who);
     let vp = cam.view_proj(aspect);
     let eye = cam.eye();
     let eye = Vec2::new(eye.x, eye.z);
@@ -52,14 +50,14 @@ pub fn draw(all: &[Country], before: Subject, after: Subject, floor: u16, cam: &
         (n.dot(eye - p) > 0.0).then_some(n)
     };
     let mut out = Vec::new();
-    // Parts of the visible sides: which side, from where to where, ranks before and after.
-    let mut rim: [Vec<(f32, f32, [u16; 2])>; 3] = Default::default();
+    // Parts of the visible sides: which side, from where to where, the rank.
+    let mut rim: [Vec<(f32, f32, u16)>; 3] = Default::default();
     for i in t.back_to_front(all, to_weights(eye)) {
         let face = &t.faces[i];
         let pts: Vec<Vec2> = face.points.iter().map(|w| to_ground(*w)).collect();
         let c = pts.iter().sum::<Vec2>() / pts.len() as f32;
         let mid = face.centroid();
-        let [was, now] = face.rank;
+        let now = face.rank[0];
         let mut lines = Vec::new();
         for (k, edge) in face.edges.iter().enumerate() {
             let (p, q) = (pts[k], pts[(k + 1) % pts.len()]);
@@ -70,12 +68,10 @@ pub fn draw(all: &[Country], before: Subject, after: Subject, floor: u16, cam: &
                     let side = (0..3).min_by(|&x, &y| (a[x] + b[x]).total_cmp(&(a[y] + b[y]))).unwrap_or(0);
                     let along = |w: [f64; 3]| w[(side + 1) % 3] as f32;
                     let (s, e) = (along(a).min(along(b)), along(a).max(along(b)));
-                    rim[side].push((s, e, face.rank));
+                    rim[side].push((s, e, now));
                 }
-                Step::Rival { layer, rival } => {
-                    let moves = layer == 1 || t.subjects[0] == t.subjects[1];
-                    let ahead = score(&all[rival as usize].poles, mid) > score(&after.poles, mid);
-                    if !moves || ahead {
+                Step::Rival { rival, .. } => {
+                    if score(&all[rival as usize].poles, mid) > score(&who.poles, mid) {
                         continue;
                     }
                     if let Some(n) = front(p, q, c) {
@@ -83,7 +79,6 @@ pub fn draw(all: &[Country], before: Subject, after: Subject, floor: u16, cam: &
                             kind: Kind::Wall,
                             points: vec![at(p, up(now)), at(q, up(now)), at(q, up(now + 1)), at(p, up(now + 1))],
                             rank: now,
-                            fresh: now < was,
                             light: wall_light(n),
                         });
                     }
@@ -94,10 +89,10 @@ pub fn draw(all: &[Country], before: Subject, after: Subject, floor: u16, cam: &
             }
         }
         let points = pts.iter().map(|p| at(*p, up(now))).collect();
-        out.push(Piece { kind: Kind::Top, points, rank: now, fresh: now < was, light: 1.0 });
+        out.push(Piece { kind: Kind::Top, points, rank: now, light: 1.0 });
         for (p, q) in lines {
             let points = vec![at(p, up(now)), at(q, up(now))];
-            out.push(Piece { kind: Kind::Line, points, rank: now, fresh: false, light: 1.0 });
+            out.push(Piece { kind: Kind::Line, points, rank: now, light: 1.0 });
         }
     }
     // Nothing stands in front of the sides, so they come last, sheet by sheet.
@@ -106,17 +101,17 @@ pub fn draw(all: &[Country], before: Subject, after: Subject, floor: u16, cam: &
         let Some(n) = front(from, to, Vec2::ZERO) else { continue };
         parts.sort_by(|a, b| a.0.total_cmp(&b.0));
         for rank in 1..=floor {
-            let mut run: Option<(f32, f32, bool)> = None;
-            let mut strip = |(s, e, fresh): (f32, f32, bool)| {
+            let mut run: Option<(f32, f32)> = None;
+            let mut strip = |(s, e): (f32, f32)| {
                 let (p, q) = (from.lerp(to, s), from.lerp(to, e));
                 let (hi, lo) = (up(rank), up(rank + 1));
                 let points = vec![at(p, hi), at(q, hi), at(q, lo), at(p, lo)];
-                out.push(Piece { kind: Kind::Wall, points, rank, fresh, light: wall_light(n) });
+                out.push(Piece { kind: Kind::Wall, points, rank, light: wall_light(n) });
             };
-            for &(s, e, [was, now]) in &parts {
-                let here = (now <= rank).then_some((s, e, rank < was));
+            for &(s, e, now) in &parts {
+                let here = (now <= rank).then_some((s, e));
                 run = match (run, here) {
-                    (Some(r), Some(h)) if r.2 == h.2 && (h.0 - r.1).abs() < 1e-4 => Some((r.0, h.1, r.2)),
+                    (Some(r), Some(h)) if (h.0 - r.1).abs() < 1e-4 => Some((r.0, h.1)),
                     (r, h) => {
                         if let Some(r) = r {
                             strip(r);
@@ -133,41 +128,10 @@ pub fn draw(all: &[Country], before: Subject, after: Subject, floor: u16, cam: &
     out
 }
 
-/// Upper rim of a relief along the sides that face the camera: the level of a goal.
-pub fn outline(all: &[Country], who: Subject, floor: u16, cam: &Camera, aspect: f32) -> Vec<Vec<Vec2>> {
-    let vp = cam.view_proj(aspect);
-    let eye = cam.eye();
-    let eye = Vec2::new(eye.x, eye.z);
-    let t = Terrain::single(all, who);
-    (0..3)
-        .filter_map(|side| {
-            let (from, to) = (CORNERS[(side + 2) % 3], CORNERS[(side + 1) % 3]);
-            let n = (to - from).perp().normalize();
-            let n = if n.dot(from) < 0.0 { -n } else { n };
-            if n.dot(eye - from) <= 0.0 {
-                return None;
-            }
-            let mut parts: Vec<(f32, f32, u16)> = Vec::new();
-            for f in &t.faces {
-                for (k, e) in f.edges.iter().enumerate() {
-                    let (a, b) = (f.points[k], f.points[(k + 1) % f.points.len()]);
-                    if *e == Step::Rim && a[side] + b[side] < 1e-9 {
-                        let (s, e) = (a[(side + 1) % 3] as f32, b[(side + 1) % 3] as f32);
-                        parts.push((s.min(e), s.max(e), f.rank[0]));
-                    }
-                }
-            }
-            parts.sort_by(|a, b| a.0.total_cmp(&b.0));
-            let at = |s: f32, r: u16| project(&vp, on_ground(from.lerp(to, s), height(f32::from(r), f32::from(floor))));
-            Some(parts.iter().flat_map(|&(s, e, r)| [at(s, r), at(e, r)]).flatten().collect())
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use terraces_core::{Reform, countries, find, rank_of};
+    use atlas_core::{countries, find, rank_of};
 
     const ASPECT: f32 = 1.5;
 
@@ -206,22 +170,17 @@ mod tests {
     #[test]
     fn painting_order_hides_what_is_hidden() {
         let all = countries();
-        let uz = Reform::none(find("Uzbekistan").unwrap());
-        let cases = [
-            (Subject::from(find("United States").unwrap()), Subject::from(find("United States").unwrap()), -1.02),
-            (Subject::from(uz.id), uz.raise(1, 60.0).subject(), -1.22),
-            (Subject::from(find("Israel").unwrap()), Subject::from(find("Israel").unwrap()), 0.98),
-        ];
-        for (before, after, yaw) in cases {
+        for (name, yaw) in [("United States", -1.02), ("Uzbekistan", -1.22), ("Israel", 0.98)] {
+            let who = Subject::from(find(name).unwrap());
             let cam = view(yaw);
-            let floor = Terrain::single(all, before.id).floor(0);
-            let pieces = draw(all, before, after, floor, &cam, ASPECT);
+            let floor = Terrain::single(all, who.id).floor(0);
+            let pieces = draw(all, who, floor, &cam, ASPECT);
             let (mut same, mut off, mut blank) = (0, 0, 0);
             for i in 0..28 {
                 for j in 0..28 {
                     let at = Vec2::new((i as f32 + 0.37) / 28.0, (j as f32 + 0.61) / 28.0);
                     let painted = pieces.iter().rev().find(|p| p.kind != Kind::Line && inside(&p.points, at));
-                    match (painted, seen(all, &after, floor, &cam, at)) {
+                    match (painted, seen(all, &who, floor, &cam, at)) {
                         (None, None) => blank += 1,
                         // A wall shows the sheet itself, a terrace its upper side.
                         (Some(p), Some(level)) if (f32::from(p.rank) - level).abs() <= 1.6 => same += 1,
@@ -229,42 +188,10 @@ mod tests {
                     }
                 }
             }
-            println!("{}: {} pieces, same {same}, off {off}, blank {blank}", all[after.id].name, pieces.len());
+            println!("{}: {} pieces, same {same}, off {off}, blank {blank}", name, pieces.len());
             assert!(same > 100 && blank > 100, "the model is in the picture: {same} {blank}");
             // Points on an edge may fall on either side.
             assert!(off * 100 <= same, "{off} of {same} points show a wrong sheet");
         }
-    }
-
-    /// The outline of a goal runs along the two sides that face the camera, at the height of its rank.
-    #[test]
-    fn outline_follows_the_rank() {
-        let all = countries();
-        let goal = Subject::from(find("Viet Nam").unwrap());
-        let cam = view(-1.02);
-        let lines = outline(all, goal, 80, &cam, ASPECT);
-        assert_eq!(lines.len(), 1, "from this side one edge of the map is in front");
-        let vp = cam.view_proj(ASPECT);
-        for (end, corner) in [(lines[0].first(), 1), (lines[0].last(), 0)] {
-            let mut w = [0.0; 3];
-            w[corner] = 1.0;
-            let y = height(f32::from(rank_of(all, &goal, w)), 80.0);
-            let want = project(&vp, on_ground(CORNERS[corner], y)).unwrap();
-            let got = *end.unwrap();
-            let other = *(if corner == 1 { lines[0].last() } else { lines[0].first() }).unwrap();
-            assert!(got.distance(want).min(other.distance(want)) < 2e-3, "{got} {other} {want}");
-        }
-    }
-
-    #[test]
-    fn new_sheets_are_marked() {
-        let all = countries();
-        let r = Reform::none(find("Uzbekistan").unwrap());
-        let plain = draw(all, r.subject(), r.subject(), 80, &view(-1.0), ASPECT);
-        assert!(plain.iter().all(|p| !p.fresh));
-        let raised = draw(all, r.subject(), r.raise(1, 60.0).subject(), 80, &view(-1.0), ASPECT);
-        assert!(raised.iter().filter(|p| p.fresh && p.kind == Kind::Top).count() > 100);
-        assert!(raised.iter().any(|p| p.fresh && p.kind == Kind::Wall));
-        assert!(raised.iter().any(|p| !p.fresh && p.kind == Kind::Wall), "the old sheets stay below");
     }
 }

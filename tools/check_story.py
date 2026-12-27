@@ -2,6 +2,7 @@
 
 Looks up the control words of each fact on its PDF page, and the page of every country in the rows.
 Usage: python -I tools/check_story.py data/raw/oxford data/story/central-asia.tsv
+       python -I tools/check_story.py data/raw/oxford data/story/regions.tsv
 """
 import csv, re, sys
 import pymupdf
@@ -21,7 +22,14 @@ def main(raw, story):
     docs, bad, facts = {}, 0, 0
     page = lambda ed, n: flat(docs.setdefault(ed, pymupdf.open(f"{raw}/{FILES[ed]}"))[n - 1].get_text())
     lines = [l.rstrip("\n").split("\t") for l in open(story, encoding="utf-8") if l.strip() and not l.startswith("#")]
-    names = next(l for l in lines if l[0] == "countries")[1].split("|")
+    if not any(l[0] == "countries" for l in lines):
+        # Facts about regions: the chapter of the region must hold the page.
+        chapter = {r["region"]: range(int(r["first_page"]), int(r["last_page"]) + 1) for r in csv.DictReader(open("data/processed/region-chapters.csv", encoding="utf-8"), delimiter=";")}
+        assert [(r, k) for r in chapter for k in ("strong", "weak", "new")] == [(l[0], l[1]) for l in lines], "three facts for each region, in order"
+        for l in lines:
+            assert int(l[3]) in chapter[l[0]], l
+        lines = [["fact", *l[2:]] for l in lines]
+    names = next((l for l in lines if l[0] == "countries"), ["", ""])[1].split("|")
     pages = {y: {r["name"]: r["pdf_page"] for r in csv.DictReader(open(f"data/processed/gairi-{y}.csv", encoding="utf-8"), delimiter=";")} for y in ("2025", "2026")}
     for l in lines:
         if l[0] == "fact":

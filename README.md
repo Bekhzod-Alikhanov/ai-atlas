@@ -1,17 +1,20 @@
-# Terraces
+# AI Readiness Atlas
 
-Лаборатория готовности государств к ИИ по данным Oxford Insights Government AI Readiness Index 2026. Главный вопрос: какая часть места страны зависит от самой страны, а какая от весов индекса.
+Атлас готовности 196 правительств к ИИ по данным Oxford Insights Government AI Readiness Index 2026.
 
-![Первый экран](docs/screens/25-first-screen-after-review.png)
+Сайт: https://ai-atlas-one-silk.vercel.app
 
-| Режим | Что можно узнать |
+![Первый экран](docs/screens/30-world-score.png)
+
+| Страница | Что можно узнать |
 |---|---|
-| Weights | Каким было бы место при других весах. Высота рельефа и есть место |
-| Reforms | Что изменится, если поднять столп. Сценарий, не прогноз |
-| Goal | Кого реально обогнать и что для этого поднять |
-| Story | Центральная Азия в восьми шагах, каждый факт со страницей отчёта |
-
-Ещё есть досье любой из 196 стран в PDF и ссылка на любой вид.
+| `/` | Кто впереди: одна точка, одна страна, пять залов подряд |
+| `/regions`, `/region/pacific` | Девять регионов и все страны каждого |
+| `/country/uzbekistan` | Сильные и слабые стороны, что изменилось за год, что если поднять один столп, досье в PDF |
+| `/compare?c=uzbekistan,kazakhstan` | До четырёх стран рядом |
+| `/story/central-asia` | Центральная Азия в восемь шагов |
+| `/weights` | Каким было бы место при других весах, карта и рельеф всех весов сразу |
+| `/data` | Вся таблица, CSV, метод и ограничения |
 
 ## Запуск
 
@@ -26,22 +29,22 @@ node tools/serve.mjs     # http://localhost:4173
 
 ```bash
 cargo test --workspace --features ssr
-node tools/package.mjs && node tools/smoke.mjs   # пакет для Vercel в настоящем браузере
-bash tools/verify/run.sh                         # все числа против отдельного расчёта
+node tools/package.mjs && node tools/smoke.mjs --3d   # пакет для Vercel в настоящем браузере
+bash tools/verify/run.sh                              # все числа против отдельного расчёта
 ```
 
 ## Устройство
 
-Готовая статическая страница на Leptos 0.9 (rc2), без сервера и базы данных. Рельеф рисует wgpu: WebGPU, а где его нет, WebGL2. Геометрию режет Web Worker.
+Готовые статические страницы на Leptos 0.9 (rc2), без сервера и базы данных. Скрипты нужны только поиску, ползункам, сравнению и сортировке. Рельеф рисует wgpu (WebGPU, а где его нет, WebGL2), он загружается по кнопке.
 
 | Папка | Что внутри |
 |---|---|
-| `crates/core` | данные, места, реформы, цели |
-| `crates/relief` | 3D-рельеф |
-| `crates/worker` | расчёт геометрии рядом со страницей |
-| `src` | страница, история, досье |
-| `data` | таблицы и источники, см. [SOURCES.md](data/SOURCES.md) |
-| `docs` | аудит данных, решения, замеры, [сверка и недоделки](docs/reconciliation.md) |
+| `crates/core` | данные, места, регионы, расчёты |
+| `crates/relief` | рельеф весов для экрана и для бумаги |
+| `src/pages` | страницы |
+| `src/dossier` | досье в PDF |
+| `data` | таблицы, факты и источники, см. [SOURCES.md](data/SOURCES.md) |
+| `docs` | [новая версия](docs/redesign.md), решения, замеры, [сверка](docs/reconciliation.md) |
 
 Как публиковать: [docs/publishing.md](docs/publishing.md).
 

@@ -1,7 +1,7 @@
 use crate::to_ground;
+use atlas_core::{Country, Step, Terrain, score};
 use bytemuck::{Pod, Zeroable};
 use glam::Vec2;
-use terraces_core::{Country, Step, Terrain, score};
 
 /// Both subjects live in one vertex, so melting needs no second mesh.
 #[repr(C)]
@@ -20,18 +20,6 @@ pub const RIM: u32 = 1 << 1;
 pub const EDGE: u32 = 1 << 2;
 pub const INDEX: u32 = 1 << 4;
 pub const FOOT: u32 = 1 << 6;
-/// The upper bits hold the rank of the first subject on this face: the height before a reform.
-pub const WAS: u32 = 16;
-
-/// Three bits for the place of this relief on a common stage; 0 is the middle.
-pub const SEAT: u32 = 9;
-
-pub fn seat(mesh: &mut [Vertex], place: u32) {
-    for v in mesh {
-        v.flags = v.flags & !(7 << SEAT) | (place & 7) << SEAT;
-    }
-}
-
 /// Under the last sheet. Rim walls always reach the ground.
 pub const BASE: f32 = 197.0;
 
@@ -49,7 +37,7 @@ pub fn build(all: &[Country], t: &Terrain) -> Vec<Vertex> {
             let (p, q) = (pts[i], pts[(i + 1) % pts.len()]);
             let dir = (q - p).normalize_or_zero();
             let dist = (c - p).perp_dot(dir).abs();
-            let mut flags = u32::from(face.rank[0]) << WAS;
+            let mut flags = 0;
             // Rank on the other side. `None` when this face is not the upper side.
             let mut below = None;
             match *edge {
@@ -104,7 +92,7 @@ pub fn build(all: &[Country], t: &Terrain) -> Vec<Vertex> {
 mod tests {
     use super::*;
     use crate::{CORNERS, height, to_weights};
-    use terraces_core::{OFFICIAL, Reform, countries, find, rank_at};
+    use atlas_core::{OFFICIAL, Reform, countries, find, rank_at};
 
     #[test]
     fn ground_round_trip() {
@@ -154,21 +142,6 @@ mod tests {
         assert_eq!(height(BASE, 80.0), 0.0, "the rim ends on the ground");
     }
 
-    /// Several reliefs share one buffer; a seat moves a whole relief and changes nothing else.
-    #[test]
-    fn seat_is_the_only_change() {
-        let all = countries();
-        let plain = build(all, &Terrain::single(all, find("Kazakhstan").unwrap()));
-        let mut seated = plain.clone();
-        seat(&mut seated, 5);
-        for (a, b) in plain.iter().zip(&seated) {
-            assert_eq!((a.pos, a.rank, a.dist), (b.pos, b.rank, b.dist));
-            assert_eq!(b.flags >> SEAT & 7, 5);
-            assert_eq!(b.flags & !(7 << SEAT), a.flags);
-        }
-    }
-
-    /// A line moves only the country it belongs to, also when one of the two is reformed.
     #[test]
     fn inner_walls_change_one_rank_unless_shared() {
         let all = countries();
@@ -187,27 +160,6 @@ mod tests {
             }
             assert_eq!(double.min(1), shared);
         }
-    }
-
-    /// Each vertex carries the rank before the change, so new sheets can be told from old ones.
-    #[test]
-    fn vertices_remember_the_rank_before() {
-        let all = countries();
-        let r = Reform::none(find("Uzbekistan").unwrap());
-        let r = r.raise(1, r.pillars[1] + 20.0);
-        let mesh = build(all, &Terrain::pair(all, r.id, r.subject()));
-        let mut raised = 0;
-        for tri in mesh.chunks(3) {
-            let was = tri[0].flags >> WAS;
-            assert!(tri.iter().all(|v| v.flags == tri[0].flags), "flat attribute");
-            if tri[0].flags & WALL == 0 {
-                assert_eq!(was as f32, tri[0].rank[0]);
-                raised += u32::from(tri[0].rank[1] < tri[0].rank[0]);
-            } else {
-                assert!(tri.iter().any(|v| v.rank[0] == was as f32), "a wall belongs to its upper side");
-            }
-        }
-        assert!(raised > 100, "{raised}");
     }
 
     /// Prints how long one rebuild takes. Run with `--nocapture`.
