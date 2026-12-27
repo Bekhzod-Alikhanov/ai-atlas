@@ -4,7 +4,8 @@ use crate::props::{self, Blend, Markers, PropVertex, Route};
 use crate::{STEP, to_ground, to_weights};
 use atlas_core::{Country, OFFICIAL, Subject, Terrain, Weights, rank_of};
 use bytemuck::{Pod, Zeroable};
-use glam::{Mat4, Vec2, Vec3};
+use glam::camera::rh::{proj::directx::orthographic, view::look_at_mat4};
+use glam::{Vec2, Vec3};
 use wgpu::util::DeviceExt;
 
 const SHADOW: u32 = 2048;
@@ -413,8 +414,7 @@ impl Relief {
         let sun_dir = Vec3::new(-0.62, 0.72, 0.30).normalize();
         let mid = Vec3::new(0.0, 0.40, 0.1);
         const HALF: f32 = 1.75;
-        let sun = Mat4::orthographic_rh(-HALF, HALF, -HALF, HALF, 0.1, 9.0)
-            * Mat4::look_at_rh(mid + sun_dir * 4.5, mid, Vec3::Y);
+        let sun = orthographic(-HALF, HALF, -HALF, HALF, 0.1, 9.0) * look_at_mat4(mid + sun_dir * 4.5, mid, Vec3::Y);
         let paint = props::hex(s.wall[0]);
         let u = Uniforms {
             view: s.camera.view_proj(self.aspect()).to_cols_array_2d(),

@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$HOME/.cargo/llvm-mingw/bin:$PATH"
+# The newest wasm-opt. Without this line cargo-leptos takes 123.
+export LEPTOS_WASM_OPT_VERSION="${LEPTOS_WASM_OPT_VERSION:-version_134.a}"
 cargo leptos build --release --split
 bin=target/release/atlas
 [ -f "$bin.exe" ] && bin="$bin.exe"

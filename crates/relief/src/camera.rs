@@ -1,3 +1,4 @@
+use glam::camera::rh::{proj::directx, view::look_at_mat4};
 use glam::{Mat4, Vec2, Vec3, Vec4Swizzles};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -26,11 +27,11 @@ impl Camera {
         let (sp, cp) = self.pitch.sin_cos();
         // Up is derived from the angles, so looking straight down is not a special case.
         let up = Vec3::new(-sy * sp, cp, -cy * sp);
-        let view = Mat4::look_at_rh(self.eye(), self.target, up);
+        let view = look_at_mat4(self.eye(), self.target, up);
         let far = self.dist / self.lens;
         let fov = 2.0 * ((FOV / 2.0).tan() * self.lens).atan();
         Mat4::from_translation(self.shift.extend(0.0))
-            * Mat4::perspective_rh(fov, aspect, (far - 5.0).max(0.1), far + 12.0)
+            * directx::perspective(fov, aspect, (far - 5.0).max(0.1), far + 12.0)
             * view
     }
 
@@ -105,6 +106,38 @@ pub fn pick(vp: &Mat4, screen: Vec2, top: f32, y: impl Fn(Vec2) -> Option<f32>) 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The same picture by hand, without the matrices of glam: right, up and depth from 0 near to 1 far, as wgpu wants it.
+    #[test]
+    fn the_matrix_is_the_one_wgpu_wants() {
+        let cam = Camera {
+            yaw: 0.5,
+            pitch: 0.6,
+            dist: 6.0,
+            target: Vec3::new(0.0, 0.8, 0.0),
+            shift: Vec2::new(0.1, -0.05),
+            lens: 0.7,
+        };
+        let vp = cam.view_proj(1.6);
+        let far = 6.0 / 0.7;
+        let (n, f) = (far - 5.0, far + 12.0);
+        let ahead = (cam.target - cam.eye()).normalize();
+        let right = Vec3::new(0.5f32.cos(), 0.0, -0.5f32.sin());
+        let up = right.cross(ahead);
+        let scale = 1.0 / ((FOV / 2.0).tan() * 0.7);
+        for p in [Vec3::ZERO, Vec3::new(1.0, 0.9, 0.3), Vec3::new(-1.2, 0.1, -0.8)] {
+            let d = p - cam.eye();
+            let z = d.dot(ahead);
+            let want = Vec3::new(
+                d.dot(right) * scale / 1.6 / z + 0.1,
+                d.dot(up) * scale / z - 0.05,
+                f * (z - n) / (f - n) / z,
+            );
+            let c = vp * p.extend(1.0);
+            assert!((c.w - z).abs() < 1e-4, "{c:?} {z}");
+            assert!((c.xyz() / c.w).distance(want) < 1e-4, "{:?} {want:?}", c.xyz() / c.w);
+        }
+    }
 
     #[test]
     fn pick_inverts_project() {

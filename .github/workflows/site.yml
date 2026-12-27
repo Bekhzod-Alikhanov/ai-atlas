@@ -26,12 +26,13 @@ env:
   CARGO_LEPTOS: 0.3.14
   CARGO_LEPTOS_SHA256: 469f02126c31c48d281d65bd095d518e8e99ac424685a170f1b9b551e36e764c
   VERCEL_CLI: 69.10.0
+  NODE: 26.15.1
   VERCEL_PROJECT: ai-atlas
   CARGO_TERM_COLOR: always
 
 jobs:
   check:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,7 +53,7 @@ jobs:
       - run: cargo test --locked --workspace --features ssr
 
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,6 +78,9 @@ jobs:
             target/front
             target/release
           key: build-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE }}
       - run: bash tools/build.sh
       - run: node tools/package.mjs
       - name: Open the packed site in Chrome
@@ -94,7 +98,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.publish != 'nowhere' &&
       (inputs.publish == 'preview' || github.ref == 'refs/heads/main')
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     environment: ${{ inputs.publish }}
     steps:
@@ -102,6 +106,9 @@ jobs:
         with:
           name: vercel-output
           path: .vercel/output
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE }}
       - name: Send to Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
