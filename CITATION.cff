@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+title: AI Readiness Atlas
+message: >-
+  If you use the overall scores, ranges of ranks or charts of the atlas, please
+  cite it together with the report of Oxford Insights that the data come from.
+type: software
+authors:
+  - given-names: Behzod
+    family-names: Alikhanov
+date-released: 2026-12-27
+url: https://ai-atlas-one-silk.vercel.app
+repository-code: https://github.com/Bekhzod-Alikhanov/ai-atlas
+license: MIT
+abstract: >-
+  An interactive atlas of how ready 196 governments are to use AI, made from the
+  Government AI Readiness Index 2026 of Oxford Insights. It shows ranks, regions
+  and pillars, compares countries, separates the effect of new weights from that
+  of new scores, and works out every rank a country could get under other weights.
+keywords:
+  - AI readiness
+  - government
+  - open data
+  - data visualization
+references:
+  - type: report
+    title: Government AI Readiness Index 2026
+    year: 2026
+    authors:
+      - given-names: G.
+        family-names: Grau
+      - given-names: J.
+        family-names: Brouwer
+      - given-names: N.
+        family-names: Teather
+      - given-names: O.
+        family-names: Slack
+      - given-names: H.
+        family-names: Williamson
+      - given-names: B.
+        family-names: Avelar
+    institution:
+      name: Oxford Insights
+    url: https://oxfordinsights.com/ai-readiness/government-ai-readiness-index-2026/
+    license: CC-BY-SA-4.0

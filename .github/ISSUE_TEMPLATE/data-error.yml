@@ -1,0 +1,66 @@
+name: Error in the data
+description: A number, a rank, a page or a sentence on the site does not match the report
+title: "Data: "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for checking the numbers. The site takes ranks and scores from the PDF reports of Oxford Insights and calculates the rest from them.
+        Four ranks are known to differ by one place in our own count (Poland, Belgium, Antigua and Barbuda, Nicaragua), because the report prints rounded scores.
+  - type: input
+    id: country
+    attributes:
+      label: Country or region
+      placeholder: Uzbekistan
+    validations:
+      required: true
+  - type: dropdown
+    id: what
+    attributes:
+      label: What is wrong?
+      options:
+        - A rank
+        - A score of a pillar
+        - The overall score or another number that the atlas calculates
+        - The region of a country
+        - A page of the report
+        - A sentence or a name
+        - A chart does not match its numbers
+        - The PDF dossier or the CSV file
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: address
+    attributes:
+      label: Address of the page
+      description: Copy it from the browser. It keeps your choice of countries and weights.
+      placeholder: https://ai-atlas-one-silk.vercel.app/country/uzbekistan
+    validations:
+      required: true
+  - type: input
+    id: shown
+    attributes:
+      label: What does the site show?
+      placeholder: AI infrastructure 39.8
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: What should it be?
+      placeholder: AI infrastructure 38.9
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where does it say so?
+      description: The report and the page of the PDF, if you know it.
+      placeholder: Report 2026, PDF page 130
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A picture of the page helps a lot.

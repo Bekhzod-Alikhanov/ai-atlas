@@ -16,7 +16,18 @@
 | Technology | Rust, Leptos, WebAssembly, WebGPU. No server, no database |
 | Checks | more than 38,000 comparisons with a separate calculation in every full run |
 
-**Contents:** [about](#about) · [features](#features) · [tools](#tools) · [links that keep your choice](#links-that-keep-your-choice) · [data](#data) · [how the numbers are made](#how-the-numbers-are-made) · [limits](#limits) · [how it is built](#how-it-is-built) · [run it](#run-it) · [checks](#checks) · [release](#release) · [repository](#repository) · [documents](#documents) · [rights](#rights-and-citation)
+**Contents:** [key findings](#key-findings) · [about](#about) · [features](#features) · [tools](#tools) · [links that keep your choice](#links-that-keep-your-choice) · [data](#data) · [how the numbers are made](#how-the-numbers-are-made) · [limits](#limits) · [how it is built](#how-it-is-built) · [run it](#run-it) · [checks](#checks) · [release](#release) · [repository](#repository) · [documents](#documents) · [rights](#rights-and-citation)
+
+## Key findings
+
+1. **The United States leads, and far ahead in AI infrastructure.** It has 82.7 points out of 100 overall. In AI infrastructure it scores 94.1, China comes second with 71.7. Half of all governments score 40 or less overall.
+2. **The world is better at rules than at machines.** The average government gets 57.8 points for governance and 35.2 for AI infrastructure. 16 governments score zero on policy capacity.
+3. **Averages of regions hide a lot.** East Asia averages 50, but it runs from Singapore at 75 to North Korea at 11.
+4. **First place depends on the weights.** Only three governments could ever be first: France under 58% of all mixes of weights, the United States under 26%, Germany under 15%. The United States could stand anywhere from 1st to 60th, France never falls below 8th.
+5. **86 governments moved ten places or more in a year.** The new weights alone would have moved only 5 that far. The rest comes from new scores, which also contain new indicators, so it is not pure progress.
+6. **Two countries of Central Asia climbed in spite of the new weights.** Kazakhstan rose from 58th to 48th and Uzbekistan from 62nd to 52nd. The new weights alone would have cost them one and two places.
+
+Ranks and scores of the pillars are those of Oxford Insights, 2025 and 2026. Overall scores, averages of pillars, mixes of weights and the effect of the new weights are our calculation, see [how the numbers are made](#how-the-numbers-are-made). A share of the mixes is not a probability.
 
 ## About
 
@@ -181,6 +192,8 @@ Each pillar is scored from 0 to 100. The authors changed the weights in 2026.
 | Similar countries | **ours** | The smallest difference in the six pillars, taking the weights into account |
 | What if | **ours** | One score changes, all other countries stay where they are |
 
+**Found an error?** Tell us with the [form for errors in the data](https://github.com/Bekhzod-Alikhanov/ai-atlas/issues/new?template=data-error.yml): country, number and page of the report.
+
 **How exact is it:** our overall score repeats 192 of the 196 printed ranks. The other four (Poland and Belgium, Antigua and Barbuda and Nicaragua) differ by one place, because the scores are printed rounded.
 
 **The range of ranks is exact, not sampled on a grid.** Every rival divides the triangle of weights with a straight line: ahead on one side, behind on the other. All the lines together give the exact map of ranks.
@@ -335,11 +348,12 @@ The other files in `docs` describe the first version of the site and are kept as
 
 ## Rights and citation
 
-- **Data:** Oxford Insights, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), transformed by us. The tables in the folder `data` are shared under the same licence. The 2026 methodology names no licence, so the file itself is not included here.
+- **Code:** [MIT](LICENSE). Use it freely, also in products, and keep the copyright notice.
+- **Data:** Oxford Insights, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), transformed by us. The tables in the folder `data`, the CSV files, the dossiers and the screenshots are shared under the same licence: name Oxford Insights, say what you changed, keep the licence. The MIT licence does not cover them.
+- **The 2026 methodology** names no licence, so the file itself is not included here.
 - **Fonts:** SIL Open Font License 1.1.
-- **Code:** no licence chosen yet.
 - Oxford Insights has not endorsed this project and took no part in it.
 
-How to cite the data:
+To cite the atlas, use the button **Cite this repository** at the top right of this page. To cite the data:
 
 > Grau, G., Brouwer, J., Teather, N., Slack, O., Williamson, H. and Avelar, B. (2026), *Government AI Readiness Index 2026*, Oxford Insights. Overall scores, ranges and table: AI Readiness Atlas, https://ai-atlas-one-silk.vercel.app/data.
