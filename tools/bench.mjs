@@ -1,5 +1,5 @@
 // Opens a page in a real browser: pictures, a print, keys, slow network, any script. Used by the smoke test and tools/verify.
-// node tools/bench.mjs [url] [--uncapped] [--nojs] [--downloads=C:\\folder] [--cpu=4] [--net=slow] [--block=part-of-address] [--saver] [--vision=deuteranopia] [--chrome=--some-flag] [--keys=Tab,ArrowRight@ms] [--size=1440x900] [--dpr=2] [--shot=file.png@ms] [--pdf=file.pdf@ms] [--run=script@@ms] [--reduced] [--forced]
+// node tools/bench.mjs [url] [--uncapped] [--nojs] [--downloads=C:\\folder] [--cpu=4] [--net=slow] [--block=part-of-address] [--saver] [--vision=deuteranopia] [--chrome=--some-flag] [--keys=Tab,ArrowRight@ms] [--size=1440x900] [--dpr=2] [--shot=file.png@ms] [--pdf=file.pdf@ms] [--run=script@@ms] [--until=answer@@script] [--reduced] [--forced]
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -80,6 +80,18 @@ try {
   const paper = async (file) => writeFileSync(file, Buffer.from((await send("Page.printToPDF", { paperWidth: 8.27, paperHeight: 11.69, printBackground: false })).data, "base64"));
   const prints = args.filter((a) => a.startsWith("--pdf=")).map((a) => a.slice(6).split("@")).map(([f, t]) => [Number(t), () => paper(f)]);
   const all = [...prints, ...keys, ...steps.map(([f, t]) => [t, () => shot(f)]), ...clicks.map(([e, t]) => [t, async () => console.log("run", await run(e))])].sort((a, b) => a[0] - b[0]);
+  // Asks the page again and again until it gives this answer, half a minute at most. The page may change on the way.
+  const until = args.find((a) => a.startsWith("--until="))?.slice(8);
+  if (until) {
+    const cut = until.indexOf("@@"), want = until.slice(0, cut), script = until.slice(cut + 2);
+    let got;
+    for (const end = Date.now() + 40000; Date.now() < end; await sleep(250)) {
+      const now = await run(script);
+      if (now !== undefined) got = now;
+      if (got === want) break;
+    }
+    console.log("run", got);
+  }
   for (const [t, f] of all) { await sleep(Math.max(0, t - (Date.now() - from))); await f(); }
   const paint = await run("(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0).toFixed(0)");
   const cls = await run("new Promise(r=>{let s=0; new PerformanceObserver(l=>{for(const e of l.getEntries()) if(!e.hadRecentInput) s+=e.value}).observe({type:'layout-shift',buffered:true}); setTimeout(()=>r(s.toFixed(3)),100)})");
