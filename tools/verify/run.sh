@@ -3,7 +3,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 export PATH="$HOME/.cargo/bin:$HOME/.cargo/llvm-mingw/bin:$PATH"
-here=tools/verify; out=target/verify; py="${PYTHON:-python}"
+here=tools/verify; out=target/verify
+# The Python of the project, if it is set up (see tools/requirements.txt).
+py="${PYTHON:-python}"; for p in .venv/Scripts/python.exe .venv/bin/python; do [ -z "${PYTHON:-}" ] && [ -x "$p" ] && py="$p"; done
 mkdir -p "$out/dossiers"; rm -f "$out"/check_*.txt "$out"/*.new.json "$out"/dossiers/*.pdf
 curl -s -o /dev/null http://127.0.0.1:4173/ || { echo "Start the site first: node tools/serve.mjs"; exit 2; }
 # Four groups, a few browsers in each: all at once would choke a small computer.

@@ -1,0 +1,7 @@
+# What the scripts in tools/ need, for Python 3.15:
+#   python -m venv .venv
+#   .venv/Scripts/python -m pip install --no-deps -r tools/requirements.txt
+# --no-deps: PyMuPDF 2.3 also names onnxruntime, which does not exist for Python 3.15 yet. It serves the recognition of
+# page layouts, and these scripts only read words and their places.
+numpy==2.5.5
+pymupdf==2.3

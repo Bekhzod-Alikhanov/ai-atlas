@@ -2,7 +2,7 @@
 
 `bash tools/verify/run.sh` читает числа с живой страницы и из всех 196 досье и сравнивает их с расчётом на Python. Этот расчёт не использует код проекта: он берёт только таблицы из `data/processed`.
 
-Нужны: собранный сайт на `http://127.0.0.1:4173` (`node tools/serve.mjs`), Chrome, Python с `pymupdf` и `numpy`, `pdftotext`.
+Нужны: собранный сайт на `http://127.0.0.1:4173` (`node tools/serve.mjs`), Chrome, Python 3.15 с пакетами из `tools/requirements.txt` в папке `.venv` (там написано, как её создать), `pdftotext`.
 
 | Файл | Что проверяет |
 |---|---|
