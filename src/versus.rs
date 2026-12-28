@@ -169,6 +169,7 @@ pub fn Versus() -> impl IntoView {
                         placeholder="Add a government"
                         value=usual().get(n).map_or("", |&i| countries()[i].name)
                         prop:value=move || name_of(n)
+                        style=move || format!("--len:{}", name_of(n).chars().count().max(16))
                         on:change=move |e| set_name(n, event_target_value(&e))
                     />
                     <button type="button" hidden=move || !filled() aria-label=move || format!("Remove {}", name_of(n)) on:click=move |_| {

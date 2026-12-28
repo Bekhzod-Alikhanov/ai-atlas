@@ -1,7 +1,7 @@
 //! What changes when a country raises its pillars. Only the published formula is used:
 //! new pillar score times its weight. All other countries stay where they are.
 
-use crate::data::{GROUPS, poles_of};
+use crate::data::poles_of;
 use crate::terrain::{Crossing, rank_of, score};
 use crate::{Country, Subject, Weights, countries};
 
@@ -48,26 +48,9 @@ impl Reform {
         (0..6).map(|k| self.pillars[k] - self.published(k)).sum()
     }
 
-    /// Part of the way from the published scores to this reform, 0 to 1.
-    pub fn along(&self, t: f64) -> Self {
-        if t >= 1.0 {
-            return *self;
-        }
-        let from = Self::none(self.id).pillars;
-        Self { id: self.id, pillars: std::array::from_fn(|k| from[k] + (self.pillars[k] - from[k]) * t.max(0.0)) }
-    }
-
     /// Everyone who is passed on the straight way from the published scores to this reform.
     pub fn passed(&self, all: &[Country], w: Weights) -> Vec<Crossing> {
         Self::none(self.id).rising_to(self, all, w)
-    }
-
-    /// Everyone who is passed while pillar `k` rises from the published score to 100.
-    /// `t` is the position between these two; the other pillars stay as they are now.
-    pub fn track(&self, all: &[Country], k: usize, w: Weights) -> Vec<Crossing> {
-        let mut start = *self;
-        start.pillars[k] = self.published(k);
-        start.rising_to(&start.raise(k, 100.0), all, w)
     }
 
     /// The score rises evenly between the two, so everyone passed lies at a share of the way.
@@ -92,10 +75,5 @@ impl Reform {
                 Crossing { t: (s - from) / (to - from), rival, overtakes: false, rank }
             })
             .collect()
-    }
-
-    /// Which pole a pillar belongs to.
-    pub fn pole(k: usize) -> usize {
-        GROUPS.iter().position(|g| g.contains(&k)).unwrap_or(0)
     }
 }

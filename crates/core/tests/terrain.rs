@@ -141,8 +141,7 @@ fn report() {
         let t0 = std::time::Instant::now();
         let t = Terrain::single(all, id(n));
         let dt = t0.elapsed();
-        let low = t.lowest(0);
-        println!("{n}: {:?} faces {} in {dt:?}, worst at {:.2?}", t.range(0), t.faces.len(), low.centroid());
+        println!("{n}: {:?} faces {} in {dt:?}", t.range(0), t.faces.len());
     }
     let mut worst = (0, 0, 0);
     let t0 = std::time::Instant::now();

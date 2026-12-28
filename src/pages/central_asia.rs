@@ -221,14 +221,14 @@ pub fn CentralAsia() -> impl IntoView {
         .map(|(n, step)| {
             view! {
                 <section class="step" id=format!("step-{}", n + 1)>
-                    <div class="told">
+                    <div>
                         <p class="count">{format!("{} of {}", n + 1, story.steps.len())}</p>
                         <h2>{step.title}</h2>
                         <p class="lead">{step.lead}</p>
                         {(!step.facts.is_empty()).then(|| view! { <ul class="facts">{step.facts.iter().map(fact).collect_view()}</ul> })}
                         {step.note.map(|n| view! { <p class="facts">{n}</p> })}
                     </div>
-                    <div class="shown">{figures(step, who).into_iter().map(picture).collect_view()}</div>
+                    <div>{figures(step, who).into_iter().map(picture).collect_view()}</div>
                 </section>
             }
         })

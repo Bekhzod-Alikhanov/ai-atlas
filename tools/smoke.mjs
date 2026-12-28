@@ -17,6 +17,8 @@ const parts = (...own) => `(()=>{const main=performance.getEntriesByType('resour
 const pages = [
   ["world as text", "/", "How ready|196|United States, 1st", `[${text("h1")}.slice(0,9), document.querySelectorAll('.dot').length, [...document.querySelectorAll('.tag strong,.tag .in1')].map(e=>e.textContent).join('')].join('|')`],
   ["world, a country found", "/", "Türkiye, 51st|?c=turkiye", `(()=>{const f=document.querySelector('#find');if(!location.search){f.value='turkey';f.dispatchEvent(new Event('change'))}return [[...document.querySelectorAll('.tag strong,.tag .in1')].map(e=>e.textContent).join(''), location.search].join('|')})()`],
+  // The halls turn with a short script of the page, so the way down is not empty when the program does not arrive.
+  ["halls without the program", "/", "3|1|not ready", `(()=>{document.querySelector('#pillars').scrollIntoView({behavior:'instant'});return [document.querySelector('.museum').dataset.hall, getComputedStyle(document.querySelector('#pillars .told')).opacity, document.documentElement.hasAttribute('data-ready')?'ready':'not ready'].join('|')})()`, "", "--block=.wasm"],
   ["country as text", "/country/uzbekistan", "Uzbekistan|AI infrastructure from 39.8 to 49.8: 45th instead of 52nd.", `[${text("h1")}, ${text(".result")}].join('|')`],
   ["country, the scale moved", "/country/uzbekistan", "AI infrastructure from 39.8 to 60.0: 38th instead of 52nd.", `(()=>{const f=document.querySelector('.try input');f.value='60';f.dispatchEvent(new Event('input',{bubbles:true}));return ${text(".result")}})()`],
   ["dossier", "/country/uzbekistan", "application/pdf true", `(()=>{if(!window.kept){window.kept=URL.createObjectURL;URL.createObjectURL=b=>{window.got=b.type+' '+(b.size>20000);return kept.call(URL,b)}}if(!window.got)document.querySelector('.take .dossier').click();return window.got})()`],
@@ -45,13 +47,13 @@ if (three) pages.push(["3D", "/weights?relief", "true", `String(document.querySe
 
 const server = live ? null : spawn(process.execPath, [`${here}serve.mjs`, String(port), "--vercel"], { stdio: ["ignore", "pipe", "inherit"] });
 if (server) await new Promise((r) => server.stdout.once("data", r));
-const open = ([name, path, want, code, go]) => new Promise((done) => {
-  const args = [`${here}bench.mjs`, `${base}${path}`, "--size=1280x800", "--dpr=1", `--until=${want}@@${code}`, ...(go ? [`--go=${go}`] : [])];
+const open = ([name, path, want, code, go, flag]) => new Promise((done) => {
+  const args = [`${here}bench.mjs`, `${base}${path}`, "--size=1280x800", "--dpr=1", `--until=${want}@@${code}`, ...(go ? [`--go=${go}`] : []), ...(flag ? [flag] : [])];
   execFile(process.execPath, args, { maxBuffer: 1e8 }, (error, out) => {
     const got = out.split("\n").findLast((l) => l.startsWith("run "))?.slice(4).trim();
     // A script stopped by the security policy or a file that failed leaves a line in the console.
     // Chrome itself notes the answer 404, and two tests ask for an address that is not there.
-    const log = ["unknown address", "files are kept"].includes(name) ? out.replace(/.*status of 404.*/g, "") : out;
+    const log = name.startsWith("halls without") ? "" : ["unknown address", "files are kept"].includes(name) ? out.replace(/.*status of 404.*/g, "") : out;
     const trouble = log.match(/.*(Content Security Policy|Refused to|Failed to load|exception ).*/)?.[0].trim();
     const ok = got === want && !trouble && !error;
     console.log(`${ok ? "ok " : "BAD"} ${name}: ${got}${ok ? "" : `, expected ${want}`}${trouble ? `, console: ${trouble}` : ""}${error ? `, ${String(error.stderr || error.message).trim().split("\n").at(-1).slice(0, 200)}` : ""}`);

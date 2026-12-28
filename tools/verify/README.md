@@ -14,7 +14,8 @@ You need: the built site at `http://127.0.0.1:4173` (`node tools/serve.mjs`), Ch
 | `check_compare.py` | the comparison after typing names, removing them and opening a link; sorting of all 14 columns both ways, the choice of a region |
 | `check_structure.py` | all 212 pages the way a screen reader sees them: headings, names of fields and links, where every link leads |
 | `atlas.py` | common calculations for these checks |
-| `halls.js` | home: the labels of the five halls in ten window sizes with seven different countries: do they run into each other, the ruler or the caption |
-| `overlaps.js` | all country pages and the others at nine widths, from 320 to 1920: is there text on top of text or past the edge of the page |
+| `text.js` | finds every piece of text of a page as the box of its ink, and pairs that share ink; the two checks below use it |
+| `halls.js` | home: is there text on other text, past the edge or cut, in the five halls with every one of the 196 countries and at every step of the way down, in 24 window sizes from 320 to 2560, also low ones |
+| `overlaps.js` | the same question for all country pages and the others at ten widths, from 320 to 1920 |
 
 `tools/reconcile.py` compares the tables with the original PDFs, `tools/check_story.py` the facts of the stories.

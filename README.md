@@ -46,7 +46,7 @@ Every year Oxford Insights publishes an index of how ready governments are for A
 
 ### Home: the world in five halls
 
-One dot is always one government. As you scroll, the dots do not disappear, they move into the next hall. The walls take the colour of the region of the chosen country.
+One dot is always one government. As you scroll, the dots do not disappear, they move into the next hall, and the text changes with them. The walls take the colour of the region of the chosen country.
 
 | Hall | The question | What you see |
 |---|---|---|
@@ -291,7 +291,7 @@ No environment variables, keys or database are needed.
 
 ```bash
 cargo test --workspace --features ssr                 # 107 tests
-node tools/package.mjs && node tools/smoke.mjs --3d   # 22 checks in a real Chrome
+node tools/package.mjs && node tools/smoke.mjs --3d   # 23 checks in a real Chrome
 bash tools/verify/run.sh                              # all numbers against a separate calculation
 ```
 
@@ -307,7 +307,7 @@ The last command reads the numbers from the finished pages and compares them wit
 | Weights, map, old links | 675 |
 | Structure of 212 pages: headings, labels, links | 7,869 |
 
-Text on top of other text is looked for separately: in 350 views of the halls of the home page and 1,908 views of the other pages.
+Text on top of other text is looked for separately: in 23,520 views of the halls of the home page (every country, 24 window sizes), at every step of the way down, and in 2,130 views of the other pages.
 
 The tables themselves were read from the PDFs with two different programs: 1,365 numbers for 2025 and 1,372 for 2026, no differences. How to repeat it: [docs/reconciliation.md](docs/reconciliation.md).
 

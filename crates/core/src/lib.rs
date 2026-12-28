@@ -10,8 +10,8 @@ mod terrain;
 mod year;
 
 pub use data::{
-    Country, EDITION, GROUPS, OFFICIAL, OFFICIAL_2025, PILLAR_WEIGHTS, countries, find, median_score, overall,
-    pillar_weight, search, slug,
+    Country, GROUPS, OFFICIAL, OFFICIAL_2025, PILLAR_WEIGHTS, countries, find, median_score, overall, pillar_weight,
+    search, slug,
 };
 pub use goal::{Goal, MARGIN, Suggestion, Way, distance_left, suggest_goals};
 pub use profile::{lost_points, pillar_rank, region_rank, similar};
@@ -21,7 +21,7 @@ pub use region::{
     world_pillar,
 };
 pub use terrain::{
-    Area, Crossing, Face, Leader, Reach, Step, Subject, Terrain, ahead_area, leaders, path_crossings, rank_at, rank_of,
+    Area, Crossing, Face, Leader, Step, Subject, Terrain, ahead_area, leaders, path_crossings, rank_at, rank_of,
     rank_range, score,
 };
 pub use year::{Past, past};

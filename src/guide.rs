@@ -1,4 +1,5 @@
-//! The only moving part of the first page: it finds a country, repaints the walls and turns the halls while the page scrolls.
+//! The search. On the first page it also repaints the walls and puts the name of the country on its dot. The halls are
+//! turned by a short script in the page itself, see `pages/world.rs`.
 
 use atlas_core::{countries, search, slug};
 use leptos::prelude::*;
@@ -12,9 +13,7 @@ pub fn Guide(museum: bool) -> impl IntoView {
     let pick = move |text: String| match search(&text) {
         Some(i) => {
             note.set(String::new());
-            if let Some(f) = field.get_untracked() {
-                f.set_value(countries()[i].name);
-            }
+            write(field, i);
             if choose(i) {
                 chosen.set(Some(i));
             } else {
@@ -25,9 +24,14 @@ pub fn Guide(museum: bool) -> impl IntoView {
         None => note.set(format!("No government called \u{201c}{}\u{201d} in the index.", text.trim())),
     };
     Effect::new(move |_| {
-        if museum && let Some(i) = start(field, chosen) {
-            choose(i);
-            chosen.set(Some(i));
+        if museum {
+            match start(field, chosen) {
+                Some(i) => {
+                    choose(i);
+                    chosen.set(Some(i));
+                }
+                None => make_room(0),
+            }
         }
     });
     view! {
@@ -73,13 +77,58 @@ pub fn Guide(museum: bool) -> impl IntoView {
     }
 }
 
+/// When the stylesheet takes the narrow drawing of the stage. The same words stand there.
+#[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
+const NARROW: &str = "(max-width: 48rem), (max-height: 40rem) and (min-aspect-ratio: 4/3)";
+
+/// Left, top, right, bottom in pixels from the corner of a plot.
+type Area = [f64; 4];
+
+#[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
+fn touch(a: Area, b: Area) -> bool {
+    a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
+}
+
+/// The halls where names stand inside the plot.
+#[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
+#[derive(Clone, Copy)]
+enum Plot {
+    /// Rank in 2025, rank in 2026.
+    Years([f64; 2]),
+    /// Published rank, worst rank under any weights.
+    Weights([f64; 2]),
+}
+
+/// Where the name of the chosen country will stand, `letters` long. It walks there for a second, so it cannot be measured
+/// at the moment of the choice. The places are those of `.tag p` in the stylesheet, the width is a careful guess.
+#[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
+fn name_area(plot: Plot, [w, h]: [f64; 2], letters: usize, rem: f64, narrow: bool) -> Area {
+    let most = if narrow { 10.0 * rem } else { f64::INFINITY };
+    let whole = letters as f64 * 0.58 * rem;
+    let long = whole.min(most);
+    // Lines break between words, so they are not filled to the end.
+    let lines = if whole > most { (whole / (most * 0.8)).ceil() } else { 1.0 };
+    let tall = lines * 1.1 * rem;
+    let (left, bottom) = match plot {
+        Plot::Years([x, y]) => {
+            let left = if x > 0.45 { x * w - 0.8 * rem - long } else { x * w + 0.8 * rem };
+            (left, y * h + if narrow { (1.0 - y) * 2.1 * rem } else { 0.55 * rem })
+        }
+        Plot::Weights([x, worst]) => (x * (w - long), worst * h + 1.7 * rem),
+    };
+    let air = 0.2 * rem;
+    [left - air, bottom - tall - air, left + long + air, bottom + air]
+}
+
 #[cfg(not(feature = "hydrate"))]
 mod page {
     use leptos::prelude::*;
     pub fn choose(_: usize) -> bool {
         false
     }
+    pub fn make_room(_: usize) {}
     pub fn open(_: usize) {}
+    pub fn write(_: NodeRef<leptos::html::Input>, _: usize) {}
     pub fn start(_: NodeRef<leptos::html::Input>, _: RwSignal<Option<usize>>) -> Option<usize> {
         None
     }
@@ -87,6 +136,7 @@ mod page {
 
 #[cfg(feature = "hydrate")]
 mod page {
+    use super::{NARROW, Plot, name_area, touch};
     use atlas_core::{countries, region_of, search, slug};
     use leptos::prelude::*;
     use wasm_bindgen::JsCast;
@@ -132,32 +182,77 @@ mod page {
                 let _ = pin.style().set_property("--x", &at);
             }
         }
-        // A name that stands there anyway would be written twice, and one close by would be written over.
-        let number = |e: &Element, name: &str| -> Option<f64> {
-            e.dyn_ref::<HtmlElement>()?.style().get_property_value(name).ok()?.parse().ok()
-        };
-        let (old, new) = (number(&dot, "--q"), number(&dot, "--k"));
-        // On a phone a long name takes three lines.
-        let phone = window().inner_width().ok().and_then(|w| w.as_f64()).is_some_and(|w| w < 768.0);
-        let reach = if phone { 0.16 } else { 0.07 };
-        for m in every("[data-mark]") {
-            let near = m.closest(".square").ok().flatten().is_some()
-                && match (old, new, number(&m, "--x"), number(&m, "--y")) {
-                    (Some(q), Some(k), Some(x), Some(y)) => (y - k).abs() < reach && (x - q).abs() < 0.4,
-                    _ => false,
-                };
-            if near || m.get_attribute("data-mark").as_deref() == Some(&i.to_string()) {
-                let _ = m.set_attribute("hidden", "");
-            } else {
-                let _ = m.remove_attribute("hidden");
-            }
-        }
+        make_room(i);
         remember(i);
         true
     }
 
+    /// A name that stands in a plot anyway would be written twice, and one close by would be written over: both step aside.
+    pub fn make_room(i: usize) {
+        let Some(dot) = one(&format!(".dot[data-i='{i}']")) else { return };
+        let number = |name: &str| -> Option<f64> {
+            dot.dyn_ref::<HtmlElement>()?.style().get_property_value(name).ok()?.parse().ok()
+        };
+        let all = every(".square :is(.mark, .up, .down, .tx, .ty), .s1 .mark, .bars .mark");
+        for m in &all {
+            let _ = m.remove_attribute("hidden");
+        }
+        let rem = document()
+            .document_element()
+            .and_then(|e| window().get_computed_style(&e).ok().flatten())
+            .and_then(|s| s.get_property_value("font-size").ok()?.trim_end_matches("px").parse().ok())
+            .unwrap_or(16.0);
+        let narrow = window().match_media(NARROW).ok().flatten().is_some_and(|m| m.matches());
+        let letters = |label: &str| countries()[i].name.len() + 1 + dot.get_attribute(label).map_or(0, |t| t.len());
+        let k = number("--k").unwrap_or_default();
+        // A country that is new stands at the right edge, as in the stylesheet.
+        let places = [
+            (".square", Plot::Years([number("--q").unwrap_or(1.0), k]), letters("data-year")),
+            (".bars", Plot::Weights([k, number("--hi").unwrap_or_default()]), letters("data-range")),
+        ];
+        let taken = places.map(|(q, plot, letters)| {
+            let r = one(q)?.get_bounding_client_rect();
+            Some((r.left(), r.top(), name_area(plot, [r.width(), r.height()], letters, rem, narrow)))
+        });
+        // In the first hall a line leads from the name down to its dot, through whatever stands there.
+        let line = one(".s1 .ruler").map(|r| r.get_bounding_client_rect());
+        let line = line.zip(number("--a")).map(|(r, a)| r.left() + a * r.width());
+        let me = i.to_string();
+        let away: Vec<bool> = all
+            .iter()
+            .map(|m| {
+                let plot = places.iter().position(|p| m.closest(p.0).ok().flatten().is_some());
+                let covered = plot.and_then(|p| taken[p]).is_some_and(|(x, y, name)| {
+                    let r = m.get_bounding_client_rect();
+                    r.width() > 0.0 && touch(name, [r.left() - x, r.top() - y, r.right() - x, r.bottom() - y])
+                });
+                let crossed = m.class_list().contains("over")
+                    && m.closest(".s1").ok().flatten().is_some()
+                    && line.is_some_and(|x| {
+                        let r = m.get_bounding_client_rect();
+                        r.left() - 6.0 < x && x < r.right() + 6.0
+                    });
+                covered || crossed || m.get_attribute("data-mark").as_deref() == Some(&me)
+            })
+            .collect();
+        for (m, away) in all.iter().zip(away) {
+            if away {
+                let _ = m.set_attribute("hidden", "");
+            }
+        }
+    }
+
     pub fn open(i: usize) {
         let _ = window().location().set_href(&format!("/country/{}", slug(countries()[i].name)));
+    }
+
+    /// Puts the name into the field. The stylesheet makes the letters of a long one smaller, so it is never cut.
+    pub fn write(field: NodeRef<leptos::html::Input>, i: usize) {
+        if let Some(f) = field.get_untracked() {
+            let name = countries()[i].name;
+            f.set_value(name);
+            let _ = HtmlElement::style(&f).set_property("--len", &name.chars().count().to_string());
+        }
     }
 
     fn remember(i: usize) {
@@ -172,55 +267,70 @@ mod page {
         }
     }
 
-    /// The hall whose text is on the screen.
-    fn turn() {
-        let line = window().inner_height().ok().and_then(|h| h.as_f64()).unwrap_or(800.0) * 0.42;
-        let halls = every(".hall");
-        let now = halls.iter().position(|h| h.get_bounding_client_rect().bottom() > line).unwrap_or(halls.len() - 1);
-        let Some(museum) = one(".museum") else { return };
-        let name = (now + 1).to_string();
-        if museum.get_attribute("data-hall").as_deref() == Some(&name) {
-            return;
-        }
-        let _ = museum.set_attribute("data-hall", &name);
-        for (k, link) in every(".halls a").into_iter().enumerate() {
-            let _ = if k == now {
-                link.set_attribute("aria-current", "true")
-            } else {
-                link.remove_attribute("aria-current")
-            };
-        }
-    }
-
     /// Listens to the page. Returns the country named in the address.
     pub fn start(field: NodeRef<leptos::html::Input>, chosen: RwSignal<Option<usize>>) -> Option<usize> {
-        let scroll = window_event_listener(leptos::ev::scroll, move |_| turn());
-        let size = window_event_listener(leptos::ev::resize, move |_| turn());
+        // Another window gives the names other places.
+        let size = window_event_listener(leptos::ev::resize, move |_| {
+            if let Some(i) = chosen.get_untracked() {
+                choose(i);
+            }
+        });
         let click = window_event_listener(leptos::ev::click, move |e| {
             let dot = e.target().and_then(|t| t.dyn_into::<Element>().ok()).filter(|t| t.class_list().contains("dot"));
             if let Some(i) = dot.and_then(|d| d.get_attribute("data-i")).and_then(|i| i.parse::<usize>().ok()) {
-                if let Some(f) = field.get_untracked() {
-                    f.set_value(countries()[i].name);
-                }
+                write(field, i);
                 choose(i);
                 chosen.set(Some(i));
             }
         });
-        std::mem::forget((scroll, size, click));
-        if let Some(link) = one(".halls a") {
-            let _ = link.set_attribute("aria-current", "true");
-        }
-        turn();
+        std::mem::forget((size, click));
         if let Some(root) = document().document_element() {
             let _ = root.set_attribute("data-ready", "");
         }
         let query = window().location().search().unwrap_or_default();
         let named = query.trim_start_matches('?').split('&').find_map(|p| p.strip_prefix("c="))?;
         let i = search(&named.replace('-', " "))?;
-        if let Some(f) = field.get_untracked() {
-            f.set_value(countries()[i].name);
-        }
+        write(field, i);
         Some(i)
     }
 }
-use page::{choose, open, start};
+use page::{choose, make_room, open, start, write};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_stylesheet_turns_narrow_at_the_same_window() {
+        let css = include_str!("../style/main.css");
+        assert!(css.contains(&format!("@media {NARROW} {{")), "{NARROW}");
+    }
+
+    #[test]
+    fn labels_touch_only_when_they_share_a_place() {
+        assert!(touch([0.0, 0.0, 10.0, 10.0], [9.0, 9.0, 20.0, 20.0]));
+        assert!(!touch([0.0, 0.0, 10.0, 10.0], [10.0, 0.0, 20.0, 10.0]));
+        assert!(!touch([0.0, 0.0, 10.0, 10.0], [0.0, 11.0, 10.0, 20.0]));
+    }
+
+    #[test]
+    fn a_name_stands_beside_its_dot() {
+        let size = [500.0, 500.0];
+        // On the right of a dot in the left half, on the left of the others.
+        let a = name_area(Plot::Years([0.2, 0.3]), size, 10, 16.0, false);
+        assert!(a[0] > 100.0 && a[1] < 150.0 && a[3] > 150.0, "{a:?}");
+        let b = name_area(Plot::Years([0.8, 0.3]), size, 10, 16.0, false);
+        assert!(b[2] < 400.0, "{b:?}");
+        // Under the end of the bar, never beyond the plot.
+        for x in [0.0, 0.5, 1.0] {
+            let c = name_area(Plot::Weights([x, 0.5]), size, 20, 16.0, false);
+            assert!(c[0] >= -4.0 && c[2] <= 504.0 && c[1] > 250.0, "{c:?}");
+        }
+        // A long name takes several lines on a phone.
+        let tall = |n| {
+            let a = name_area(Plot::Weights([0.5, 0.5]), size, n, 16.0, true);
+            a[3] - a[1]
+        };
+        assert!(tall(40) > tall(10) + 16.0);
+    }
+}

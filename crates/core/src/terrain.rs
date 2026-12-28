@@ -86,15 +86,6 @@ pub struct Terrain {
     pub faces: Vec<Face>,
 }
 
-/// Where on the map the second subject stands higher than the first.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Reach {
-    /// Share of the map with at least one place gained, 0 to 1.
-    pub share: f64,
-    /// The most places gained at one point.
-    pub places: u16,
-}
-
 struct Line {
     d: [f64; 3],
     step: Step,
@@ -200,15 +191,6 @@ impl Terrain {
         order.into_iter().map(|(_, i)| i).collect()
     }
 
-    pub fn reach(&self) -> Reach {
-        let mut out = Reach { share: 0.0, places: 0 };
-        for f in self.faces.iter().filter(|f| f.rank[1] < f.rank[0]) {
-            out.share += f.area();
-            out.places = out.places.max(f.rank[0] - f.rank[1]);
-        }
-        out
-    }
-
     /// Best and worst rank anywhere on the map for one subject.
     pub fn range(&self, layer: usize) -> (u16, u16) {
         self.faces.iter().fold((u16::MAX, 0), |(lo, hi), f| (lo.min(f.rank[layer]), hi.max(f.rank[layer])))
@@ -224,14 +206,6 @@ impl Terrain {
     /// Rank level of the ground: 80 for everyone who stays above it, lower for the rest.
     pub fn floor(&self, layer: usize) -> u16 {
         self.range(layer).1.div_ceil(20).max(4) * 20
-    }
-
-    /// Cell whose rank is the worst; ties go to the larger cell.
-    pub fn lowest(&self, layer: usize) -> &Face {
-        self.faces
-            .iter()
-            .max_by(|x, y| x.rank[layer].cmp(&y.rank[layer]).then(x.area().total_cmp(&y.area())))
-            .expect("the map always has a face")
     }
 }
 

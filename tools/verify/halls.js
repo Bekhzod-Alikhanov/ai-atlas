@@ -1,16 +1,38 @@
-// The first page: labels of its five halls on other labels, on the ruler or off the page. Run by run.sh on /data; WIDTHS is replaced there.
-(async()=>{const bad=[];let seen=0;const sl=ms=>new Promise(r=>setTimeout(r,ms));
-const hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
-const deep=(a,b)=>' ('+Math.round(Math.min(a.bottom-b.top,b.bottom-a.top))+'px)';
-const slim=r=>({left:r.left,right:r.right,top:r.top+(r.bottom-r.top)*.2,bottom:r.bottom-(r.bottom-r.top)*.2});
-for(const [w,h] of WIDTHS){const f=document.createElement('iframe');f.width=w;f.height=h;f.style.cssText='position:fixed;left:0;top:0;border:0';document.body.append(f);
-for(const c of ['','?c=uzbekistan','?c=eritrea','?c=spain','?c=liechtenstein','?c=bosnia-and-herzegovina','?c=saint-vincent-and-the-grenadines']){await new Promise(r=>{f.onload=r;f.src='/'+c});const d=f.contentDocument,W=f.contentWindow;if(w<700){const e=d.createElement('style');e.textContent='::-webkit-scrollbar{display:none}';d.head.append(e)}/* a phone has no scrollbar */await d.fonts.ready;for(let i=0;i<80&&!d.documentElement.hasAttribute('data-ready');i++)await sl(50);d.documentElement.style.scrollBehavior='auto';
-const range=e=>{const r=d.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return {left:q.left,right:q.right,top:q.top,bottom:q.bottom,width:q.width}};
-const shown=e=>{let o=1;for(let x=e;x;x=x.parentElement){const s=W.getComputedStyle(x);if(s.display==='none'||s.visibility==='hidden')return false;o*=+s.opacity}return o>.3};
-for(let k=1;k<=5;k++){d.querySelectorAll('.hall')[k-1].scrollIntoView();await sl(140);seen++;const say=t=>bad.push(w+'x'+h+' hall '+k+' '+c+' '+t);
-const texts=[...d.querySelectorAll('.s'+k+' *, .tag strong, .tag span')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&shown(e)).map(e=>[e.textContent.trim().slice(0,24),range(e),e]).filter(t=>t[1].width>1);
-const hall=d.querySelectorAll('.hall')[k-1],own=[...hall.querySelectorAll('h1,h2,.lead,.plaque,.find label,.find input,.find a')].filter(shown).map(e=>[e.className||e.tagName,e.matches('.plaque,input')?e.getBoundingClientRect():slim(range(e)),e]);
-for(let i=0;i<texts.length;i++){const [t,r]=texts[i];if(r.left<-1||r.right>d.documentElement.clientWidth+1)say('off the page: '+t);for(let j=i+1;j<texts.length;j++)if(!(texts[i][2].closest('.tag')&&texts[j][2].closest('.tag'))&&!texts[i][2].contains(texts[j][2])&&!texts[j][2].contains(texts[i][2])&&hit(slim(r),slim(texts[j][1])))say(t+' / '+texts[j][0]+deep(slim(r),slim(texts[j][1])));for(const [n,q] of own)if(hit(slim(r),q))say(t+' / '+n+deep(slim(r),q))}
-const line=d.querySelector('.s'+k+' .ruler');if(line&&shown(line)){const y=line.getBoundingClientRect().top;for(const m of d.querySelectorAll('.s'+k+' .mark'))if(shown(m)){const r=range(m);if(r.top<y&&r.bottom>y)say('on the ruler: '+m.textContent.trim())}}}}
-f.remove()}
-return seen+" views of the halls, BAD "+bad.length+" "+[...new Set(bad)].slice(0,30).join(' | ')})()
+// The first page: text on other text or off the page, in all five halls with every one of the 196 countries, and at every
+// step of the way down. Run by run.sh on /data together with text.js; WIDTHS is replaced there.
+(async () => {
+  const bad = new Map(); let still = 0, way = 0;
+  const say = (where, depth, what) => { const k = `${where} ${what}`, o = bad.get(k) ?? { n: 0, m: 0 }; o.n++; o.m = Math.max(o.m, depth); bad.set(k, o); };
+  for (const [w, h] of WIDTHS) {
+    const f = document.createElement("iframe"); f.width = w; f.height = h; f.style.cssText = "position:fixed;left:0;top:0;border:0"; document.body.append(f);
+    await new Promise((r) => { f.onload = r; f.src = "/"; });
+    const d = f.contentDocument, W = f.contentWindow, css = d.createElement("style");
+    // A phone has no scrollbar. Dots are no text, and without them a view takes ten times less.
+    css.textContent = `${w < 1000 ? "::-webkit-scrollbar{display:none}" : ""}*,::before,::after{transition:none!important;animation:none!important}html{scroll-behavior:auto!important}.dot{display:none}`;
+    d.head.append(css); await d.fonts.ready;
+    for (let i = 0; i < 80 && !d.documentElement.hasAttribute("data-ready"); i++) await sl(50);
+    const wide = d.documentElement.clientWidth, field = d.querySelector("#find"), names = [...d.querySelectorAll(".dot")].map((e) => e.title);
+    const look = (where, me) => {
+      const P = pieces(d, W, true), short = (t) => (me ? t.replaceAll(me, "ME") : t);
+      for (const [m, n] of clashes(P)) say(where, m, short(n));
+      for (const p of P) if (p.cut || p.l < -1 || p.r > wide + 1) say(where, 0, (p.cut ? "" : "off the page: ") + short(p.name));
+      return P;
+    };
+    // First the page as it comes, all the way down.
+    for (let y = 0; y <= d.documentElement.scrollHeight - h; y += h * 0.04) { W.scrollTo(0, y); await sl(35); way++; look(`${w}x${h} on the way`, ""); }
+    const halls = [...d.querySelectorAll(".hall")];
+    for (const [k, hall] of halls.entries()) {
+      hall.scrollIntoView(); await sl(90);
+      if (d.querySelector(".museum").dataset.hall !== String(k + 1)) say(`${w}x${h}`, 0, `hall ${k + 1} did not open`);
+      for (const [n, name] of names.entries()) {
+        field.value = name; field.dispatchEvent(new W.Event("change", { bubbles: true })); if (n % 40 === 0) await sl(0);
+        still++;
+        // Standing still, all of the hall must be in the window.
+        for (const p of look(`${w}x${h} hall ${k + 1}`, name)) if (p.b > h + 1) say(`${w}x${h} hall ${k + 1}`, Math.round(p.b - h), `below the window: ${p.name}`);
+      }
+    }
+    f.remove();
+  }
+  const list = [...bad].sort((a, b) => b[1].n - a[1].n).map(([k, o]) => `${k} (${o.n} times, ${o.m}px)`);
+  return `${still} views of the halls and ${way} on the way down, BAD ${list.length} ${list.slice(0, 40).join(" | ")}`;
+})()

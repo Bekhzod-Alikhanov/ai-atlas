@@ -45,10 +45,15 @@ ol, ul { padding: 0; }
 
 /* ---------- The museum ---------- */
 .museum { --wall: var(--paint); --on: var(--text); background: var(--wall); color: var(--on); transition: background-color 0.8s, color 0.5s; }
-.museum .top { position: fixed; inset: 0 0 auto; z-index: 5; }
+/* The first line stands still like the stage and leaves together with it. */
+.frame { position: sticky; top: 0; z-index: 5; height: 100svh; pointer-events: none; }
+.frame + main { margin-top: -100svh; }
+.frame > * { pointer-events: auto; }
 .museum main { position: relative; }
 
-/* The stage stands still while the texts of the halls pass over it. Lengths in cqw and cqh are shares of the stage. */
+/* The stage stands still, and so does the text of the open hall: each hall is a stretch of the way down on which its text
+   rests on the stage. Neighbours share a piece of the way on both sides of the place where one closes and the next opens,
+   so no text moves while it can be seen. Lengths in cqw and cqh are shares of the stage. */
 .stage {
   position: sticky; top: 0; height: 100svh; overflow: hidden; container-type: size;
   --half: var(--halfw);
@@ -64,15 +69,18 @@ ol, ul { padding: 0; }
   --ex: max(27rem, 32cqw); --ew: calc(100cqw - var(--ex) - var(--pad)); --ey: 39cqh; --eh: 50cqh;
   --d: calc(0.0132 * var(--aw));
 }
-.hall { position: relative; height: 100svh; padding: 4.1rem var(--pad) 0; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
-.hall:first-of-type { margin-top: -100svh; }
-.hall + .hall { margin-top: 40svh; }
-.hall > * { pointer-events: auto; }
-[data-hall="1"] #score, [data-hall="2"] #regions, [data-hall="3"] #pillars, [data-hall="4"] #year, [data-hall="5"] #weights { opacity: 1; transition: opacity 0.6s 0.25s; }
+/* 15svh: the script that turns the halls has the same number. */
+.hall { height: 230svh; margin-top: -130svh; scroll-margin-top: -27svh; pointer-events: none; }
+.hall:first-of-type { height: 215svh; margin-top: -100svh; scroll-margin-top: 0; }
+.hall:last-of-type { height: 145svh; }
+.told { position: sticky; top: 0; height: 100svh; padding: 4.1rem var(--pad) 0; opacity: 0; transition: opacity 0.12s; }
+/* Texts lie one over the other, so only the open one may take clicks. All can be reached with the keyboard. */
+[data-hall="1"] #score .told, [data-hall="2"] #regions .told, [data-hall="3"] #pillars .told, [data-hall="4"] #year .told, [data-hall="5"] #weights .told { opacity: 1; transition: opacity 0.5s 0.3s; }
+[data-hall="1"] #score .told > *, [data-hall="2"] #regions .told > *, [data-hall="3"] #pillars .told > *, [data-hall="4"] #year .told > *, [data-hall="5"] #weights .told > * { pointer-events: auto; }
 .hall h1 { font-size: clamp(2rem, min(4.7vw, 8svh), 4.5rem); max-width: 25ch; }
 .hall h2 { font-size: clamp(1.65rem, min(3.4vw, 6svh), 3.2rem); max-width: 31ch; }
-#year :is(h2, .lead) { max-width: calc(50vw - var(--pad)); }
-.intro { display: flex; justify-content: space-between; align-items: start; gap: 0.5rem 4rem; }
+.museum #year :is(h2, .lead) { max-width: calc(50vw - var(--pad)); }
+.intro { display: flex; justify-content: space-between; align-items: start; gap: 0.5rem 3rem; }
 .intro .lead { max-width: 34rem; }
 .plaque { position: absolute; left: var(--pad); bottom: 1.4rem; width: min(27rem, 100% - 2 * var(--pad)); background: #fff; color: var(--ink); padding: 0.75rem 1rem 0.85rem; font-size: 0.96rem; line-height: 1.4; box-shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 12px 22px -16px rgb(0 0 0 / 0.6); }
 .plaque small { display: block; margin-top: 0.4rem; font-size: 0.8rem; line-height: 1.4; color: #555; }
@@ -80,9 +88,12 @@ ol, ul { padding: 0; }
 .halls a { text-decoration: none; padding: 0.3rem 0; border-bottom: 3px solid transparent; }
 .halls a[aria-current] { border-color: currentColor; font-weight: 700; }
 
-.find { font-weight: 500; flex: none; width: min(22rem, 34vw); margin-top: 0.4rem; }
+.find { font-weight: 500; flex: none; width: min(22rem, 34vw); margin-top: 0.4rem; container-type: inline-size; }
+/* The halls work without the program, the search does not. */
+html[data-failed]:not([data-ready]) .museum .find::after { content: "The search did not load. Reload the page to try again."; }
 .find label { display: block; }
-.find input { width: 100%; font: 800 clamp(1.25rem, min(1.9vw, 3.4svh), 1.7rem)/1.2 var(--head); color: inherit; background: none; border: 0; border-bottom: 3px solid currentColor; border-radius: 0; padding: 0.1rem 0 0.15rem; }
+/* A letter takes up to 0.54 em, and the browser keeps 1.4 em for the arrow of the list. */
+.find input { width: 100%; --most: clamp(1.25rem, min(1.9vw, 3.4svh), 1.7rem); font: 800 min(var(--most), 100cqw / (0.54 * var(--len, 1) + 1.4))/1.2 var(--head); color: inherit; background: none; border: 0; border-bottom: 3px solid currentColor; border-radius: 0; padding: 0.1rem 0 0.15rem; }
 .find input::placeholder { color: inherit; opacity: 0.78; font-weight: 700; }
 .find p { font-size: 1rem; min-height: 1.5em; margin-top: 0.3rem; }
 .find p a { font-weight: 700; }
@@ -135,6 +146,18 @@ ol, ul { padding: 0; }
 /* Beside the dot: on its right, near the edge on its left. */
 [data-hall="4"] .tag p { --left: clamp(0, (var(--x) - 0.45) * 1000, 1); left: calc(var(--d) * 0.7 * (1 - 2 * var(--left))); bottom: -0.55em; transform: translateX(calc(var(--left) * -100%)); font: 700 1rem/1.1 var(--body); }
 [data-hall="5"] .tag p { bottom: calc((var(--k) - var(--hi)) * var(--eh) - 1.7rem); transform: translateX(calc(var(--k) * -100%)); font: 700 1rem/1.1 var(--body); }
+
+/* While the dots walk to another hall their name would pass over other words, so it shows itself on arrival. */
+[data-hall="1"] .tag > p { animation: arrive1 1.1s; }
+[data-hall="2"] .tag > p { animation: arrive2 1.1s; }
+[data-hall="3"] .tag > p { animation: arrive3 1.1s; }
+[data-hall="4"] .tag > p { animation: arrive4 1.1s; }
+[data-hall="5"] .tag > p { animation: arrive5 1.1s; }
+@keyframes arrive1 { 0%, 80% { opacity: 0; } }
+@keyframes arrive2 { 0%, 80% { opacity: 0; } }
+@keyframes arrive3 { 0%, 80% { opacity: 0; } }
+@keyframes arrive4 { 0%, 80% { opacity: 0; } }
+@keyframes arrive5 { 0%, 80% { opacity: 0; } }
 
 /* ---------- What stands around the dots ---------- */
 .scene { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s; font-size: 0.88rem; font-weight: 500; line-height: 1.2; }
@@ -202,7 +225,7 @@ ol, ul { padding: 0; }
 .mine { left: calc(var(--k) * 100%); top: calc(var(--lo) * 100%); height: calc((var(--hi) - var(--lo)) * 100%); width: max(4px, 0.6cqw); translate: -50% 0; background: #fff; box-shadow: 0 0 0 2px var(--ink); transition: left 0.6s, top 0.6s, height 0.6s; }
 
 /* The caption stays left of the numbers of the bars. */
-@media (min-width: 48.01rem) { #weights .plaque { max-width: calc(max(27rem, 32vw) - var(--pad) - 4.6rem); } }
+@media (min-width: 48.01rem) { .museum #weights .plaque { max-width: calc(max(27rem, 32vw) - var(--pad) - 4.6rem); } }
 
 /* ---------- The room of a country ---------- */
 .room { --wall: var(--paint); --on: var(--text); background: var(--wall); color: var(--on); min-height: 100svh; }
@@ -213,7 +236,7 @@ ol, ul { padding: 0; }
 .room .plaque small:first-child { margin-top: 0; }
 .entry { display: flex; justify-content: space-between; align-items: start; gap: 1rem 4rem; padding-top: clamp(1.5rem, 5vh, 3.5rem); }
 /* --word is the length of the longest word of the name: it must fit beside the search. */
-.entry h1 { --beside: calc(min(22rem, 34vw) + 5rem); --fits: calc((min(100vw, 84rem) - 2 * var(--pad) - var(--beside)) / (0.64 * var(--word))); font-size: clamp(2.2rem, min(10vw, var(--fits)), 9rem); line-height: 0.92; margin: 0.12em 0 0.28em; }
+.entry h1 { --beside: calc(min(22rem, 34vw) + 5rem); --fits: calc((min(100vw, 84rem) - 2 * var(--pad) - var(--beside)) / (0.64 * var(--word))); font-size: clamp(2.2rem, min(10vw, var(--fits)), 9rem); line-height: 1; margin: 0.08em 0 0.24em; }
 .entry h1.long { font-size: clamp(2.2rem, min(6.6vw, var(--fits)), 6rem); }
 /* The box of the large letters below reaches over this line and would take its clicks. */
 .where { position: relative; z-index: 1; width: fit-content; font-weight: 700; }
@@ -330,7 +353,7 @@ main + .foot { margin-top: 4.5rem; }
 .key .was, .line .was { width: 1.1rem; height: 1.1rem; }
 .key .then, .line .then { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: currentColor; }
 .key .all { width: 3px; height: 1.35rem; background: currentColor; margin-inline: 0.5rem; }
-.key .m1, .line .m1, .slot .m1 { width: 1.15rem; height: 1.15rem; background: currentColor; }
+.line .m1, .slot .m1 { width: 1.15rem; height: 1.15rem; background: currentColor; }
 .m2 { background: currentColor; clip-path: polygon(50% 0, 100% 92%, 0 92%); }
 .m3 { background: currentColor; clip-path: polygon(34% 0, 66% 0, 66% 34%, 100% 34%, 100% 66%, 66% 66%, 66% 100%, 34% 100%, 34% 66%, 0 66%, 0 34%, 34% 34%); }
 .axis { height: 1.7rem; font-weight: 500; font-size: 0.92rem; }
@@ -372,7 +395,6 @@ figure + figure { margin-top: 2.4rem; }
 figcaption { font: 800 1.3rem/1.15 var(--head); }
 .step .lanes { margin-top: 0.7rem; }
 .step .lane, .step .axis { grid-template-columns: 8.2rem 1fr 3.4rem auto; }
-.step .lane small:empty { display: none; }
 .step .words .lane { grid-template-columns: 8.2rem 1fr; }
 .from { display: block; margin-top: 0.6rem; font-size: 0.85rem; }
 
@@ -383,7 +405,7 @@ html[data-linked]:not([data-ready]):not([data-failed]) .versus { visibility: hid
 .chosen { display: flex; flex-wrap: wrap; gap: 0.8rem 2.2rem; margin-top: 1.8rem; }
 .slot { display: flex; align-items: center; gap: 0.6rem; }
 .slot .m1 { margin-inline: 0.1rem; }
-.slot input { width: 13.5rem; font: 800 1.25rem/1.2 var(--head); color: inherit; background: none; border: 0; border-bottom: 3px solid currentColor; border-radius: 0; padding: 0.35rem 0; }
+.slot input { width: max(13.5rem, 0.54em * var(--len) + 1.4em); font: 800 1.25rem/1.2 var(--head); color: inherit; background: none; border: 0; border-bottom: 3px solid currentColor; border-radius: 0; padding: 0.35rem 0; }
 .slot input::placeholder { color: inherit; opacity: 0.78; font-weight: 700; }
 .slot button { font: 700 1.5rem/1 var(--body); color: inherit; background: none; border: 0; min-width: 2rem; min-height: 2rem; cursor: pointer; }
 .room #rows { padding-top: 1.2rem; }
@@ -499,12 +521,12 @@ thead button:hover { text-decoration: underline; }
   [data-hall="1"] .tag p { bottom: calc((var(--half) + var(--ao)) * var(--aw) + 1.85rem); }
   [data-hall="1"] .tag::before { height: calc((var(--half) + var(--ao)) * var(--aw) + 1.6rem - var(--d) * 0.75); }
   .s1 .ruler { top: calc(var(--ay) + var(--half) * var(--aw) + 3.4rem); }
-  .stage { --ay: 59cqh; --by: 23.5cqh; --bh: 53cqh; --cy: 28cqh; --ch: 52cqh; --ey: 37cqh; --eh: 50cqh; }
-  .hall { padding-top: 3.5rem; }
+  .stage { --ay: 57cqh; --by: 23.5cqh; --bh: 53cqh; --cy: 28cqh; --ch: 52cqh; --ey: 37cqh; --eh: 50cqh; }
+  .told { padding-top: 3.5rem; }
   .plaque { bottom: 0.4rem; width: min(56rem, 100% - 2 * var(--pad) - 25rem); padding: 0.55rem 0.9rem 0.6rem; font-size: 0.92rem; line-height: 1.35; }
   .plaque small { margin-top: 0.2rem; font-size: 0.77rem; line-height: 1.35; }
-  #year .plaque { width: min(24rem, 45vw - 2 * var(--pad)); }
-  #weights .plaque { width: min(23rem, 30vw); }
+  .museum #year .plaque { width: min(24rem, 45vw - 2 * var(--pad)); }
+  .museum #weights .plaque { width: min(23rem, 30vw); }
   .halls { bottom: 0.8rem; margin-bottom: 0.8rem; }
 }
 @media (min-width: 105rem) { html { font-size: 112.5%; } }
@@ -525,23 +547,21 @@ thead button:hover { text-decoration: underline; }
   .against > li { grid-template-columns: 1fr auto; row-gap: 0.4rem; }
   .against > li > .lanes { grid-column: 1 / -1; grid-row: 2; }
 }
-@media (max-width: 48rem) {
+/* The narrow drawing of the stage. A low window has it beside the text, see the end of this part. */
+@media (max-width: 48rem), (max-height: 40rem) and (min-aspect-ratio: 4/3) {
   .is-wide { display: none !important; }
   .is-narrow { display: block; }
-  .top nav a:is(:first-child, :last-child), .halls { display: none; }
-  .top { gap: 0.8rem; }
-  .top nav { gap: 0.8rem; font-size: 0.95rem; }
-  .name { font-size: 1.04rem; }
-  .hall { padding-top: 3.6rem; }
+  .halls { display: none; }
+  .told { padding-top: 3.6rem; }
   .hall h1 { font-size: clamp(1.75rem, min(8.6vw, 4.7svh), 2.6rem); }
   .hall h2 { font-size: clamp(1.45rem, min(7vw, 3.8svh), 2.1rem); }
   .hall .lead { font-size: clamp(0.95rem, 2.1svh, 1.08rem); line-height: 1.35; margin-top: 0.4rem; }
-  #year :is(h2, .lead) { max-width: none; }
+  .museum #year :is(h2, .lead) { max-width: none; }
   .intro { flex-direction: column; }
-  .find { width: 100%; margin-top: 0; }
-  .find input { font-size: 1.3rem; }
-  .plaque { bottom: 0.8rem; font-size: 0.88rem; line-height: 1.35; padding: 0.6rem 0.8rem 0.65rem; }
-  .plaque small { font-size: 0.74rem; line-height: 1.35; }
+  .museum .find { width: 100%; margin-top: 0; }
+  .museum .find input { --most: 1.3rem; }
+  .museum .plaque { bottom: 0.8rem; font-size: 0.88rem; line-height: 1.35; padding: 0.6rem 0.8rem 0.65rem; }
+  .museum .plaque small { font-size: 0.74rem; line-height: 1.35; }
   .stage {
     --half: var(--halfn);
     --ay: 57cqh; --d: calc(0.0232 * var(--aw));
@@ -572,7 +592,7 @@ thead button:hover { text-decoration: underline; }
   [data-hall="3"] .tag::before { content: none; }
   .row p { top: 0.35rem; translate: none; width: auto; white-space: nowrap; }
   .row p span { display: none; }
-  .row p b { font-size: 0.95rem; }
+  .row p b { font-size: 0.95rem; text-shadow: 0 0 3px var(--wall), 0 0 3px var(--wall), 0 0 6px var(--wall); }
   .row p { display: block; }
   .row .sign { display: none; }
   .row :is(svg, .pin) { top: 66%; }
@@ -581,14 +601,22 @@ thead button:hover { text-decoration: underline; }
   .pin { width: calc(var(--d) * 0.95); height: calc(var(--d) * 0.95); }
   [data-hall="4"] .dots { --s: 0.68; }
   [data-hall="4"] .tag p { bottom: calc((var(--k) - 1) * 2.1em); }
-  [data-hall="4"] .tag p { max-width: 13.5rem; }
-  [data-hall="5"] .tag p { max-width: 10rem; }
+  :is([data-hall="4"], [data-hall="5"]) .tag p { max-width: 10rem; }
   [data-hall="5"] .dots { --s: 0.34; }
   .scene { font-size: 0.8rem; }
   .up, .down { font-size: 1.1rem; }
+}
+@media (max-width: 48rem) {
+  .top nav a:is(:first-child, :last-child) { display: none; }
+  .top { gap: 0.8rem; }
+  .top nav { gap: 0.8rem; font-size: 0.95rem; }
+  .name { font-size: 1.04rem; }
   .foot { padding-bottom: 5rem; }
-
   .entry { flex-direction: column; }
+  .entry .find { width: 100%; margin-top: 0; }
+  .entry .find input { --most: 1.3rem; }
+  .room .plaque { font-size: 0.88rem; line-height: 1.35; padding: 0.6rem 0.8rem 0.65rem; }
+  .room .plaque small { font-size: 0.74rem; line-height: 1.35; }
   .entry h1, .entry h1.long { --beside: 0rem; font-size: clamp(1.9rem, min(13vw, var(--fits)), 5rem); }
   .entry .find { order: -1; }
   .six li { grid-template-columns: 1fr auto; gap: 0.1rem 1rem; }
@@ -616,8 +644,11 @@ thead button:hover { text-decoration: underline; }
   .band { grid-template-columns: 1fr auto; padding-block: 0.9rem; }
   .band .track { grid-column: 1 / -1; grid-row: 3; }
   .band strong { grid-column: 2; grid-row: 1 / 3; }
-  .slot, .slot input { width: 100%; }
+  .slot { width: 100%; container-type: inline-size; }
+  .slot input { width: 100%; font-size: min(1.25rem, (100cqw - 5.2rem) / (0.54 * var(--len) + 1.4)); }
   .ready { grid-template-columns: 1fr; }
+  .standing li { grid-template-columns: 3.4rem 1fr auto; gap: 0.5rem; padding-inline: 0.7rem; }
+  .standing span, .standing .self span { font-size: 1rem; line-height: 1.02; max-height: 2.04em; overflow: hidden; }
   .ready button { min-height: 2.8rem; }
   .model { height: 84vw; }
   .corners text { font-size: 38px; }
@@ -631,15 +662,46 @@ thead button:hover { text-decoration: underline; }
   .hall .lead { display: none; }
   [data-hall="3"] .tag p { display: none; }
   .stage { --ay: 58cqh; --by: 20cqh; --bh: 54cqh; --dy: 24.5cqh; --dw: min(100cqw - 2 * var(--pad) - 1.8rem, 45cqh); }
-  .plaque { font-size: 0.82rem; }
-  .plaque small { font-size: 0.7rem; }
+  .museum .plaque { font-size: 0.82rem; }
+  .museum .plaque small { font-size: 0.7rem; }
 }
 /* The smallest phones: the exhibits end above the caption. */
 @media (max-width: 48rem) and (max-height: 37.5rem) {
-  .stage { --by: 22cqh; --bh: 43cqh; --cy: 26cqh; --ch: 42cqh; --dw: min(100cqw - 2 * var(--pad) - 1.8rem, 36cqh); --dy: 28cqh; --ay: 57cqh; --ey: 32cqh; --eh: 32cqh; }
+  .stage { --by: 22cqh; --bh: 43cqh; --cy: 26cqh; --ch: 42cqh; --dw: min(100cqw - 2 * var(--pad) - 1.8rem, 36cqh); --dy: 28cqh; --ay: 60cqh; --ey: 32cqh; --eh: 32cqh; }
+}
+/* A low window: a phone on its side, a large zoom. There is no room for words above and below the exhibits, so the words
+   stand on the left and the stage takes the right side. */
+@media (max-height: 40rem) and (min-aspect-ratio: 4/3) {
+  .museum { --side: 38vw; }
+  .stage {
+    --half: var(--halfn); margin-left: var(--side);
+    --aw: min(100cqw - 2 * var(--pad), (100cqh - 10.5rem) / (2 * var(--half))); --ay: calc(50cqh + 1.4rem); --d: calc(0.0232 * var(--aw));
+    --bx: 11.8rem; --bw: calc((100cqw - var(--bx) - var(--pad) - 1.6rem) / 0.88); --by: 4.6rem; --bh: calc(100cqh - 6.7rem);
+    --cx: var(--pad); --cw: calc(100cqw - 2 * var(--pad)); --cy: 4rem; --ch: calc(100cqh - 4.6rem);
+    --dw: min(100cqw - 2 * var(--pad) - 2.2rem, 100cqh - 8rem); --dx: calc(var(--pad) + 2.2rem); --dy: 5rem;
+    --ex: calc(var(--pad) + 2.6rem); --ew: calc(100cqw - 2 * var(--pad) - 2.6rem); --ey: 5.2rem; --eh: calc(100cqh - 8.6rem);
+  }
+  .told { width: var(--side); padding: 3.5rem 0.8rem 0.7rem var(--pad); display: flex; flex-direction: column; }
+  .intro { flex-direction: column; gap: 0.5rem; }
+  .hall h1, .hall h2 { font-size: clamp(1.2rem, min(3vw, 6.6svh), 2.4rem); line-height: 1.05; }
+  .hall .lead, .museum #year .lead { font-size: 0.95rem; max-width: none; }
+  .museum .find { margin: 0; }
+  .museum .find input { --most: 1.15rem; }
+  .museum .plaque, .museum #weights .plaque, .museum #year .plaque { position: static; width: auto; max-width: none; margin-top: auto; font-size: 0.84rem; line-height: 1.3; padding: 0.5rem 0.7rem; }
+  .museum .plaque small { font-size: 0.74rem; line-height: 1.3; margin-top: 0.2rem; }
+  [data-hall="2"] :is(.dot, .tag) { --o: calc(var(--bn) * 0.45); }
+  [data-hall="2"] .dots { --s: 0.55; --y0: calc(var(--by) + var(--bh) / 18); }
+  .wall :is(p, strong) { top: 50%; translate: 0 -50%; }
+  .wall i { top: 12%; bottom: 12%; }
+  .wall:first-child strong::before { bottom: calc(100% + var(--bh) / 18 - 0.55rem); }
+  .s1 .ruler { top: calc(var(--ay) + var(--half) * var(--aw) + 1rem); }
+  .s2 .ruler { left: var(--bx); width: calc(var(--bw) * 0.8); top: calc(var(--by) + var(--bh)); }
+  [data-hall="3"] .tag p { display: none; }
+}
+@media (max-height: 30rem) and (min-aspect-ratio: 4/3) {
+  .hall .lead { display: none; }
 }
 @media (max-width: 23.5rem) {
-  [data-hall="4"] .tag p { max-width: 9.5rem; }
   .top { gap: 0.6rem; }
   .top nav { gap: 0.6rem; font-size: 0.84rem; }
   .doors b { font-size: 1.15rem; overflow-wrap: anywhere; }
@@ -654,8 +716,19 @@ thead button:hover { text-decoration: underline; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { transition: none !important; }
+  *, ::before, ::after { transition: none !important; animation: none !important; }
   html { scroll-behavior: auto; }
+}
+/* Without scripts nothing turns the halls: the first one stays, the texts of the others follow it one after another. */
+@media (scripting: none) {
+  .stage, .frame { position: relative; }
+  .hall:nth-of-type(n) { height: auto; margin-top: 0; }
+  .hall:first-of-type { height: 100svh; margin-top: -100svh; }
+  .told { position: relative; opacity: 1; }
+  .told > * { pointer-events: auto; }
+  .hall:not(:first-of-type) .told { height: auto; width: auto; display: block; padding-block: 3rem 1rem; }
+  .hall:not(:first-of-type) .plaque { position: static; margin-top: 1.4rem; }
+  .find { display: none; }
 }
 /* High contrast of the system: walls disappear, so every mark that is only a background gets a colour of the system. */
 @media (forced-colors: active) {
@@ -681,8 +754,12 @@ thead button:hover { text-decoration: underline; }
   :root { font-size: 11px; }
   .museum, .room, .band { --wall: #fff; --on: #141414; background: none; color: #141414; }
   .band { border-top: 2px solid #141414; }
-  .stage { position: static; }
-  .hall { height: auto; opacity: 1; margin: 0 !important; padding-top: 2rem; }
+  .stage, .frame { position: relative; }
+  .stage { height: 60vh; break-inside: avoid; }
+  .frame { height: auto; }
+  .frame + main { margin-top: 0; }
+  .hall:nth-of-type(n) { height: auto; margin: 0; }
+  .told { position: static; height: auto; opacity: 1; padding-top: 2rem; }
   .plaque { position: static !important; box-shadow: none !important; padding: 0 !important; }
   .find, .halls, .top nav, .doors, .take, .tools, .scales input, .ready, .model canvas, .slot button, .skip, .legend .take, #what-if { display: none !important; }
   .room section { break-inside: avoid; padding-top: 1.6rem; }

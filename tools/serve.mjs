@@ -30,7 +30,8 @@ const pack = (file, body) => {
   return small.get(file);
 };
 createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  let path;
+  try { path = decodeURIComponent(new URL(req.url, "http://localhost").pathname); } catch { return res.writeHead(400).end(); } // such as /%
   // Pages have no ending in the address: /data is data.html.
   const name = path.endsWith("/") ? path + "index.html" : extname(path) ? path : path + ".html";
   const file = normalize(join(root, name));

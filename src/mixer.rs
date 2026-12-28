@@ -185,6 +185,7 @@ fn entry(m: Mix, drawing: Memo<plan::Drawing>) -> impl IntoView {
                     placeholder="for example, Kenya"
                     value=countries()[0].name
                     prop:value=move || countries()[m.who.get()].name
+                    style=move || format!("--len:{}", countries()[m.who.get()].name.chars().count())
                     node_ref=field
                     on:input=move |e| {
                         let text = event_target_value(&e);

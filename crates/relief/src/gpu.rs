@@ -326,27 +326,16 @@ impl Relief {
         }
     }
 
-    /// Triangles in the current terrain.
-    pub fn triangles(&self) -> u32 {
-        self.terrain_len / 3
-    }
-
-    /// The pair that stands on the stage now.
-    pub fn shown(&self) -> Option<[Subject; 2]> {
-        self.subjects
-    }
-
-    /// True when the terrain was rebuilt.
-    pub fn set_subjects(&mut self, a: Subject, b: Subject) -> bool {
+    /// Builds the terrain anew when the pair is another one.
+    pub fn set_subjects(&mut self, a: Subject, b: Subject) {
         if self.subjects == Some([a, b]) {
-            return false;
+            return;
         }
         let mesh = mesh::build(self.all, &Terrain::pair(self.all, a, b));
         self.terrain_len = mesh.len() as u32;
         upload(&self.device, &self.queue, &mut self.terrain, bytemuck::cast_slice(&mesh));
         self.subjects = Some([a, b]);
         self.route = None;
-        true
     }
 
     fn blend(s: &Scene) -> Blend {

@@ -149,7 +149,7 @@ pub fn Regions() -> impl IntoView {
         />
         <div class="paper">
             <Top here="/regions"/>
-            <main id="main" class="wide nine">
+            <main id="main" class="wide">
                 <h1>{format!("Nine regions, from {:.0} points down to {:.0}", region_mean(0), region_mean(last))}</h1>
                 <p class="lead">
                     {format!("Every tick is a government on a scale from 0 to 100. The diamond is the average of the region, the tall line the average of the world, {:.1}.", world_mean())}

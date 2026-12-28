@@ -150,18 +150,22 @@ fn goals_are_the_most_alike_at_three_distances() {
     assert!((s.gap - 3.16).abs() < 1e-9 && (s.distance - 6.862).abs() < 6e-4, "{s:?}");
 }
 
+/// Part of the way from the published scores to a plan, 0 to 1.
+fn along(plan: &Reform, t: f64) -> Reform {
+    let from = Reform::none(plan.id).pillars;
+    Reform { id: plan.id, pillars: std::array::from_fn(|k| from[k] + (plan.pillars[k] - from[k]) * t) }
+}
+
 #[test]
 fn the_way_names_everyone_who_is_passed() {
     let all = countries();
     let plan = goal("Uzbekistan", "Viet Nam").plan(Way::Even, OFFICIAL).unwrap();
-    assert!(plan.along(0.0).is_none());
-    assert_eq!(plan.along(1.0), plan);
     let events = plan.passed(all, OFFICIAL);
     assert_eq!(events.len(), 8, "from 52nd to 44th");
     assert_eq!(all[events.last().unwrap().rival].name, "Viet Nam");
     for e in &events {
-        assert_eq!(rank_of(all, &plan.along(e.t + 1e-6).subject(), OFFICIAL), e.rank);
-        assert_eq!(rank_of(all, &plan.along(e.t - 1e-6).subject(), OFFICIAL), e.rank + 1);
+        assert_eq!(rank_of(all, &along(&plan, e.t + 1e-6).subject(), OFFICIAL), e.rank);
+        assert_eq!(rank_of(all, &along(&plan, e.t - 1e-6).subject(), OFFICIAL), e.rank + 1);
     }
 }
 

@@ -80,57 +80,6 @@ fn reformed_country_pairs_with_another() {
 }
 
 #[test]
-fn track_names_who_is_passed_and_at_which_score() {
-    let all = countries();
-    let r = Reform::none(id("Uzbekistan"));
-    let track = r.track(all, INFRA, OFFICIAL);
-    let from = r.pillars[INFRA];
-    let first: Vec<_> = track.iter().take(3).map(|c| (all[c.rival].name, c.rank)).collect();
-    assert_eq!(first, [("Türkiye", 51), ("Ukraine", 50), ("Russia", 49)]);
-    for c in &track {
-        assert!(!c.overtakes, "nobody passes a country that is rising");
-        let at = from + (100.0 - from) * c.t;
-        assert_eq!(rank_of(all, &r.raise(INFRA, at + 1e-6).subject(), OFFICIAL), c.rank);
-        assert_eq!(rank_of(all, &r.raise(INFRA, at - 1e-6).subject(), OFFICIAL), c.rank + 1);
-    }
-}
-
-/// The track of one pillar keeps what was already raised in the others.
-#[test]
-fn track_builds_on_other_pillars() {
-    let all = countries();
-    let r = raised("Uzbekistan", RESILIENCE, 20.0);
-    let last = r.track(all, INFRA, OFFICIAL).last().unwrap().rank;
-    assert_eq!(last, rank_of(all, &r.raise(INFRA, 100.0).subject(), OFFICIAL));
-    let first = Reform::none(id("United States"));
-    assert!(first.track(all, INFRA, OFFICIAL).is_empty(), "nobody is ahead of the first country");
-}
-
-#[test]
-fn reach_measures_where_the_reform_pays() {
-    let all = countries();
-    let r = raised("Uzbekistan", INFRA, 10.0);
-    let t = Terrain::pair(all, r.id, r.subject());
-    let reach = t.reach();
-    // Checked against a fine grid of weights.
-    let n = 240;
-    let (mut better, mut total, mut best) = (0.0, 0.0, 0);
-    for i in 0..n {
-        for j in 0..n - i {
-            let w = [(i as f64 + 1.0 / 3.0) / n as f64, (j as f64 + 1.0 / 3.0) / n as f64];
-            let w = [w[0], w[1], 1.0 - w[0] - w[1]];
-            let gain = rank_at(all, r.id, w) - rank_of(all, &r.subject(), w);
-            total += 1.0;
-            better += f64::from(u8::from(gain > 0));
-            best = best.max(gain);
-        }
-    }
-    assert!((reach.share - better / total).abs() < 0.01, "{} vs {}", reach.share, better / total);
-    assert!(reach.places >= best && reach.places <= best + 1, "{} vs {best}", reach.places);
-    assert_eq!(Terrain::pair(all, r.id, r.id).reach().places, 0);
-}
-
-#[test]
 fn pillar_weights_follow_the_marker() {
     for (k, published) in PILLAR_WEIGHTS.into_iter().enumerate() {
         assert!((pillar_weight(k, OFFICIAL) - published).abs() < 1e-12);

@@ -13,10 +13,12 @@ node $here/collect.mjs world "$out/world.new.json" &
 for c in uzbekistan united-states eritrea poland; do node $here/collect.mjs ladder "$out/ladder-$c.new.json" $c & done; wait
 node $here/collect.mjs sort "$out/sort.new.json" &
 n=0; for q in "" "?c=uzbekistan,kazakhstan,kyrgyzstan,tajikistan" "?c=kosovo" "?c=uk,cote-d-ivoire" "?c=drc,france,brazil"; do n=$((n+1)); node $here/collect.mjs compare "$out/compare-$n.new.json" "$q" & done; wait
-overlaps() { node tools/bench.mjs http://127.0.0.1:4173/data --size=1600x900 --dpr=1 "--run=$(sed "s/WIDTHS/[$1]/" $here/overlaps.js)@@800" | grep "^run" > "$out/check_overlaps_$2.txt"; }
-overlaps 1920,1440,1200,1024 wide & overlaps 820,768,390,360,320 narrow & wait
-halls() { node tools/bench.mjs http://127.0.0.1:4173/data --size=1950x1200 --dpr=1 --reduced "--run=$(sed "s/WIDTHS/[$1]/" $here/halls.js)@@800" | grep "^run" > "$out/check_halls_$2.txt"; }
-halls "[1920,1080],[1440,900],[1366,650]" wide & halls "[1280,720],[1024,768],[820,1180]" middle & halls "[412,915],[390,844],[375,667],[360,640]" narrow & wait
+# Text on other text. Every list is a browser of its own, four at a time.
+overlaps() { node tools/bench.mjs http://127.0.0.1:4173/data --size=2000x1000 --dpr=1 "--run=$(cat $here/text.js; sed "s/\[WIDTHS\]/[$1]/" $here/overlaps.js)@@800" | grep "^run" > "$out/check_overlaps_$2.txt"; }
+overlaps 1920,1472,1200 wide & overlaps 1024,820,768 middle & overlaps 412,390 phone & overlaps 360,320 narrow & wait
+halls() { node tools/bench.mjs http://127.0.0.1:4173/data --size=2600x1400 --dpr=1 --reduced "--run=$(cat $here/text.js; sed "s/WIDTHS/[$1]/" $here/halls.js)@@800" | grep "^run" > "$out/check_halls_$2.txt"; }
+halls "[1920,1080],[1920,950],[1440,900]" wide & halls "[1472,750],[1366,650],[1280,720]" laptop & halls "[1024,768],[820,1180],[768,1024]" tablet & halls "[2560,1300],[1280,585],[800,600]" other & wait
+halls "[412,915],[390,844],[390,664]" phone & halls "[375,667],[360,640],[320,568]" narrow & halls "[844,390],[736,375],[667,375]" side & halls "[981,500],[1178,600],[740,360]" zoom & wait
 node $here/collect.mjs mixer "$out/mixer.new.json" & node $here/collect.mjs moved "$out/moved.new.json" &
 DOSSIER_OUT="$(cygpath -m "$PWD" 2>/dev/null || pwd)/$out/dossiers" cargo test -q -p atlas --features ssr --lib export_all -- --ignored > "$out/export.log" 2>&1 || { cat "$out/export.log"; exit 1; }
 wait

@@ -54,6 +54,8 @@ try {
   const run = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.value;
   await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: dpr, mobile: w < 600 });
+  // A hidden window has no keyboard focus, and then links and fields do not tell that they got it.
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
   const media = [["--reduced", "prefers-reduced-motion", "reduce"], ["--forced", "forced-colors", "active"]].filter(([f]) => args.includes(f)).map(([, name, value]) => ({ name, value }));
   if (media.length) await send("Emulation.setEmulatedMedia", { features: media });
   // --cpu=4 slows the processor four times; --net=slow is a weak mobile network: 150 ms, 1.6 Mbit/s.
@@ -113,8 +115,9 @@ try {
     console.log("run", got);
   }
   for (const [t, f] of all) { await sleep(Math.max(0, t - (Date.now() - from))); await f(); }
-  const paint = await run("(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0).toFixed(0)");
-  const cls = await run("new Promise(r=>{let s=0; new PerformanceObserver(l=>{for(const e of l.getEntries()) if(!e.hadRecentInput) s+=e.value}).observe({type:'layout-shift',buffered:true}); setTimeout(()=>r(s.toFixed(3)),100)})");
+  // Without scripts the page answers no questions, so nothing is asked.
+  const paint = args.includes("--nojs") ? 0 : await run("(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0).toFixed(0)");
+  const cls = args.includes("--nojs") ? 0 : await run("new Promise(r=>{let s=0; new PerformanceObserver(l=>{for(const e of l.getEntries()) if(!e.hadRecentInput) s+=e.value}).observe({type:'layout-shift',buffered:true}); setTimeout(()=>r(s.toFixed(3)),100)})");
   console.log(JSON.stringify({ browser: exe.split("/").pop(), viewport: `${w}x${h}@${dpr}`, first_paint_ms: +paint, layout_shift: +cls, logs }, null, 1));
   done = true;
   await send("Browser.close");

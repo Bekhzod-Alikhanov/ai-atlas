@@ -8,7 +8,7 @@ license = "MIT"
 
 [features]
 default = ["gpu"]
-# The wgpu renderer. The worker and the PDF need only the geometry.
+# The wgpu renderer. The PDF needs only the geometry.
 gpu = ["dep:wgpu", "dep:web-sys"]
 
 [dependencies]

@@ -22,6 +22,11 @@ const SCORE_DOT: [f64; 2] = [0.68, 1.2];
 const WALL_DOT: [f64; 2] = [0.5, 0.95];
 const ROW_DOT: [f64; 2] = [0.42, 0.74];
 
+/// Turns the halls while the page scrolls. It stands in the page itself, so it works before the program has arrived and
+/// also when the program does not arrive at all. A hall opens when its text has rested on the stage for 15% of its height.
+/// The keyboard opens the hall of the link it has reached, after the browser has done its own scrolling.
+const TURN: &str = "(()=>{const m=document.querySelector('.museum'),s=m.querySelector('.stage'),h=[...m.querySelectorAll('.hall')],l=[...m.querySelectorAll('.halls a')];let now;const turn=()=>{const y=s.getBoundingClientRect().top-s.offsetHeight*.148,n=Math.max(0,h.filter(e=>e.getBoundingClientRect().top<=y).length-1);if(n===now)return;now=n;m.dataset.hall=n+1;l.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};addEventListener('scroll',turn,{passive:true});addEventListener('resize',turn);m.addEventListener('focusin',e=>{const t=e.target.closest('.hall');if(t&&t!==h[now])requestAnimationFrame(()=>requestAnimationFrame(()=>t.scrollIntoView()))});turn()})()";
+
 fn mean(of: impl Iterator<Item = f64>) -> f64 {
     let v: Vec<f64> = of.collect();
     v.iter().sum::<f64>() / v.len() as f64
@@ -103,11 +108,11 @@ impl Places {
     }
 }
 
-/// What the label of a chosen country says in each hall.
-fn labels(i: usize, c: &Country) -> [String; 5] {
+/// What the label of a chosen country says beside its name in the halls of the score, the year and the weights.
+fn labels(i: usize, c: &Country) -> [String; 3] {
     let (lo, hi) = rank_range(i);
     let year = past(i).map_or("new in 2026".to_string(), |p| format!("{} → {}", p.rank, c.published_rank));
-    [format!(", {}", ordinal(c.published_rank)), String::new(), String::new(), year, format!("{lo}–{hi}")]
+    [format!(", {}", ordinal(c.published_rank)), year, format!("{lo}–{hi}")]
 }
 
 /// Known names under the swarm, each on the first line where it does not touch another one.
@@ -188,113 +193,127 @@ pub fn World() -> impl IntoView {
             about="196 governments, one dot each. Who is ahead, how regions differ, what governments are good at, what changed in a year and how firm the ranks are."
         />
         <div class="museum" data-hall="1" data-region=region_of(me)>
-            <Top here="/"/>
-            <main id="main">
-                <div class="stage" aria-hidden="true" style=format!("--halfw:{};--halfn:{}", short(at.half(0) / 100.0, 4), short(at.half(1) / 100.0, 4))>
-                    {scale(all, &at)} {region_walls()} {pillar_rows(all)} {two_years(all)} {ranges(all)}
-                    <div class="dots">
-                        {all
-                            .iter()
-                            .enumerate()
-                            .map(|(i, c)| {
-                                let far = past(i).is_some_and(|p| p.rank.abs_diff(c.published_rank) >= 10);
-                                let class = format!(
-                                    "dot g{}{}{}{}",
-                                    region_of(i),
-                                    if far { " far" } else { "" },
-                                    if past(i).is_none() { " new" } else { "" },
-                                    if i == me { " me" } else { "" },
-                                );
-                                let l = labels(i, c);
-                                view! {
-                                    <b
-                                        class=class
-                                        data-i=i
-                                        title=c.name
-                                        style=at.style(i, c)
-                                        data-rank=l[0].clone()
-                                        data-year=l[3].clone()
-                                        data-range=l[4].clone()
-                                    ></b>
-                                }
-                            })
-                            .collect_view()}
-                        <div class="tag" style=at.style(me, &all[me])>
-                            <p>
-                                <strong>{all[me].name}</strong>
-                                {labels(me, &all[me]).into_iter().enumerate().map(|(h, t)| view! { <span class=format!("in{}", h + 1)>{t}</span> }).collect_view()}
-                            </p>
+            <div class="walk">
+                <div class="frame"><Top here="/"/></div>
+                <main id="main">
+                    <div class="stage" aria-hidden="true" style=format!("--halfw:{};--halfn:{}", short(at.half(0) / 100.0, 4), short(at.half(1) / 100.0, 4))>
+                        {scale(all, &at)} {region_walls()} {pillar_rows(all)} {two_years(all)} {ranges(all)}
+                        <div class="dots">
+                            {all
+                                .iter()
+                                .enumerate()
+                                .map(|(i, c)| {
+                                    let far = past(i).is_some_and(|p| p.rank.abs_diff(c.published_rank) >= 10);
+                                    let class = format!(
+                                        "dot g{}{}{}{}",
+                                        region_of(i),
+                                        if far { " far" } else { "" },
+                                        if past(i).is_none() { " new" } else { "" },
+                                        if i == me { " me" } else { "" },
+                                    );
+                                    let l = labels(i, c);
+                                    view! {
+                                        <b
+                                            class=class
+                                            data-i=i
+                                            title=c.name
+                                            style=at.style(i, c)
+                                            data-rank=l[0].clone()
+                                            data-year=l[1].clone()
+                                            data-range=l[2].clone()
+                                        ></b>
+                                    }
+                                })
+                                .collect_view()}
+                            <div class="tag" style=at.style(me, &all[me])>
+                                <p>
+                                    <strong>{all[me].name}</strong>
+                                    {["in1", "in4", "in5"].into_iter().zip(labels(me, &all[me])).map(|(hall, t)| view! { <span class=hall>{t}</span> }).collect_view()}
+                                </p>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <section class="hall" id="score">
-                    <h1>"How ready is each government to use AI for the public?"</h1>
-                    <div class="intro">
-                        <p class="lead">
-                            {format!(
-                                "{} governments, scored from 0 to 100. The {} leads with {:.1}. Half of them score {:.0} or less.",
-                                all.len(),
-                                all[0].name,
-                                overall(&all[0]),
-                                median_score(),
-                            )}
-                        </p>
-                        <Guide museum=true/>
-                    </div>
-                    <div class="plaque">
-                        <p><b>"Each dot is one government."</b> " Further right means a higher score. Governments of the same region stand out. " <a href="/data">"See it as a table"</a></p>
-                        <small>
-                            <a href=REPORT>"Oxford Insights, 2026"</a>
-                            ", PDF pages 118–130. Ranks are published. Overall scores are our sum of the six published pillars."
-                        </small>
-                    </div>
-                </section>
+                    <section class="hall" id="score">
+                        <div class="told">
+                            <div class="intro">
+                                <div>
+                                    <h1>"How ready is each government to use AI for the public?"</h1>
+                                    <p class="lead">
+                                        {format!(
+                                            "{} governments, scored from 0 to 100. The {} leads with {:.1}. Half of them score {:.0} or less.",
+                                            all.len(),
+                                            all[0].name,
+                                            overall(&all[0]),
+                                            median_score(),
+                                        )}
+                                    </p>
+                                </div>
+                                <Guide museum=true/>
+                            </div>
+                            <div class="plaque">
+                                <p><b>"Each dot is one government."</b> " Further right means a higher score. Governments of the same region stand out. " <a href="/data">"See it as a table"</a></p>
+                                <small>
+                                    <a href=REPORT>"Oxford Insights, 2026"</a>
+                                    ", PDF pages 118–130. Ranks are published. Overall scores are our sum of the six published pillars."
+                                </small>
+                            </div>
+                        </div>
+                    </section>
 
-                <section class="hall" id="regions">
-                    <h2>{format!("{} averages {:.0}, the {} {:.0}", REGIONS[0], region_mean(0), REGIONS[last], region_mean(last))}</h2>
-                    <p class="lead">"The same dots, sorted into nine regions. The tall mark is the average of a region."</p>
-                    <div class="plaque">
-                        <p>{spread(all)} " " <a href="/regions">"Enter a region"</a></p>
-                        <small>"Regions: Framework and Methodology Report 2026, PDF page 70. North America is only two countries. The averages repeat the ones printed in the report."</small>
-                    </div>
-                </section>
+                    <section class="hall" id="regions">
+                        <div class="told">
+                            <h2>{format!("{} averages {:.0}, the {} {:.0}", REGIONS[0], region_mean(0), REGIONS[last], region_mean(last))}</h2>
+                            <p class="lead">"The same dots, sorted into nine regions. The tall mark is the average of a region."</p>
+                            <div class="plaque">
+                                <p>{spread(all)} " " <a href="/regions">"Enter a region"</a></p>
+                                <small>"Regions: Framework and Methodology Report 2026, PDF page 70. North America is only two countries. The averages repeat the ones printed in the report."</small>
+                            </div>
+                        </div>
+                    </section>
 
-                <section class="hall" id="pillars">
-                    <h2>"The world does best on governance and worst on AI infrastructure"</h2>
-                    <p class="lead">"Six pillars make the score. Every row shows all governments again."</p>
-                    <div class="plaque">
-                        <p>
-                            <b>"The tall mark is the world average: "</b>
-                            {format!("{:.1} for governance, {:.1} for AI infrastructure. ", world(2), world(1))}
-                            {format!("{} governments score zero on policy capacity.", all.iter().filter(|c| c.pillars[0] == 0.0).count())}
-                        </p>
-                        <small>"Oxford Insights, 2026, PDF pages 118–130. Averages are simple means of 196 governments."</small>
-                    </div>
-                </section>
+                    <section class="hall" id="pillars">
+                        <div class="told">
+                            <h2>"The world does best on governance and worst on AI infrastructure"</h2>
+                            <p class="lead">"Six pillars make the score. Every row shows all governments again."</p>
+                            <div class="plaque">
+                                <p>
+                                    <b>"The tall mark is the world average: "</b>
+                                    {format!("{:.1} for governance, {:.1} for AI infrastructure. ", world(2), world(1))}
+                                    {format!("{} governments score zero on policy capacity.", all.iter().filter(|c| c.pillars[0] == 0.0).count())}
+                                </p>
+                                <small>"Oxford Insights, 2026, PDF pages 118–130. Averages are simple means of 196 governments."</small>
+                            </div>
+                        </div>
+                    </section>
 
-                <section class="hall" id="year">
-                    <h2>{format!("{moved} governments moved ten places or more in one year")}</h2>
-                    <p class="lead">"From left to right: the rank in 2025. From top to bottom: the rank in 2026. On the line nothing changed."</p>
-                    <div class="plaque">
-                        <p><b>"Not all of it is progress."</b> {format!(" The authors changed the weights and added indicators. The new weights alone move {by_weights} governments that far.")}</p>
-                        <small>"Oxford Insights, 2025 and 2026. 195 governments, Kosovo is new. The report asks to compare years with caution (PDF page 98)."</small>
-                    </div>
-                </section>
+                    <section class="hall" id="year">
+                        <div class="told">
+                            <h2>{format!("{moved} governments moved ten places or more in one year")}</h2>
+                            <p class="lead">"From left to right: the rank in 2025. From top to bottom: the rank in 2026. On the line nothing changed."</p>
+                            <div class="plaque">
+                                <p><b>"Not all of it is progress."</b> {format!(" The authors changed the weights and added indicators. The new weights alone move {by_weights} governments that far.")}</p>
+                                <small>"Oxford Insights, 2025 and 2026. 195 governments, Kosovo is new. The report asks to compare years with caution (PDF page 98)."</small>
+                            </div>
+                        </div>
+                    </section>
 
-                <section class="hall" id="weights">
-                    <h2>{format!("With other weights, a typical rank could sit anywhere in a range of {widths} places")}</h2>
-                    <p class="lead">"The weights are a choice of the authors. Each bar runs from the best to the worst rank a government gets under any other choice."</p>
-                    <div class="plaque">
-                        <p>
-                            <b>{format!("France barely moves: {} to {}.", ordinal(fl), ordinal(fh))}</b>
-                            {format!(" The United Arab Emirates runs from {} to {}. ", ordinal(ul), ordinal(uh))}
-                            <a href="/weights">"Try your own weights"</a>
-                        </p>
-                        <small>"Our calculation. We vary the weights between three groups of pillars and keep the published proportions inside each group."</small>
-                    </div>
-                </section>
-            </main>
+                    <section class="hall" id="weights">
+                        <div class="told">
+                            <h2>{format!("With other weights, a typical rank could sit anywhere in a range of {widths} places")}</h2>
+                            <p class="lead">"The weights are a choice of the authors. Each bar runs from the best to the worst rank a government gets under any other choice."</p>
+                            <div class="plaque">
+                                <p>
+                                    <b>{format!("France barely moves: {} to {}.", ordinal(fl), ordinal(fh))}</b>
+                                    {format!(" The United Arab Emirates runs from {} to {}. ", ordinal(ul), ordinal(uh))}
+                                    <a href="/weights">"Try your own weights"</a>
+                                </p>
+                                <small>"Our calculation. We vary the weights between three groups of pillars and keep the published proportions inside each group."</small>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+            </div>
             <nav class="halls" aria-label="Halls">
                 {[("score", "Score"), ("regions", "Regions"), ("pillars", "Pillars"), ("year", "Year"), ("weights", "Weights")]
                     .map(|(id, name)| view! { <a href=format!("#{id}")>{name}</a> })
@@ -302,6 +321,7 @@ pub fn World() -> impl IntoView {
             </nav>
             <Foot/>
             <Names/>
+            <script inner_html=TURN></script>
         </div>
     }
 }

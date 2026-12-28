@@ -1,8 +1,6 @@
 use crate::Weights;
 use std::sync::OnceLock;
 
-pub const EDITION: u16 = 2026;
-
 /// Published 2026 pillar weights: policy capacity, AI infrastructure, governance,
 /// public sector adoption, development & diffusion, resilience.
 /// Framework and Methodology Report 2026, Table 3, PDF p. 19.
